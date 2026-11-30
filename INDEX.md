@@ -1,8 +1,9 @@
 # 主題索引
 
-| 主題 | 路徑 | 筆記數 | 最後更新 | 狀態 |
+## math
+| 主題 | 路徑 | 來源 | 最後更新 | 狀態 |
 |---|---|---|---|---|
-| _（尚無）_ | | | | |
+| Dürer 猜想（凸多面體邊展開） | [topics/math/durer-conjecture](topics/math/durer-conjecture/) | Antigravity | 2026-11-30 | raw · 檔案未上傳 |
 
 ## Inbox 待整理
 
