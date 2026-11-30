@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-11-30T17:56:49.329Z",
+  "test1_pyramids": {
+    "total": 999,
+    "petalValid": 994,
+    "hasCounterexample": false
+  },
+  "test2_bipyramids": {
+    "total": 1000,
+    "fan6Valid": 1000,
+    "minExactValidCount": 75
+  },
+  "test3_discreteStar": {
+    "total": 150,
+    "fixedRootValid": 138,
+    "anyRootValid": 150
+  },
+  "test4_homotopy": {
+    "tested": 30,
+    "survivedNoFlip": 17,
+    "repairedBy1Flip": 13,
+    "stuckDeadEnd": 0,
+    "totalCollisions": 17
+  },
+  "test5_ghomiStress": {
+    "tested": 50,
+    "steepest60Valid": 49,
+    "ghomiPullbackValid": 49
+  }
+}

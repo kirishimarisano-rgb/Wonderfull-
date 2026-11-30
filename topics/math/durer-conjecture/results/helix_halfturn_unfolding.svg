@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.7694 -8.9225 9.3460 9.6566" width="900" height="700" style="background:#0f172a;font-family:sans-serif">
+<title>Half-Turn Circular Helix Unfolding (n=18, span=180 deg)</title>
+<polygon points="0.00000,0.00000 1.49944,-0.00000 0.74972,0.06811" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 2.22462,-0.20206 1.49944,-0.00000" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 2.90155,-0.53142 2.22462,-0.20206" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 3.50815,-0.97725 2.90155,-0.53142" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.02465,-1.52492 3.50815,-0.97725" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.43433,-2.15649 4.02465,-1.52492" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.72399,-2.85133 4.43433,-2.15649" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.88441,-3.58685 4.72399,-2.85133" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.91062,-4.33920 4.88441,-3.58685" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.80206,-5.08414 4.91062,-4.33920" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.56255,-5.79783 4.80206,-5.08414" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 4.20011,-6.45764 4.56255,-5.79783" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 3.72666,-7.04293 4.20011,-6.45764" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 3.15754,-7.53570 3.72666,-7.04293" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 2.51094,-7.92121 3.15754,-7.53570" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 1.80716,-8.18845 2.51094,-7.92121" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 -0.70378,-0.26724 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-0.70378,-0.26724 -1.35038,-0.65275 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-1.35038,-0.65275 -1.91950,-1.14552 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-1.91950,-1.14552 -2.39295,-1.73081 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.39295,-1.73081 -2.75539,-2.39062 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.75539,-2.39062 -2.99490,-3.10431 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.99490,-3.10431 -3.10346,-3.84925 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-3.10346,-3.84925 -3.07725,-4.60160 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-3.07725,-4.60160 -2.91683,-5.33712 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.91683,-5.33712 -2.62717,-6.03196 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.62717,-6.03196 -2.21749,-6.66353 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-2.21749,-6.66353 -1.70098,-7.21120 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-1.70098,-7.21120 -1.09439,-7.65703 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-1.09439,-7.65703 -0.41746,-7.98639 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="-0.41746,-7.98639 0.30772,-8.18845 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+<polygon points="0.30772,-8.18845 1.05744,-8.25656 1.80716,-8.18845" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02897" stroke-linejoin="round"/>
+</svg>

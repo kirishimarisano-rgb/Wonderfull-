@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.1479 -14.1197 31.1442 16.2732" width="900" height="700" style="background:#0f172a;font-family:sans-serif">
+<title>ECT Exponential Moment Curve (n=14)</title>
+<polygon points="0.00000,0.00000 0.75687,-0.00000 0.33382,0.00554" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 1.29348,-0.02279 0.75687,-0.00000" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 1.97473,-0.07259 1.29348,-0.02279" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 2.84032,-0.16494 1.97473,-0.07259" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 3.94107,-0.32462 2.84032,-0.16494" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 5.34206,-0.59114 3.94107,-0.32462" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 7.12675,-1.02706 5.34206,-0.59114" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 9.40230,-1.73109 7.12675,-1.02706" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 12.30661,-2.85833 9.40230,-1.73109" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 16.01756,-4.65184 12.30661,-2.85833" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 20.76527,-7.49180 16.01756,-4.65184" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 26.84844,-11.97187 20.76527,-7.49180" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 0.22262,-0.24880 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.22262,-0.24880 0.51176,-0.55768 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.51176,-0.55768 0.88830,-0.94068 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="0.88830,-0.94068 1.38043,-1.41437 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="1.38043,-1.41437 2.02655,-1.99772 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="2.02655,-1.99772 2.87941,-2.71172 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="2.87941,-2.71172 4.01221,-3.57808 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="4.01221,-3.57808 5.52759,-4.61671 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="5.52759,-4.61671 7.57082,-5.84103 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="7.57082,-5.84103 10.34960,-7.24961 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="10.34960,-7.24961 14.16368,-8.81188 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+<polygon points="14.16368,-8.81188 19.44960,-10.44440 26.84844,-11.97187" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.09343" stroke-linejoin="round"/>
+</svg>

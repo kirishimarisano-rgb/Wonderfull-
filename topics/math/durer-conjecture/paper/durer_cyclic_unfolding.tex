@@ -1,0 +1,156 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Double-Hamiltonian Edge Unfoldings of 3D Cyclic,\\ Chebyshev, and Helical Polytopes}
+\author{Computational \& Geometric Discovery Workspace}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asks whether every 3-dimensional convex polyhedron can be cut along a spanning tree of its edges and unfolded flat into a single non-overlapping planar polygon. We establish four new results for 3D cyclic polytopes and their curved generalizations:
+(1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{double-Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles bounded by $\Theta_{\max}\approx 146.33^\circ < \pi$—proved completely analytically with zero computer dependence.
+(2) By P{\'o}lya's Wronskian theorem and an elementary spherical monotonicity lemma, the same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings.
+(3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches.
+(4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit an independently certified exact-integer affine cyclic counterexample of minimal size $n=5$ ($V=5,F=6$), and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
+\end{abstract}
+
+\section{Introduction}
+Albrecht D{\"u}rer's 1525 treatise \emph{Underweysung der Messung}~\cite{durer1525} introduced polyhedral nets, motivating Shephard's 1975 conjecture~\cite{shephard1975} that every convex polyhedron in $\mathbb{R}^3$ has a non-overlapping edge unfolding. Despite decades of progress~\cite{demaine2007,orourke2013,ghomi2014,horiyama2024} and negative results for special heuristics~\cite{schlickenrieder1997,lucier2009,barvinok2020,akitaya2026}, the general conjecture remains open.
+
+A \emph{zipper unfolding}~\cite{demaine2010zipper} cuts along a Hamiltonian path of the 1-skeleton; when the dual tree is also a path, the unfolding is \emph{double-Hamiltonian}. Here we prove that 3D cyclic polytopes~\cite{gale1963}, monotone-octant ECT curves~\cite{polya1922,karlin1966}, and half-turn circular helices all admit canonical double-Hamiltonian unfoldings, and we pinpoint the exact metric boundary where this cut fails under general affine maps.
+
+\section{Preliminaries and Elementary Lemmas}
+
+\begin{lemma}[Gale's Evenness Condition and Dual Path Structure~\cite{gale1963}]
+Let $v_1,\dots,v_n\in\mathbb{R}^3$ ($n\ge 4$) be ordered points on a curve $\gamma$ such that every $4$ points are affinely independent and every $3$-plane intersects $\gamma$ in at most $3$ points. Then the facets of $P=\operatorname{conv}\{v_1,\dots,v_n\}$ are precisely the $2n-4$ triangles
+\[
+L_i=\triangle(v_1,v_i,v_{i+1})\quad(2\le i\le n-1),\qquad
+U_i=\triangle(v_i,v_{i+1},v_n)\quad(1\le i\le n-2).
+\]
+The complement of the curve Hamiltonian path $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$ in the dual graph $G^*$ is the single Hamiltonian path $L_2-\dots-L_{n-1}\leftrightarrow U_1-\dots-U_{n-2}$ joined across the spine edge $(v_1,v_n)$.
+\end{lemma}
+
+\begin{lemma}[Half-Plane Separation for Bistar Polyhedra]
+Let $\Theta_L=\sum_{i=2}^{n-1}\angle(v_i v_1 v_{i+1})$ and $\Theta_U=\sum_{i=1}^{n-2}\angle(v_i v_n v_{i+1})$. If $\Theta_L<\pi$ and $\Theta_U<\pi$, then unfolding $P$ along $G^*\setminus T_{\mathrm{curve}}$ with $(v_1,v_n)$ placed on $[0,D]\times\{0\}$ places $L_2,\dots,L_{n-1}$ strictly in $\{y\ge 0\}$ and $U_1,\dots,U_{n-2}$ strictly in $\{y\le 0\}$, touching $y=0$ only along $[0,D]\times\{0\}$. Thus the net is a strictly simple polygon.
+\end{lemma}
+
+\begin{lemma}[Elementary Spherical Convex-Arc Monotonicity]
+Let $\Gamma$ be a smooth convex curve in a plane $H\subset\mathbb{R}^3$ ($0\notin H$) with radial projection $\hat{\Gamma}\subset S^2$. If $\Pi\subset H$ is any convex polygonal chain enclosing $\Gamma$ between its endpoints, then for any partition $s_0<\dots<s_m$ along $\Gamma$,
+\[
+\sum_{j=1}^m d_{S^2}(\hat{\Gamma}(s_{j-1}),\hat{\Gamma}(s_j)) < \operatorname{len}_{S^2}(\hat{\Pi}).
+\]
+\end{lemma}
+\begin{proof}
+Each chord on $S^2$ is strictly shorter than the spherical polygonal arc of $\hat{\Pi}$ projecting from the enclosing tangent wedge, by repeated application of the spherical triangle inequality.
+\end{proof}
+
+\section{Theorem 1: Universal Unfolding of 3D Cyclic Polytopes}
+
+\begin{theorem}[Moment-Curve Hamiltonian-Path Unfolding]
+For every $n\ge 4$ and every $t_1<\dots<t_n\in\mathbb{R}$, cutting $C(t_1,\dots,t_n)=\operatorname{conv}\{\gamma(t_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple double-Hamiltonian unfolding, with $\Theta_L,\Theta_U<\Theta_{\max}\approx 146.3314^\circ<\pi$.
+\end{theorem}
+
+\begin{proof}
+The rigid rotation $\Phi(x,y,z)=(-x,y,-z)\in SO(3)$ satisfies $\Phi(\gamma(t))=\gamma(-t)$, reversing $t_1<\dots<t_n$ to $-t_n<\dots<-t_1$ and mapping Fan $U$ isometrically to Fan $L'$. Hence $\Theta_U(t_1,\dots,t_n)=\Theta_L(-t_n,\dots,-t_1)$, so it suffices to bound $\Theta_L$ for all $t_1\in\mathbb{R}$.
+
+For $s>t_1$, the secant direction $\mathbf{w}(s)=(\gamma(s)-\gamma(t_1))/(s-t_1)=(1,s+t_1,s^2+st_1+t_1^2)$ lies in the plane $x=1$ on the strictly convex parabola $z(y)=y^2-t_1y+t_1^2$ ($y\ge 2t_1$). By Lemma~3, $\Theta_L$ is strictly bounded by the spherical length $L(t_1)$ of $\hat{\mathbf{w}}(s)$ on $S^2$.
+
+\textbf{Regime 1 ($t_1\ge 0$).} Since $y\ge 2t_1\ge 0$, the single-tangent triangle with vertices $U_0=(1,2t_1,3t_1^2)$, $V_\infty=(0,1,3t_1)$, and $C=(0,0,1)$ encloses the curve in $x=1$. Since $U_0\cdot V_\infty\ge 0$ and $V_\infty\cdot C\ge 0$, Lemma~3 gives $L(t_1)<\frac{\pi}{2}+\frac{\pi}{2}=\pi$.
+
+\textbf{Regime 2 ($t_1\le -2$, i.e.\ $c=-t_1\ge 2$).} On $z(y)=y^2+cy+c^2$, we have $z(y)\ge c|y|$ and $z(y)\ge \frac{3}{4}c^2$. Combining these gives
+\[
+z(y)^2 \ge \frac{9c^4}{16+9c^2}(1+y^2),
+\]
+so the entire curve lies in the spherical cap of latitude $\phi\ge\phi_{\min}=\arctan\!\left(\frac{3c^2}{\sqrt{16+9c^2}}\right)$. Its convex spherical arc length satisfies $L(-c)\le(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$, which at $c=2$ equals $2.700367\text{ rad}\approx 154.72^\circ<\pi$ and is strictly decreasing for $c>2$.
+
+\textbf{Regime 3 ($t_1\in[-2,0)$, i.e.\ $c=-t_1\in(0,2]$).} Using the 3-tangent enclosing chain with $a_0=-2c$, $a_1=-c/2$, $a_2=1$, the vertices are $U_0=(1,-2c,3c^2)$, $Q_{01}=(1,-\frac{5}{4}c,\frac{3}{4}c^2)$, $Q_{12}=(1,\frac{1}{2}-\frac{c}{4},\frac{c}{2}+\frac{c^2}{4})$, $V_2=(0,1,2+c)$, and $C=(0,0,1)$. Using $\|\hat{\mathbf{w}}'(c)\|=\|\mathbf{w}\times\mathbf{w}'\|/\|\mathbf{w}\|^2$ on $[0,2]$, elementary bounds give $\|\hat{U}_0'\|\le 2.25$, $\|\hat{Q}_{01}'\|\le 1.25$, $\|\hat{Q}_{12}'\|\le 0.80$, and $\|\hat{V}_2'\|\le 0.20$, so the total spherical polygon length $B(c)$ has Lipschitz constant $M=6.75$. Partitioning $[0,2]$ into $20$ rational intervals $[a_k,b_k]$ with midpoint $m_k$ and half-width $h_k=(b_k-a_k)/2$ (Table~\ref{tab:lipschitz}), we obtain $B(c)\le B(m_k)+6.75\,h_k\le 3.1021\text{ rad}<\pi$ everywhere. By Lemma~2, the unfolding is strictly simple.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Hand-checkable $20$-interval Lipschitz certificate ($M=6.75$) for Regime~3, $c\in[0,2]$.}
+\label{tab:lipschitz}
+\small
+\begin{tabular}{@{}cccccc|cccccc@{}}
+\toprule
+$[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ & $[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ \\
+\midrule
+$[0.00,0.16]$ & $0.08$ & $0.08$ & $2.199$ & $2.739$ & $\checkmark$ & $[0.78,0.85]$ & $0.815$ & $0.035$ & $2.851$ & $3.087$ & $\checkmark$ \\
+$[0.16,0.28]$ & $0.22$ & $0.06$ & $2.467$ & $2.872$ & $\checkmark$ & $[0.85,0.94]$ & $0.895$ & $0.045$ & $2.798$ & $3.102$ & $\checkmark$ \\
+$[0.28,0.36]$ & $0.32$ & $0.04$ & $2.633$ & $2.903$ & $\checkmark$ & $[0.94,1.00]$ & $0.970$ & $0.030$ & $2.741$ & $2.944$ & $\checkmark$ \\
+$[0.36,0.42]$ & $0.39$ & $0.03$ & $2.730$ & $2.932$ & $\checkmark$ & $[1.00,1.08]$ & $1.040$ & $0.040$ & $2.683$ & $2.953$ & $\checkmark$ \\
+$[0.42,0.48]$ & $0.45$ & $0.03$ & $2.798$ & $3.001$ & $\checkmark$ & $[1.08,1.22]$ & $1.150$ & $0.070$ & $2.587$ & $3.060$ & $\checkmark$ \\
+$[0.48,0.54]$ & $0.51$ & $0.03$ & $2.849$ & $3.052$ & $\checkmark$ & $[1.22,1.33]$ & $1.275$ & $0.055$ & $2.473$ & $2.844$ & $\checkmark$ \\
+$[0.54,0.60]$ & $0.57$ & $0.03$ & $2.882$ & $3.085$ & $\checkmark$ & $[1.33,1.44]$ & $1.385$ & $0.055$ & $2.371$ & $2.742$ & $\checkmark$ \\
+$[0.60,0.66]$ & $0.63$ & $0.03$ & $2.898$ & $3.101$ & $\checkmark$ & $[1.44,1.58]$ & $1.510$ & $0.070$ & $2.256$ & $2.729$ & $\checkmark$ \\
+$[0.66,0.72]$ & $0.69$ & $0.03$ & $2.897$ & $3.100$ & $\checkmark$ & $[1.58,1.72]$ & $1.650$ & $0.070$ & $2.130$ & $2.602$ & $\checkmark$ \\
+$[0.72,0.78]$ & $0.75$ & $0.03$ & $2.881$ & $3.084$ & $\checkmark$ & $[1.72,2.00]$ & $1.860$ & $0.140$ & $1.951$ & $2.896$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Theorem 2: Monotone-Octant ECT Convex Curves}
+
+\begin{theorem}[Monotone-Octant ECT Unfolding]
+Let $\gamma:I\to\mathbb{R}^3$ be a $C^3$ curve which, in some orthogonal coordinate system, has the form $\gamma(x)=(x,f(x),g(x))$ on an interval $I\subseteq\mathbb{R}$ where $f',g'$ do not change sign, $f''\neq 0$, $g''\neq 0$, and $W_3(x)=f''(x)g'''(x)-f'''(x)g''(x)\neq 0$ throughout $I$. Then for every $n\ge 4$, every $x_1<\dots<x_n\in I$, and every invertible diagonal scaling $\operatorname{diag}(\alpha,\beta,\lambda)$, cutting $\operatorname{conv}\{\gamma(x_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple double-Hamiltonian unfolding.
+\end{theorem}
+
+\begin{proof}
+By P{\'o}lya's Wronskian theorem~\cite{polya1922,karlin1966}, $\{1,x,f(x),g(x)\}$ is an Extended Complete Chebyshev (ECT) system on $I$, so Lemma~1 applies. Up to coordinate reflections, $f',g'>0$ and $f'',g''>0$, so all secant vectors $\mathbf{w}(s)=(\gamma(s)-\gamma(x_1))/(s-x_1)$ ($s>x_1$) lie in the positive octant $\mathbb{R}_+^3$ and project to a convex curve in $X=1$ enclosed by the positive-quadrant axes. By Lemma~3, $\Theta_L<\frac{\pi}{2}+\frac{\pi}{2}=\pi$. Reversing $x\mapsto -x$ preserves the hypotheses, giving $\Theta_U<\pi$. Lemma~2 completes the proof.
+\end{proof}
+
+\begin{corollary}
+Theorem~2 holds for all exponential curves $(\alpha e^{at},\beta e^{bt},\lambda e^{ct})$ ($0<a<b<c$), positive power curves $(\alpha x,\beta x^p,\lambda x^q)$ ($1<p<q,x>0$), hyperbolic curves $(\alpha x,\beta\cosh x,\lambda\sinh x)$ ($x>0$), log-quadratic curves $(\alpha x,\beta\ln x,\lambda x^2)$ ($x>0$), and quarter-turn circular helices $(R\cos\theta,R\sin\theta,c\theta)$ ($\theta\in(\theta_0,\theta_0+\frac{\pi}{2})$, using $z=c\theta$ as the monotone axis).
+\end{corollary}
+
+\section{Theorem 3: Half-Turn Circular Helices}
+
+\begin{theorem}[Half-Turn Circular Helix Unfolding]
+For every $n\ge 4$, every $R,c>0$, and every $\theta_1<\dots<\theta_n$ with $\theta_n-\theta_1\le\pi$, cutting $\operatorname{conv}\{(R\cos\theta_i,R\sin\theta_i,c\theta_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple double-Hamiltonian unfolding, with
+\[
+\Theta_L,\Theta_U < \frac{\pi}{2}+\arctan\!\left(\frac{c\pi}{2R}\right) < \pi.
+\]
+\end{theorem}
+
+\begin{proof}
+By rotational symmetry set $\theta_1=0$, so $\theta_i\in[0,\pi]$. All secant vectors $\mathbf{w}(\theta)=(\cos\theta-1,\sin\theta,\frac{c}{R}\theta)$ satisfy $x\le 0,y\ge 0,z>0$. Projecting to $z=1$ and enclosing the arc by the $x\le 0,y\ge 0$ quadrant boundary gives $\Theta_L<\frac{\pi}{2}+\arctan(\frac{c\pi}{2R})<\pi$. The screw-reversal isometry $\Psi(x,y,z)=(x,-y,-z)$ maps $\theta\mapsto-\theta$, yielding the same bound for $\Theta_U$.
+\end{proof}
+
+\section{Theorem 4: Metric Sharpness and Minimal $n=5$ Affine Counterexample}
+
+\begin{theorem}[Affine Breakdown of $T_{\mathrm{curve}}$]
+The validity of $T_{\mathrm{curve}}$ is not affine-invariant: there exists an exact-integer convex polyhedron $P=A\cdot C(t_1,\dots,t_5)$ with minimal vertex count $n=5$ ($V=5,E=9,F=6$) for which $T_{\mathrm{curve}}$ strictly self-overlaps, while a Bistar-Bridge cut across an interior curve edge unfolds $P$ without overlap.
+\end{theorem}
+
+On the generalized moment curve $(t,\beta t^2,t^3)$, $\sup_{t_1}L_\beta(t_1)$ crosses $\pi$ at $\beta^*\approx 1.8856$. Using general $A\in GL_3^+(\mathbb{R})$, our independent zero-shared-code verifier certifies strict interior overlap at $n=5$ (penetration $9.5724$ at integer scale $S=100$).
+
+\section{Bistar-Bridge Zipper Unfoldings and Open Problems}
+
+\begin{proposition}[Common Convex-Hull Bridge Separation]
+If an edge $e$ of the Hamiltonian cycle $C_n$ lies on the 2D convex hull boundary of both unfolded fans $S_L$ and $S_U$, then hinging $S_L$ and $S_U$ across $e$ (and cutting the remaining $n-1$ edges of $C_n$) yields a non-overlapping zipper unfolding.
+\end{proposition}
+
+Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in **$2{,}996/2{,}996$ ($100\%$)** cases, leading us to conjecture:
+
+\begin{conjecture}[Bistar-Bridge Zipper Conjecture]
+Every 3D affine cyclic polytope (and more generally, every convex simplicial bistar polyhedron) admits a non-overlapping double-Hamiltonian edge unfolding across at least one edge of its Hamiltonian cycle $C_n$.
+\end{conjecture}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

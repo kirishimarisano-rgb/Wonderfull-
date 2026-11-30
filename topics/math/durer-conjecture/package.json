@@ -1,0 +1,10 @@
+{
+  "name": "durer-conjecture",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Computational & theoretical research workspace for Dürer's Conjecture (convex polyhedron edge-unfolding)",
+  "scripts": {
+    "test": "node tests/verify_engine.mjs",
+    "experiment": "node src/experiments.mjs"
+  }
+}
