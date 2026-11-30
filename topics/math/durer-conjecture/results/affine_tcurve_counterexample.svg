@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320.8340 -132.9211 598.1401 315.7030" width="900" height="700" style="background:#0f172a;font-family:sans-serif">
+<title>Affine Cyclic T_curve Counterexample (n=5)</title>
+<polygon points="0.00000,0.00000 236.05508,0.00000 -20.03770,12.50963" fill="rgba(239, 68, 68, 0.38)" stroke="#f87171" stroke-width="1.79442" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 -17.49592,-45.28679 236.05508,0.00000" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.79442" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 -279.58292,-91.67002 -17.49592,-45.28679" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.79442" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 -23.58053,-1.39943 -279.58292,-91.67002" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.79442" stroke-linejoin="round"/>
+<polygon points="-23.58053,-1.39943 189.28309,141.53090 -279.58292,-91.67002" fill="rgba(239, 68, 68, 0.38)" stroke="#f87171" stroke-width="1.79442" stroke-linejoin="round"/>
+<polygon points="189.28309,141.53090 -43.13842,30.53882 -279.58292,-91.67002" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.79442" stroke-linejoin="round"/>
+</svg>

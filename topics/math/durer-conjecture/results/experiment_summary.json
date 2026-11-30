@@ -1,0 +1,107 @@
+{
+  "timestamp": "2026-11-30T17:53:07.840Z",
+  "experiment1_familyStats": {
+    "twistedStackedAntiprism": {
+      "count": 30,
+      "avgRandomOverlap": 0.45583333333333326,
+      "maxRandomOverlap": 0.925,
+      "heuristicSuccess": {
+        "steepestEdge60": 30,
+        "flatSpanning": 30,
+        "sharpSpanning": 26,
+        "longestEdgeHinge": 30,
+        "shortestEdgeHinge": 24,
+        "bestBfsDual": 30,
+        "curvatureLeafCut": 19,
+        "ghomiAffinePullback": 30
+      }
+    },
+    "flatCappedSpindle": {
+      "count": 30,
+      "avgRandomOverlap": 0.2633333333333333,
+      "maxRandomOverlap": 0.5,
+      "heuristicSuccess": {
+        "steepestEdge60": 30,
+        "flatSpanning": 30,
+        "sharpSpanning": 29,
+        "longestEdgeHinge": 30,
+        "shortestEdgeHinge": 24,
+        "bestBfsDual": 30,
+        "curvatureLeafCut": 30,
+        "ghomiAffinePullback": 30
+      }
+    },
+    "needlePolyhedron": {
+      "count": 30,
+      "avgRandomOverlap": 0.8416666666666668,
+      "maxRandomOverlap": 0.975,
+      "heuristicSuccess": {
+        "steepestEdge60": 30,
+        "flatSpanning": 30,
+        "sharpSpanning": 5,
+        "longestEdgeHinge": 19,
+        "shortestEdgeHinge": 3,
+        "bestBfsDual": 30,
+        "curvatureLeafCut": 8,
+        "ghomiAffinePullback": 30
+      }
+    },
+    "barvinokGhomiInspiredDome": {
+      "count": 30,
+      "avgRandomOverlap": 0.24583333333333332,
+      "maxRandomOverlap": 0.55,
+      "heuristicSuccess": {
+        "steepestEdge60": 30,
+        "flatSpanning": 30,
+        "sharpSpanning": 30,
+        "longestEdgeHinge": 30,
+        "shortestEdgeHinge": 15,
+        "bestBfsDual": 30,
+        "curvatureLeafCut": 30,
+        "ghomiAffinePullback": 30
+      }
+    },
+    "randomEllipsoidHull": {
+      "count": 30,
+      "avgRandomOverlap": 0.57,
+      "maxRandomOverlap": 0.875,
+      "heuristicSuccess": {
+        "steepestEdge60": 30,
+        "flatSpanning": 29,
+        "sharpSpanning": 20,
+        "longestEdgeHinge": 26,
+        "shortestEdgeHinge": 5,
+        "bestBfsDual": 30,
+        "curvatureLeafCut": 11,
+        "ghomiAffinePullback": 30
+      }
+    }
+  },
+  "experiment2_hardestCandidate": {
+    "name": "needle_6",
+    "V": 18,
+    "E": 48,
+    "F": 32,
+    "randomOverlapRate": 0.975,
+    "localSearchValid": true,
+    "exactCert": null
+  },
+  "experiment3_autopsy": {
+    "overlappingCount": 108,
+    "validCount": 13,
+    "overlapping": {
+      "meanHingeDelta": 0.5725110505193621,
+      "meanCutDelta": 0.5937350890687964,
+      "dualLeaves": 8.962962962962964,
+      "dualDiameter": 17.72222222222222,
+      "primalLeafCurvatureShare": 0.32420204439105516
+    },
+    "valid": {
+      "meanHingeDelta": 0.5475391294376557,
+      "meanCutDelta": 0.6392721216295552,
+      "dualLeaves": 9.153846153846153,
+      "dualDiameter": 17.692307692307693,
+      "primalLeafCurvatureShare": 0.4053682771069133
+    }
+  }
+}

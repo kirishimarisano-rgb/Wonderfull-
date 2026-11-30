@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-11-30T18:15:57.862Z",
+  "regime3_intervalCount": 1000,
+  "regime3_maxUpperBoundRad": 2.900520300594254,
+  "regime3_maxUpperBoundDeg": 166.18757161606766,
+  "regime2_boundAtC2Deg": 154.71961392253624,
+  "sharpConstant_thetaMaxRad": 2.5539655504876406,
+  "sharpConstant_thetaMaxDeg": 146.33144706474778,
+  "sharpConstant_t1Star": -0.5199999999999996,
+  "metricPhaseTransition_betaStar": 1.8855657577514648,
+  "directVerificationCount": 2000
+}
