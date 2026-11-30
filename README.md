@@ -19,7 +19,7 @@
 3. **彙整**：更新該主題的 `README.md`（結論、矛盾點、待查問題），並在 `INDEX.md` 登記。
 4. **汰舊**：被新研究取代的筆記移到 `archive/`，並在原主題註明。
 
-給 AI 協作者的規則見 [`AGENTS.md`](AGENTS.md)。
+給 AI 協作者的規則見 [`AGENTS.md`](AGENTS.md)；要上傳成果的 AI 請看 [`INTAKE.md`](INTAKE.md)。
 
 ## 含程式碼的專案
 

@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+.venv/
+venv/
+dist/
+build/
+.env
+.env.*
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+.DS_Store
+Thumbs.db
