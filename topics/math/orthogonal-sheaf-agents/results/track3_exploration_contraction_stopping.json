@@ -1,0 +1,172 @@
+{
+  "timestamp": "2026-12-13T03:15:03.348Z",
+  "theorem2_2b_edmondsMatroidUnion200RandomGraphs": {
+    "randomGraphsTested": 200,
+    "mismatchesFound": 0,
+    "exactIdentityVerified": true
+  },
+  "theorem3_optimalRestartAndTabooTheory": {
+    "parameters": {
+      "M": 6,
+      "p0": 0.16666666666666666,
+      "kDepth": 4,
+      "qStep": 0.65,
+      "alpha0": 0.08,
+      "gamma": 1.5,
+      "cInit": 2
+    },
+    "analyticalOptimalFixedRestart": {
+      "bestTau": 9,
+      "minExpectedTokens": 50.6402,
+      "invHazardAtBestTau": 41.5851,
+      "invHazardAtNextStep": 56.7982,
+      "gittinsMarginalCrossingVerified": true,
+      "selectedCurvePoints": [
+        {
+          "tau": 1,
+          "solveProbByTau": 0,
+          "hazardAtTau": 0,
+          "reciprocalHazard": null,
+          "expectedTotalTokens": null
+        },
+        {
+          "tau": 2,
+          "solveProbByTau": 0,
+          "hazardAtTau": 0,
+          "reciprocalHazard": null,
+          "expectedTotalTokens": null
+        },
+        {
+          "tau": 3,
+          "solveProbByTau": 0,
+          "hazardAtTau": 0,
+          "reciprocalHazard": null,
+          "expectedTotalTokens": null
+        },
+        {
+          "tau": 4,
+          "solveProbByTau": 0.029751,
+          "hazardAtTau": 0.029751,
+          "reciprocalHazard": 33.612,
+          "expectedTotalTokens": 201.6736
+        },
+        {
+          "tau": 5,
+          "solveProbByTau": 0.076015,
+          "hazardAtTau": 0.047683,
+          "reciprocalHazard": 20.972,
+          "expectedTotalTokens": 91.6956
+        },
+        {
+          "tau": 6,
+          "solveProbByTau": 0.121744,
+          "hazardAtTau": 0.049491,
+          "reciprocalHazard": 20.206,
+          "expectedTotalTokens": 64.8429
+        },
+        {
+          "tau": 8,
+          "solveProbByTau": 0.186343,
+          "hazardAtTau": 0.03264,
+          "reciprocalHazard": 30.637,
+          "expectedTotalTokens": 51.591
+        },
+        {
+          "tau": 9,
+          "solveProbByTau": 0.205909,
+          "hazardAtTau": 0.024047,
+          "reciprocalHazard": 41.585,
+          "expectedTotalTokens": 50.6402
+        },
+        {
+          "tau": 10,
+          "solveProbByTau": 0.219889,
+          "hazardAtTau": 0.017606,
+          "reciprocalHazard": 56.798,
+          "expectedTotalTokens": 51.0318
+        },
+        {
+          "tau": 12,
+          "solveProbByTau": 0.238047,
+          "hazardAtTau": 0.010235,
+          "reciprocalHazard": 97.704,
+          "expectedTotalTokens": 53.6503
+        },
+        {
+          "tau": 15,
+          "solveProbByTau": 0.254147,
+          "hazardAtTau": 0.00603,
+          "reciprocalHazard": 165.848,
+          "expectedTotalTokens": 59.1755
+        },
+        {
+          "tau": 20,
+          "solveProbByTau": 0.270641,
+          "hazardAtTau": 0.003742,
+          "reciprocalHazard": 267.267,
+          "expectedTotalTokens": 69.215
+        },
+        {
+          "tau": 30,
+          "solveProbByTau": 0.290424,
+          "hazardAtTau": 0.002185,
+          "reciprocalHazard": 457.636,
+          "expectedTotalTokens": 89.2767
+        },
+        {
+          "tau": 50,
+          "solveProbByTau": 0.312372,
+          "hazardAtTau": 0.001199,
+          "reciprocalHazard": 834.064,
+          "expectedTotalTokens": 127.6953
+        },
+        {
+          "tau": 100,
+          "solveProbByTau": 0.339244,
+          "hazardAtTau": 0.000564,
+          "reciprocalHazard": 1772.406,
+          "expectedTotalTokens": 216.7293
+        },
+        {
+          "tau": 200,
+          "solveProbByTau": 0.364104,
+          "hazardAtTau": 0.000274,
+          "reciprocalHazard": 3647.775,
+          "expectedTotalTokens": 379.5989
+        }
+      ]
+    },
+    "monteCarloStrategyComparison": [
+      {
+        "mode": "monolithic_no_restart",
+        "meanCostCappedAt500": 322.22,
+        "solveRateWithin500Steps": 0.3965
+      },
+      {
+        "mode": "too_early_tau2",
+        "meanCostCappedAt500": 500,
+        "solveRateWithin500Steps": 0
+      },
+      {
+        "mode": "optimal_fixed_tau_star",
+        "meanCostCappedAt500": 50.739,
+        "solveRateWithin500Steps": 1
+      },
+      {
+        "mode": "luby_universal_scaled",
+        "meanCostCappedAt500": 127.264,
+        "solveRateWithin500Steps": 0.98713
+      },
+      {
+        "mode": "taboo_pruning_at_tau_star",
+        "meanCostCappedAt500": 35.664,
+        "solveRateWithin500Steps": 1
+      },
+      {
+        "mode": "taboo_plus_luby",
+        "meanCostCappedAt500": 73.068,
+        "solveRateWithin500Steps": 1
+      }
+    ]
+  }
+}

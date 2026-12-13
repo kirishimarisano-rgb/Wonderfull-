@@ -1,0 +1,82 @@
+[
+  {
+    "id": "T1",
+    "inputs": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "sha256_vector": "9f2ff0410980d076f129f160ca97df679b28c2543b4f0b3410221e4804b0e851"
+  },
+  {
+    "id": "T2",
+    "inputs": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "sha256_vector": "0c300beb245a74a64d189cba8eaac06417f686fda9414c357e4ea785fb833df4"
+  },
+  {
+    "id": "T3",
+    "inputs": [
+      3,
+      4,
+      5,
+      11
+    ],
+    "sha256_vector": "5ffdebb1267b8b8b01f175a03c8e807d2f35c48189a3df31bae459b846bc8091"
+  },
+  {
+    "id": "T4",
+    "inputs": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "sha256_vector": "6b48cac4043ea4c65c8b4f2873d451d50b4af8b19458c1f35a159b0ed568c841"
+  },
+  {
+    "id": "T5",
+    "inputs": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "sha256_vector": "7a8dc6b00eb45997513c97c3e1432e50e6d300fcbcede7ddd84984aae39d6fce"
+  },
+  {
+    "id": "T6",
+    "inputs": [
+      4,
+      5,
+      6,
+      8
+    ],
+    "sha256_vector": "f61a3d6bed6679516020a9130c64719d130b273b11633befd0c794c2fa095523"
+  },
+  {
+    "id": "T7",
+    "inputs": [
+      2,
+      3,
+      4,
+      7
+    ],
+    "sha256_vector": "b9259378426f22e76ecd6eee55cd46dd8e7708bb7a3bdb1a6dc9e571221c82cb"
+  },
+  {
+    "id": "T8",
+    "inputs": [
+      4,
+      6,
+      10,
+      18
+    ],
+    "sha256_vector": "0bb2954761c21ada26b802a822f964a031ef058ed5bb1da5bc4f57eb7bd15b18"
+  }
+]

@@ -1,0 +1,348 @@
+{
+  "timestamp": "2026-12-13T03:15:06.164Z",
+  "tier1_flash_lite_subcritical_8problems": {
+    "singleShotAccuracy": 0.325,
+    "singleShotRaw": "13/40",
+    "bestOf5MajorityAccuracy": 0.525,
+    "bestOf5FalseConsensusProblems": 1,
+    "debateR2Accuracy_6calls": 0.5417,
+    "debateR2FalseConsensusProblems": 3,
+    "sheafTaboo_5to6calls": {
+      "certifiedCount": 4,
+      "certifiedCorrect": 3,
+      "certifiedWrong_anchorCollisionOnT8": 1,
+      "certifiedPrecision": 0.75,
+      "abstainedUnresolvedCount": 4,
+      "exactFullVectorRecoveredInPoolRate": 0.75,
+      "exactFullVectorRecoveredProblems": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "zeroShotToExactBreakthroughs": [
+        "T4 (0/5 voters & 0/3 debate -> 50437 EXACT CERTIFIED)",
+        "T5 (0/5 voters & 0/3 debate -> 1380 EXACT IN POOL)"
+      ],
+      "honestFailureNote": "On T8, R1_DP and R1_Algebra suffered a real 2-stalk birthday collision on 273 (vs 265), and quoting candidate 273 in R2_Taboo1 induced prompt-anchoring sycophancy (literally writing 153+36+30+12+12+6+6+4+6 = 273!). This empirically validates BOTH Theorem 2.3 (need K>=3 unanchored agreement) and the Anti-Anchoring Taboo Witness Rule."
+    },
+    "perProblem": {
+      "T1": {
+        "groundTruthTarget": 13381,
+        "groundTruthVector": [
+          61,
+          235,
+          904,
+          13381
+        ],
+        "singleShotRate": 0.2,
+        "bestOf5": {
+          "expectedAcc": 0.2,
+          "falseConsensus": false,
+          "winners": [
+            11515,
+            13341,
+            13381,
+            12829,
+            13411
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 0.3333333333333333,
+          "falseConsensus": false,
+          "winners": [
+            11515,
+            13381,
+            13341
+          ]
+        },
+        "sheafDecoded": {
+          "status": "UNRESOLVED_NEEDS_TABOO_RESAMPLE",
+          "selectedTarget": 14660,
+          "topSupportCount": 1,
+          "certifiedCorrect": false,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R2_Taboo2"
+          ]
+        }
+      },
+      "T2": {
+        "groundTruthTarget": 30,
+        "groundTruthVector": [
+          1,
+          6,
+          13,
+          30
+        ],
+        "singleShotRate": 0.8,
+        "bestOf5": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            30
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            30
+          ]
+        },
+        "sheafDecoded": {
+          "status": "RIGID_SUBCLIQUE_VERIFIED",
+          "selectedTarget": 30,
+          "topSupportCount": 2,
+          "certifiedCorrect": true,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R1_Algebra",
+            "R2_Taboo2"
+          ]
+        }
+      },
+      "T3": {
+        "groundTruthTarget": 132,
+        "groundTruthVector": [
+          6,
+          8,
+          11,
+          132
+        ],
+        "singleShotRate": 0.8,
+        "bestOf5": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            132
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            132
+          ]
+        },
+        "sheafDecoded": {
+          "status": "UNRESOLVED_NEEDS_TABOO_RESAMPLE",
+          "selectedTarget": 144,
+          "topSupportCount": 1,
+          "certifiedCorrect": false,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R2_Taboo2"
+          ]
+        }
+      },
+      "T4": {
+        "groundTruthTarget": 50437,
+        "groundTruthVector": [
+          28,
+          271,
+          134,
+          50437
+        ],
+        "singleShotRate": 0,
+        "bestOf5": {
+          "expectedAcc": 0,
+          "falseConsensus": false,
+          "winners": [
+            1139,
+            5257,
+            259,
+            153,
+            43
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 0,
+          "falseConsensus": true,
+          "winners": [
+            259
+          ]
+        },
+        "sheafDecoded": {
+          "status": "RIGID_SUBCLIQUE_VERIFIED",
+          "selectedTarget": 50437,
+          "topSupportCount": 2,
+          "certifiedCorrect": true,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R2_Taboo2",
+            "R3_Arbiter"
+          ]
+        }
+      },
+      "T5": {
+        "groundTruthTarget": 1380,
+        "groundTruthVector": [
+          0,
+          6,
+          168,
+          1380
+        ],
+        "singleShotRate": 0,
+        "bestOf5": {
+          "expectedAcc": 0,
+          "falseConsensus": true,
+          "winners": [
+            420
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 0,
+          "falseConsensus": true,
+          "winners": [
+            2400
+          ]
+        },
+        "sheafDecoded": {
+          "status": "UNRESOLVED_NEEDS_TABOO_RESAMPLE",
+          "selectedTarget": 300,
+          "topSupportCount": 1,
+          "certifiedCorrect": false,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R2_Taboo1"
+          ]
+        }
+      },
+      "T6": {
+        "groundTruthTarget": 8988,
+        "groundTruthVector": [
+          6,
+          24,
+          160,
+          8988
+        ],
+        "singleShotRate": 0.4,
+        "bestOf5": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            8988
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            8988
+          ]
+        },
+        "sheafDecoded": {
+          "status": "RIGID_SUBCLIQUE_VERIFIED",
+          "selectedTarget": 8988,
+          "topSupportCount": 3,
+          "certifiedCorrect": true,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": true,
+          "bestPoolStalksMatchingTruth": [
+            "R1_DP",
+            "R2_Taboo1",
+            "R2_Taboo2"
+          ]
+        }
+      },
+      "T7": {
+        "groundTruthTarget": 233,
+        "groundTruthVector": [
+          4,
+          9,
+          20,
+          233
+        ],
+        "singleShotRate": 0,
+        "bestOf5": {
+          "expectedAcc": 0,
+          "falseConsensus": false,
+          "winners": [
+            458,
+            313,
+            276,
+            1188,
+            265
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 0,
+          "falseConsensus": true,
+          "winners": [
+            276
+          ]
+        },
+        "sheafDecoded": {
+          "status": "UNRESOLVED_NEEDS_TABOO_RESAMPLE",
+          "selectedTarget": 256,
+          "topSupportCount": 1,
+          "certifiedCorrect": false,
+          "certifiedWrong": false,
+          "exactFullVectorExistsInPool": false,
+          "bestPoolStalksMatchingTruth": []
+        }
+      },
+      "T8": {
+        "groundTruthTarget": 265,
+        "groundTruthVector": [
+          7,
+          20,
+          67,
+          265
+        ],
+        "singleShotRate": 0.4,
+        "bestOf5": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            265
+          ]
+        },
+        "debateR2": {
+          "expectedAcc": 1,
+          "falseConsensus": false,
+          "winners": [
+            265
+          ]
+        },
+        "sheafDecoded": {
+          "status": "RIGID_SUBCLIQUE_VERIFIED",
+          "selectedTarget": 273,
+          "topSupportCount": 3,
+          "certifiedCorrect": false,
+          "certifiedWrong": true,
+          "exactFullVectorExistsInPool": false,
+          "bestPoolStalksMatchingTruth": []
+        }
+      }
+    }
+  },
+  "tier2_frontier_hard_6problems": {
+    "flash_lite": {
+      "singleShotAccuracy": 0,
+      "singleShotRaw": "0/30",
+      "bestOf5Accuracy": 0,
+      "sheafCoboundaryRejectionRate": 1,
+      "sheafFalseAccepts": 0,
+      "note": "Zero false positives (6/6 hallucinations rejected via δ ≠ 0; Stalk 2 still recovered exact H6 base cases [4,6,13])."
+    },
+    "flash": {
+      "singleShotAccuracy": 1,
+      "singleShotRaw": "30/30",
+      "sheafStalk2CheckpointAccuracy": "24/24 (100%, Stalks 1 & 3 hit API 429 quota during run)"
+    }
+  },
+  "tier1_flash_ceiling_check_8problems": {
+    "singleShotAccuracy": 1,
+    "singleShotRaw": "40/40 (10 voters across Batch A & B)",
+    "sheafStalksAccuracy": "100% (6/6 stalks, δ = 0 across all 32 checkpoints)"
+  }
+}

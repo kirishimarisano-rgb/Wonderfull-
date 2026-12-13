@@ -1,0 +1,201 @@
+{
+  "timestamp": "2026-12-13T03:15:04.328Z",
+  "theorem3_3_spectralCompactionDecay": {
+    "maxClosedFormVsMatrixPowerError": 4.440892098500626e-16,
+    "exactSpectralIdentityVerified": true,
+    "hallucinationCliffK50_b12_eta003": 1,
+    "sampleChecks": [
+      {
+        "eta": 0.01,
+        "xi": 0.002,
+        "k": 5,
+        "closedFormBitSurvival": 0.95118569,
+        "mutualInfoBits": 0.818622,
+        "joint12InvariantsSurvival": 0.548509
+      },
+      {
+        "eta": 0.03,
+        "xi": 0.002,
+        "k": 5,
+        "closedFormBitSurvival": 0.85929768,
+        "mutualInfoBits": 0.656159,
+        "joint12InvariantsSurvival": 0.162078
+      },
+      {
+        "eta": 0.05,
+        "xi": 0.002,
+        "k": 5,
+        "closedFormBitSurvival": 0.77468279,
+        "mutualInfoBits": 0.544015,
+        "joint12InvariantsSurvival": 0.046718
+      },
+      {
+        "eta": 0.1,
+        "xi": 0.002,
+        "k": 5,
+        "closedFormBitSurvival": 0.59211578,
+        "mutualInfoBits": 0.359612,
+        "joint12InvariantsSurvival": 0.001857
+      }
+    ]
+  },
+  "theorem3_4_splitStateVsMonolithicAndECC": {
+    "parameters": {
+      "C": 100000,
+      "cInv": 150,
+      "b": 12,
+      "eta": 0.03,
+      "xi": 0.001,
+      "rLedger": 1800,
+      "splitOverheadFraction": 0.018
+    },
+    "singleCompactionPhaseBoundary": {
+      "ledgerWindowFraction": 0.018,
+      "monolithicSingleStepLoss": 0.30616,
+      "splitStateStrictlyDominatesEvenAtK1": true
+    },
+    "trajectoryComparison": [
+      {
+        "compactionsK": 0,
+        "monoJointSurvival": 1,
+        "ecc3JointSurvival": 1,
+        "ecc5JointSurvival": 1,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 100000,
+        "effectiveValidTokensEcc3": 94600,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 0.982
+      },
+      {
+        "compactionsK": 1,
+        "monoJointSurvival": 0.693842,
+        "ecc3JointSurvival": 0.968706,
+        "ecc5JointSurvival": 0.996908,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 69384,
+        "effectiveValidTokensEcc3": 91640,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 1.415
+      },
+      {
+        "compactionsK": 2,
+        "monoJointSurvival": 0.481601,
+        "ecc3JointSurvival": 0.938391,
+        "ecc5JointSurvival": 0.993826,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 48160,
+        "effectiveValidTokensEcc3": 88772,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 2.039
+      },
+      {
+        "compactionsK": 3,
+        "monoJointSurvival": 0.334415,
+        "ecc3JointSurvival": 0.909026,
+        "ecc5JointSurvival": 0.990754,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 33442,
+        "effectiveValidTokensEcc3": 85994,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 2.936
+      },
+      {
+        "compactionsK": 5,
+        "monoJointSurvival": 0.161442,
+        "ecc3JointSurvival": 0.853022,
+        "ecc5JointSurvival": 0.984637,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 16144,
+        "effectiveValidTokensEcc3": 80696,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 6.083
+      },
+      {
+        "compactionsK": 8,
+        "monoJointSurvival": 0.054328,
+        "ecc3JointSurvival": 0.77542,
+        "ecc5JointSurvival": 0.975533,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 5433,
+        "effectiveValidTokensEcc3": 73355,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 18.075
+      },
+      {
+        "compactionsK": 12,
+        "monoJointSurvival": 0.012801,
+        "ecc3JointSurvival": 0.682821,
+        "ecc5JointSurvival": 0.963526,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 1280,
+        "effectiveValidTokensEcc3": 64595,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 76.711
+      },
+      {
+        "compactionsK": 20,
+        "monoJointSurvival": 0.00073,
+        "ecc3JointSurvival": 0.529478,
+        "ecc5JointSurvival": 0.939952,
+        "splitLedgerSurvival": 1,
+        "effectiveValidTokensMono": 73,
+        "effectiveValidTokensEcc3": 50089,
+        "effectiveValidTokensSplit": 98200,
+        "splitVsMonoGainFactor": 1345.778
+      }
+    ],
+    "optimalCompactionFrequencyOver400kTokens": {
+      "W_total": 400000,
+      "betaAttentionDecay": 0.000004,
+      "bestMonolithicCompactEveryL": 180000,
+      "bestMonolithicAvgValidity": 0.58786,
+      "bestSplitLedgerCompactEveryL": 35000,
+      "bestSplitLedgerAvgValidity": 0.88075,
+      "splitVsMonoOptimalGainRatio": 1.4982,
+      "grid": [
+        {
+          "compactEveryTokensL": 10000,
+          "numCompactions": 40,
+          "monoAvgValidity": 0.08022,
+          "splitLedgerAvgValidity": 0.80091
+        },
+        {
+          "compactEveryTokensL": 20000,
+          "numCompactions": 20,
+          "monoAvgValidity": 0.15717,
+          "splitLedgerAvgValidity": 0.87137
+        },
+        {
+          "compactEveryTokensL": 40000,
+          "numCompactions": 10,
+          "monoAvgValidity": 0.29443,
+          "splitLedgerAvgValidity": 0.87926
+        },
+        {
+          "compactEveryTokensL": 60000,
+          "numCompactions": 6,
+          "monoAvgValidity": 0.39759,
+          "splitLedgerAvgValidity": 0.86117
+        },
+        {
+          "compactEveryTokensL": 100000,
+          "numCompactions": 4,
+          "monoAvgValidity": 0.51716,
+          "splitLedgerAvgValidity": 0.80626
+        },
+        {
+          "compactEveryTokensL": 150000,
+          "numCompactions": 2,
+          "monoAvgValidity": 0.57689,
+          "splitLedgerAvgValidity": 0.75658
+        },
+        {
+          "compactEveryTokensL": 200000,
+          "numCompactions": 2,
+          "monoAvgValidity": 0.58297,
+          "splitLedgerAvgValidity": 0.67937
+        }
+      ]
+    }
+  }
+}

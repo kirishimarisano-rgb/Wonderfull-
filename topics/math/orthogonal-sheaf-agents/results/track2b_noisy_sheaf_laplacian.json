@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-12-13T03:15:01.958Z",
+  "theorem2_4_sheafLaplacianSpectralStability": [
+    {
+      "graph": "Cycle_C6_6edges",
+      "edges": 6,
+      "kernelDim": 6,
+      "isRigid": false,
+      "sheafSpectralGap_lambda3": 0,
+      "noiseAmplificationFactor": null,
+      "boundVerified": true
+    },
+    {
+      "graph": "Prism_Y3_9edges",
+      "edges": 9,
+      "kernelDim": 3,
+      "isRigid": false,
+      "sheafSpectralGap_lambda3": 0,
+      "noiseAmplificationFactor": null,
+      "boundVerified": true
+    },
+    {
+      "graph": "Prism_Plus1Diag_10edges",
+      "edges": 10,
+      "kernelDim": 2,
+      "isRigid": true,
+      "sheafSpectralGap_lambda3": 0.00039,
+      "noiseAmplificationFactor": 50.6247,
+      "maxRandomRatioToBound": 0.026261,
+      "fiedlerEigenvectorSharpRatio": 1,
+      "boundVerified": true
+    },
+    {
+      "graph": "Octahedron_4Reg_12edges",
+      "edges": 12,
+      "kernelDim": 2,
+      "isRigid": true,
+      "sheafSpectralGap_lambda3": 0.00027,
+      "noiseAmplificationFactor": 60.8252,
+      "maxRandomRatioToBound": 0.021569,
+      "fiedlerEigenvectorSharpRatio": 1,
+      "boundVerified": true
+    },
+    {
+      "graph": "Complete_K6_15edges",
+      "edges": 15,
+      "kernelDim": 2,
+      "isRigid": true,
+      "sheafSpectralGap_lambda3": 0.000775,
+      "noiseAmplificationFactor": 35.9327,
+      "maxRandomRatioToBound": 0.030187,
+      "fiedlerEigenvectorSharpRatio": 1,
+      "boundVerified": true
+    }
+  ],
+  "theorem2_5_sheafKCoreOutlierResilience": {
+    "trials": 1000,
+    "cleanNoiseSigma": 0.01,
+    "corruptedVertices": [
+      0,
+      2
+    ],
+    "meanL2ConsensusError": 79.9092,
+    "meanSheaf2CorePeelingError": 0.006316,
+    "exactCleanCoreRecoveryRate": 0.998,
+    "errorReductionFactor": 12651
+  }
+}
