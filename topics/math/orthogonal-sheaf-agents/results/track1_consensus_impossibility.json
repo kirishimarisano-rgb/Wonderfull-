@@ -1,0 +1,210 @@
+{
+  "timestamp": "2026-12-13T03:14:59.687Z",
+  "theorem1_1_strongDualityVerification": {
+    "testedPairs": 361,
+    "maxMomentErr": 2.220446049250313e-16,
+    "maxDualityGap": 2.6645352591003757e-15,
+    "maxMinorantViolation": 1.7763568394002505e-15,
+    "strongDualityVerified": true,
+    "sampleTable": [
+      {
+        "mu": 0.45,
+        "rho": 0.2,
+        "regime": "R1_three_point_collapse",
+        "singleAgentAcc": 0.45,
+        "infiniteVoteMinimaxAcc": 0.054,
+        "degradationDelta": -0.396,
+        "criticalRhoForDegradation": 0
+      },
+      {
+        "mu": 0.6,
+        "rho": 0.05,
+        "regime": "R2_cantelli_interior",
+        "singleAgentAcc": 0.6,
+        "infiniteVoteMinimaxAcc": 0.4545,
+        "degradationDelta": -0.1455,
+        "criticalRhoForDegradation": 0.0278
+      },
+      {
+        "mu": 0.6,
+        "rho": 0.3,
+        "regime": "R1_three_point_collapse",
+        "singleAgentAcc": 0.6,
+        "infiniteVoteMinimaxAcc": 0.264,
+        "degradationDelta": -0.336,
+        "criticalRhoForDegradation": 0.0278
+      },
+      {
+        "mu": 0.75,
+        "rho": 0.25,
+        "regime": "R2_cantelli_interior",
+        "singleAgentAcc": 0.75,
+        "infiniteVoteMinimaxAcc": 0.5714,
+        "degradationDelta": -0.1786,
+        "criticalRhoForDegradation": 0.1111
+      }
+    ]
+  },
+  "betaBinomialComparison": [
+    {
+      "mu": 0.6,
+      "rho": 0.3,
+      "betaPriorLimitAcc": 0.64322,
+      "minimaxWorstCaseAcc": 0.264
+    },
+    {
+      "mu": 0.6,
+      "rho": 0.5,
+      "betaPriorLimitAcc": 0.60585,
+      "minimaxWorstCaseAcc": 0.36
+    },
+    {
+      "mu": 0.4,
+      "rho": 0.3,
+      "betaPriorLimitAcc": 0.35673,
+      "minimaxWorstCaseAcc": 0.064
+    },
+    {
+      "mu": 0.7,
+      "rho": 0.4,
+      "betaPriorLimitAcc": 0.73761,
+      "minimaxWorstCaseAcc": 0.448
+    }
+  ],
+  "theorem1_3_debateBifurcationAndSwarmInversion": {
+    "parameters": {
+      "gammaT": 0.45,
+      "sigma": 0.75,
+      "q": 2,
+      "exactSaddleThresholdUCrit": 0.4
+    },
+    "subcriticalTrap_p0_030": [
+      {
+        "N": 3,
+        "initialMajorityVoteAcc": 0.216,
+        "debateConsensusAcc": 0.33661
+      },
+      {
+        "N": 5,
+        "initialMajorityVoteAcc": 0.16308,
+        "debateConsensusAcc": 0.34696
+      },
+      {
+        "N": 7,
+        "initialMajorityVoteAcc": 0.12604,
+        "debateConsensusAcc": 0.34752
+      },
+      {
+        "N": 9,
+        "initialMajorityVoteAcc": 0.09881,
+        "debateConsensusAcc": 0.34325
+      },
+      {
+        "N": 15,
+        "initialMajorityVoteAcc": 0.05001,
+        "debateConsensusAcc": 0.31964
+      },
+      {
+        "N": 25,
+        "initialMajorityVoteAcc": 0.01747,
+        "debateConsensusAcc": 0.27627
+      }
+    ],
+    "nearCritical_p0_035": [
+      {
+        "N": 3,
+        "initialMajorityVoteAcc": 0.28175,
+        "debateConsensusAcc": 0.39314
+      },
+      {
+        "N": 5,
+        "initialMajorityVoteAcc": 0.23517,
+        "debateConsensusAcc": 0.41167
+      },
+      {
+        "N": 7,
+        "initialMajorityVoteAcc": 0.19985,
+        "debateConsensusAcc": 0.4193
+      },
+      {
+        "N": 9,
+        "initialMajorityVoteAcc": 0.17172,
+        "debateConsensusAcc": 0.42134
+      },
+      {
+        "N": 15,
+        "initialMajorityVoteAcc": 0.11323,
+        "debateConsensusAcc": 0.41368
+      },
+      {
+        "N": 25,
+        "initialMajorityVoteAcc": 0.06044,
+        "debateConsensusAcc": 0.39033
+      }
+    ],
+    "supercriticalEasy_p0_052": [
+      {
+        "N": 3,
+        "initialMajorityVoteAcc": 0.52998,
+        "debateConsensusAcc": 0.58034
+      },
+      {
+        "N": 5,
+        "initialMajorityVoteAcc": 0.53746,
+        "debateConsensusAcc": 0.62627
+      },
+      {
+        "N": 7,
+        "initialMajorityVoteAcc": 0.54368,
+        "debateConsensusAcc": 0.65805
+      },
+      {
+        "N": 9,
+        "initialMajorityVoteAcc": 0.54911,
+        "debateConsensusAcc": 0.68192
+      },
+      {
+        "N": 15,
+        "initialMajorityVoteAcc": 0.56261,
+        "debateConsensusAcc": 0.73074
+      },
+      {
+        "N": 25,
+        "initialMajorityVoteAcc": 0.58008,
+        "debateConsensusAcc": 0.78201
+      }
+    ],
+    "linearConformity_q1_gammaGtSigma_p0_030": [
+      {
+        "N": 3,
+        "initialMajorityVoteAcc": 0.216,
+        "debateConsensusAcc": 0.39447
+      },
+      {
+        "N": 5,
+        "initialMajorityVoteAcc": 0.16308,
+        "debateConsensusAcc": 0.48959
+      },
+      {
+        "N": 7,
+        "initialMajorityVoteAcc": 0.12604,
+        "debateConsensusAcc": 0.57849
+      },
+      {
+        "N": 9,
+        "initialMajorityVoteAcc": 0.09881,
+        "debateConsensusAcc": 0.65699
+      },
+      {
+        "N": 15,
+        "initialMajorityVoteAcc": 0.05001,
+        "debateConsensusAcc": 0.82322
+      },
+      {
+        "N": 25,
+        "initialMajorityVoteAcc": 0.01747,
+        "debateConsensusAcc": 0.94369
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "orthogonal-sheaf-agents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Transverse Cellular Sheaf Multi-Agent Amplification, Exploration-Contraction Restart, and Context Compaction Phase Transition Theory",
+  "scripts": {
+    "test": "node tests/verify_all.mjs",
+    "selftest": "node src/sheaf_amplifier.mjs selftest",
+    "verify:oracle": "node src/track4_benchmark_oracle.mjs",
+    "plots": "node src/generate_svg_plots.mjs"
+  }
+}

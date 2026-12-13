@@ -1,0 +1,560 @@
+{
+  "timestamp": "2026-12-13T03:15:01.033Z",
+  "theorem2_1_factoredConstantSheafInvariance": {
+    "allTopologiesIdentical": true,
+    "topologies": [
+      {
+        "graph": "Path_P4",
+        "numEdges": 3,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      },
+      {
+        "graph": "Star_S4",
+        "numEdges": 3,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      },
+      {
+        "graph": "Cycle_C4",
+        "numEdges": 4,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      },
+      {
+        "graph": "Paw_G4",
+        "numEdges": 4,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      },
+      {
+        "graph": "Diamond_G4",
+        "numEdges": 5,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      },
+      {
+        "graph": "Complete_K4",
+        "numEdges": 6,
+        "globalSectionCount": 48,
+        "probAccept": 0.1328,
+        "posteriorExactTruthAcc": 0.4706325301
+      }
+    ]
+  },
+  "theorem2_2_nashWilliamsSheafRigidityTable": [
+    {
+      "graph": "Path_P4",
+      "K": 4,
+      "E": 3,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Path_P4",
+      "K": 4,
+      "E": 3,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 5,
+      "excessAliasingDim": 3,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Path_P4",
+      "K": 4,
+      "E": 3,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 9,
+      "excessAliasingDim": 6,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Star_S4",
+      "K": 4,
+      "E": 3,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Star_S4",
+      "K": 4,
+      "E": 3,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 5,
+      "excessAliasingDim": 3,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Star_S4",
+      "K": 4,
+      "E": 3,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 9,
+      "excessAliasingDim": 6,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Cycle_C4",
+      "K": 4,
+      "E": 4,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Cycle_C4",
+      "K": 4,
+      "E": 4,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 4,
+      "excessAliasingDim": 2,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Cycle_C4",
+      "K": 4,
+      "E": 4,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 8,
+      "excessAliasingDim": 5,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Paw_G4",
+      "K": 4,
+      "E": 4,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Paw_G4",
+      "K": 4,
+      "E": 4,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 4,
+      "excessAliasingDim": 2,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Paw_G4",
+      "K": 4,
+      "E": 4,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 8,
+      "excessAliasingDim": 5,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Diamond_G4",
+      "K": 4,
+      "E": 5,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Diamond_G4",
+      "K": 4,
+      "E": 5,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 3,
+      "excessAliasingDim": 1,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Diamond_G4",
+      "K": 4,
+      "E": 5,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 7,
+      "excessAliasingDim": 4,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Complete_K4",
+      "K": 4,
+      "E": 6,
+      "d": 1,
+      "minEdgesRequired": 3,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Complete_K4",
+      "K": 4,
+      "E": 6,
+      "d": 2,
+      "minEdgesRequired": 6,
+      "genericDimH0": 2,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Complete_K4",
+      "K": 4,
+      "E": 6,
+      "d": 3,
+      "minEdgesRequired": 9,
+      "genericDimH0": 6,
+      "excessAliasingDim": 3,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Cycle_C5",
+      "K": 5,
+      "E": 5,
+      "d": 1,
+      "minEdgesRequired": 4,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Cycle_C5",
+      "K": 5,
+      "E": 5,
+      "d": 2,
+      "minEdgesRequired": 8,
+      "genericDimH0": 5,
+      "excessAliasingDim": 3,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Cycle_C5",
+      "K": 5,
+      "E": 5,
+      "d": 3,
+      "minEdgesRequired": 12,
+      "genericDimH0": 10,
+      "excessAliasingDim": 7,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Wheel_W5_8edges",
+      "K": 5,
+      "E": 8,
+      "d": 1,
+      "minEdgesRequired": 4,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Wheel_W5_8edges",
+      "K": 5,
+      "E": 8,
+      "d": 2,
+      "minEdgesRequired": 8,
+      "genericDimH0": 2,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Wheel_W5_8edges",
+      "K": 5,
+      "E": 8,
+      "d": 3,
+      "minEdgesRequired": 12,
+      "genericDimH0": 7,
+      "excessAliasingDim": 4,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "K5_Full_10edges",
+      "K": 5,
+      "E": 10,
+      "d": 1,
+      "minEdgesRequired": 4,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "K5_Full_10edges",
+      "K": 5,
+      "E": 10,
+      "d": 2,
+      "minEdgesRequired": 8,
+      "genericDimH0": 2,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "K5_Full_10edges",
+      "K": 5,
+      "E": 10,
+      "d": 3,
+      "minEdgesRequired": 12,
+      "genericDimH0": 5,
+      "excessAliasingDim": 2,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Dumbbell_K5_Bridge_K3_MinDeg2_14edges",
+      "K": 8,
+      "E": 14,
+      "d": 1,
+      "minEdgesRequired": 7,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "Dumbbell_K5_Bridge_K3_MinDeg2_14edges",
+      "K": 8,
+      "E": 14,
+      "d": 2,
+      "minEdgesRequired": 14,
+      "genericDimH0": 4,
+      "excessAliasingDim": 2,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "Dumbbell_K5_Bridge_K3_MinDeg2_14edges",
+      "K": 8,
+      "E": 14,
+      "d": 3,
+      "minEdgesRequired": 21,
+      "genericDimH0": 10,
+      "excessAliasingDim": 7,
+      "isGenericallyRigid": false
+    },
+    {
+      "graph": "TwoK4_TwoBridges_14edges_NashWilliamsValid",
+      "K": 8,
+      "E": 14,
+      "d": 1,
+      "minEdgesRequired": 7,
+      "genericDimH0": 1,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "TwoK4_TwoBridges_14edges_NashWilliamsValid",
+      "K": 8,
+      "E": 14,
+      "d": 2,
+      "minEdgesRequired": 14,
+      "genericDimH0": 2,
+      "excessAliasingDim": 0,
+      "isGenericallyRigid": true
+    },
+    {
+      "graph": "TwoK4_TwoBridges_14edges_NashWilliamsValid",
+      "K": 8,
+      "E": 14,
+      "d": 3,
+      "minEdgesRequired": 21,
+      "genericDimH0": 10,
+      "excessAliasingDim": 7,
+      "isGenericallyRigid": false
+    }
+  ],
+  "theorem2_2_desarguesProjectiveSingularity": {
+    "explicitDesarguesCounterexampleToNaiveDistinctness": {
+      "fieldPrime": 101,
+      "fourDistinctLines": [
+        "y = 1x + 0",
+        "y = 2x + 3",
+        "y = 5x + 7",
+        "y = 11x + 1"
+      ],
+      "sixPairwiseDistinctEvalPoints": [
+        98,
+        74,
+        10,
+        66,
+        90,
+        1
+      ],
+      "allSixPointsDistinct": true,
+      "reduced6x6DeterminantMod101": 0,
+      "dimH0AtSingularPoints": 3,
+      "genericDimH0OnK4": 2
+    },
+    "f11SingularMeasureExperiment": {
+      "trialsOf6DistinctPointsInF11": 5000,
+      "desarguesSingularHits": 643,
+      "empiricalSingularRate": 0.1286,
+      "expectedOrderOneOverP": 0.09091
+    }
+  },
+  "theorem2_2_topologicalAliasingSuppressionMC": {
+    "fieldSize": 11,
+    "vertexErrorEps": 0.55,
+    "trials": 250000,
+    "results": [
+      {
+        "graph": "Path_P4",
+        "edges": 3,
+        "acceptedTrials": 12946,
+        "acceptRate": 0.051784,
+        "posteriorExactAllCorrect": 0.800015,
+        "mixedAliasingLeakCount": 2568,
+        "allWrongCollisionCount": 21
+      },
+      {
+        "graph": "Star_S4",
+        "edges": 3,
+        "acceptedTrials": 13716,
+        "acceptRate": 0.054864,
+        "posteriorExactAllCorrect": 0.74825,
+        "mixedAliasingLeakCount": 3430,
+        "allWrongCollisionCount": 23
+      },
+      {
+        "graph": "Cycle_C4",
+        "edges": 4,
+        "acceptedTrials": 10286,
+        "acceptRate": 0.041144,
+        "posteriorExactAllCorrect": 0.994653,
+        "mixedAliasingLeakCount": 51,
+        "allWrongCollisionCount": 4
+      },
+      {
+        "graph": "Diamond_G4",
+        "edges": 5,
+        "acceptedTrials": 10277,
+        "acceptRate": 0.041108,
+        "posteriorExactAllCorrect": 0.999805,
+        "mixedAliasingLeakCount": 2,
+        "allWrongCollisionCount": 0
+      },
+      {
+        "graph": "Complete_K4",
+        "edges": 6,
+        "acceptedTrials": 10123,
+        "acceptRate": 0.040492,
+        "posteriorExactAllCorrect": 1,
+        "mixedAliasingLeakCount": 0,
+        "allWrongCollisionCount": 0
+      }
+    ]
+  },
+  "theorem2_3_poolCrossMatchingBirthdayTransition": {
+    "K": 5,
+    "eps": 0.6,
+    "kappa": 0.05,
+    "criticalPoolThresholdMCrit": 33.33,
+    "naiveSynchronousExpectedCalls": 488.28,
+    "sweep": [
+      {
+        "poolSizeM": 3,
+        "totalAgentCalls": 15,
+        "theta_m_eps_kappa": 0.09,
+        "probTrueSectionExists": 0.2878,
+        "theoreticalProbTrueExists": 0.2962,
+        "probFalseCollisionExists": 0,
+        "empiricalMeanFalseTuples": 0,
+        "theoreticalMeanFalseTuples": 0.0001,
+        "decodedAccuracyByMaxMultiplicity": 0.2878
+      },
+      {
+        "poolSizeM": 5,
+        "totalAgentCalls": 25,
+        "theta_m_eps_kappa": 0.15,
+        "probTrueSectionExists": 0.6815,
+        "theoreticalProbTrueExists": 0.6671,
+        "probFalseCollisionExists": 0.0018,
+        "empiricalMeanFalseTuples": 0.002,
+        "theoreticalMeanFalseTuples": 0.0015,
+        "decodedAccuracyByMaxMultiplicity": 0.6815
+      },
+      {
+        "poolSizeM": 8,
+        "totalAgentCalls": 40,
+        "theta_m_eps_kappa": 0.24,
+        "probTrueSectionExists": 0.9215,
+        "theoreticalProbTrueExists": 0.9188,
+        "probFalseCollisionExists": 0.009,
+        "empiricalMeanFalseTuples": 0.0147,
+        "theoreticalMeanFalseTuples": 0.0159,
+        "decodedAccuracyByMaxMultiplicity": 0.9215
+      },
+      {
+        "poolSizeM": 12,
+        "totalAgentCalls": 60,
+        "theta_m_eps_kappa": 0.36,
+        "probTrueSectionExists": 0.99,
+        "theoreticalProbTrueExists": 0.9892,
+        "probFalseCollisionExists": 0.0535,
+        "empiricalMeanFalseTuples": 0.1375,
+        "theoreticalMeanFalseTuples": 0.1209,
+        "decodedAccuracyByMaxMultiplicity": 0.99
+      },
+      {
+        "poolSizeM": 20,
+        "totalAgentCalls": 100,
+        "theta_m_eps_kappa": 0.6,
+        "probTrueSectionExists": 1,
+        "theoreticalProbTrueExists": 0.9998,
+        "probFalseCollisionExists": 0.329,
+        "empiricalMeanFalseTuples": 1.5822,
+        "theoreticalMeanFalseTuples": 1.5552,
+        "decodedAccuracyByMaxMultiplicity": 1
+      },
+      {
+        "poolSizeM": 33,
+        "totalAgentCalls": 165,
+        "theta_m_eps_kappa": 0.99,
+        "probTrueSectionExists": 1,
+        "theoreticalProbTrueExists": 1,
+        "probFalseCollisionExists": 0.898,
+        "empiricalMeanFalseTuples": 19.0772,
+        "theoreticalMeanFalseTuples": 19.0198,
+        "decodedAccuracyByMaxMultiplicity": 1
+      },
+      {
+        "poolSizeM": 45,
+        "totalAgentCalls": 225,
+        "theta_m_eps_kappa": 1.35,
+        "probTrueSectionExists": 1,
+        "theoreticalProbTrueExists": 1,
+        "probFalseCollisionExists": 0.9972,
+        "empiricalMeanFalseTuples": 89.2335,
+        "theoreticalMeanFalseTuples": 89.6807,
+        "decodedAccuracyByMaxMultiplicity": 1
+      },
+      {
+        "poolSizeM": 60,
+        "totalAgentCalls": 300,
+        "theta_m_eps_kappa": 1.8,
+        "probTrueSectionExists": 1,
+        "theoreticalProbTrueExists": 1,
+        "probFalseCollisionExists": 1,
+        "empiricalMeanFalseTuples": 376.9108,
+        "theoreticalMeanFalseTuples": 377.9136,
+        "decodedAccuracyByMaxMultiplicity": 1
+      }
+    ]
+  }
+}
