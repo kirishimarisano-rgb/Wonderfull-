@@ -118,60 +118,35 @@ theorem int_cast_mem_ideal_span_iff_dvd {p q : ℕ} (hp : Nat.Prime p) {ζ : ℂ
       Ideal.span {((q : ℤ) : Algebra.adjoin ℤ ({ζ} : Set ℂ))}) ↔ (q : ℤ) ∣ n := by
   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
   rw [Ideal.mem_span_singleton]
-  constructor
-  · rintro ⟨y, hy⟩
-    rcases eq_or_ne q 0 with rfl | hq0
-    · have hy0 : (n : ℂ) = 0 := by simpa using congrArg Subtype.val hy
-      exact zero_dvd_iff.mpr (Int.cast_eq_zero.mp hy0)
-    · rcases eq_or_ne q 1 with rfl | hq1
-      · simp
-      · have : NeZero q := ⟨hq0⟩
-        have : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr hq1
-        have hy_mem : (y : ℂ) ∈ (Polynomial.aeval (R := ℤ) ζ).range := by
-          rw [← Algebra.adjoin_singleton_eq_range_aeval ℤ ζ]
-          exact y.2
-        obtain ⟨f, hf⟩ := hy_mem
-        have hf' : Polynomial.aeval ζ f = (y : ℂ) := hf
-        have hy_coe : (n : ℂ) = (q : ℤ) * (y : ℂ) := congrArg Subtype.val hy
-        have haeval : Polynomial.aeval ζ (Polynomial.C n - Polynomial.C (q : ℤ) * f) = 0 := by
-          simp [*]
-        have hmonic : (Polynomial.cyclotomic p ℤ).Monic := Polynomial.cyclotomic.monic p ℤ
-        have hirr : Irreducible (Polynomial.cyclotomic p ℚ) :=
-          Polynomial.cyclotomic.irreducible_rat hp.pos
-        have hroot : Polynomial.aeval ζ (Polynomial.cyclotomic p ℚ) = 0 := by
-                  rw [aeval_def, eval₂_eq_eval_map, map_cyclotomic]
-                  exact hζ.isRoot_cyclotomic hp.pos
-        have hmin_rat : minpoly ℚ ζ = Polynomial.cyclotomic p ℚ :=
-          (minpoly.eq_of_irreducible_of_monic hirr hroot (Polynomial.cyclotomic.monic p ℚ)).symm
-        have hdvd_rat : (cyclotomic p ℤ).map (algebraMap ℤ ℚ) ∣
-          (C n - C (q : ℤ) * f).map (algebraMap ℤ ℚ) := by
-          rw [map_cyclotomic, ← hmin_rat]
-          refine minpoly.dvd ℚ ζ ?_
-          rw [aeval_map_algebraMap]
-          exact haeval
-        have hdvd_int : Polynomial.cyclotomic p ℤ ∣ Polynomial.C n - Polynomial.C (q : ℤ) * f :=
-          ((hmonic.isPrimitive).dvd_iff_fraction_map_dvd_fraction_map (K := ℚ)).mpr hdvd_rat
-        obtain ⟨g, hg⟩ := hdvd_int
-        let φ : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
-        have hmap := congrArg (Polynomial.map φ) hg
-        have hq_phi : φ (q : ℤ) = 0 := by simp [φ]
-        simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, hq_phi,
-          Polynomial.C_0, zero_mul, sub_zero] at hmap
-        let Φ : (ZMod q)[X] := (Polynomial.cyclotomic p ℤ).map φ
-        have hΦ_monic : Φ.Monic := hmonic.map φ
-        have hΦ_deg : Φ.natDegree = p - 1 := by
-          rw [hmonic.natDegree_map, Polynomial.natDegree_cyclotomic, Nat.totient_prime hp]
-        have hg_zero : g.map φ = 0 := by
-          by_contra hg_ne
-          have hdeg : (Φ * g.map φ).natDegree = Φ.natDegree + (g.map φ).natDegree :=
-            hΦ_monic.natDegree_mul' hg_ne
-          rw [← hmap, Polynomial.natDegree_C, hΦ_deg] at hdeg
-          have hp2 := hp.two_le
-          omega
-        rw [hg_zero, mul_zero, Polynomial.C_eq_zero] at hmap
-        exact (ZMod.intCast_zmod_eq_zero_iff_dvd n q).mp hmap
-  · rintro ⟨k, rfl⟩
-    exact ⟨(k : R), by push_cast; rfl⟩
+  refine ⟨?_, fun ⟨k, hk⟩ ↦ ⟨(k : R), by rw [hk]; push_cast; rfl⟩⟩
+  rintro ⟨y, hy⟩
+  rcases eq_or_ne q 1 with rfl | hq1
+  · simp
+  have : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr hq1
+  obtain ⟨f, hf⟩ : (y : ℂ) ∈ (aeval (R := ℤ) ζ).range :=
+    Algebra.adjoin_singleton_eq_range_aeval ℤ ζ ▸ y.2
+  have haeval : aeval ζ (C n - C (q : ℤ) * f) = 0 := by
+    have hy_coe : (n : ℂ) = (q : ℤ) * (y : ℂ) := congrArg Subtype.val hy
+    change aeval ζ f = (y : ℂ) at hf
+    simp [hf, hy_coe]
+  obtain ⟨g, hg⟩ : cyclotomic p ℤ ∣ C n - C (q : ℤ) * f := by
+    rw [cyclotomic_eq_minpoly hζ hp.pos]
+    exact minpoly.isIntegrallyClosed_dvd (hζ.isIntegral hp.pos) haeval
+  let φ : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
+  have hmap := congrArg (Polynomial.map φ) hg
+  have hq_phi : φ (q : ℤ) = 0 := by simp [φ]
+  simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, hq_phi,
+    C_0, zero_mul, sub_zero] at hmap
+  have hmonic : (cyclotomic p ℤ).Monic := cyclotomic.monic p ℤ
+  have hg_zero : g.map φ = 0 := by
+    by_contra hg_ne
+    have hdeg := (hmonic.map φ).natDegree_mul' hg_ne
+    rw [← hmap, natDegree_C, hmonic.natDegree_map, natDegree_cyclotomic, Nat.totient_prime hp]
+      at hdeg
+    have := hp.two_le
+    omega
+  rw [hg_zero, mul_zero, C_eq_zero] at hmap
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd n q).mp hmap
 
 /-- Frobenius congruence in $\mathbb{Z}[\zeta]$: for prime $q$,
 $\det(\sigma(V)) \equiv \det(V)^q \pmod{q\mathbb{Z}[\zeta]}$. -/
@@ -217,78 +192,42 @@ theorem legendreSym_congr_detV_pow {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.
       Ideal.span {((q : ℤ) : Algebra.adjoin ℤ ({ζ} : Set ℂ))} := by
   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
   let I : Ideal R := Ideal.span {((q : ℤ) : R)}
-  have hq_mod : (q : ZMod p) ≠ 0 := by
-    intro h0
-    exact hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp ((ZMod.natCast_eq_zero_iff q p).mp h0))
-  have hq_mod' : ((q : ℤ) : ZMod p) ≠ 0 := by simpa
-  have hdet_eq :
-      detVPowInAdjoin p q ζ = ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ := by
+  let d : R := detVInAdjoin p ζ
+  let s : R := ((legendreSym p q : ℤ) : R)
+  let lhs : R := s - d ^ (q - 1)
+  let c : ℤ := (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ) ^ p
+  have hq_mod : (q : ZMod p) ≠ 0 :=
+    (ZMod.natCast_eq_zero_iff q p).not.mpr fun h ↦
+      hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp h)
+  have hq_mod' : ((q : ℤ) : ZMod p) ≠ 0 := by simpa using hq_mod
+  have hdet_eq : detVPowInAdjoin p q ζ = s * d := by
     apply Subtype.val_injective
-    push_cast
+    push_cast [s, d]
     rw [coe_detVPowInAdjoin, coe_detVInAdjoin, det_vandermondeRoots_pow hζ q hq_mod,
       zolotarev_lemma_int hp2 hq_mod']
     simp
-  let c : ℤ := (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ) ^ p
-  have hdet_sq : detVInAdjoin p ζ ^ 2 = ((c : ℤ) : R) := by
+  have hdet_sq : d ^ 2 = (c : R) := by
     apply Subtype.val_injective
-    push_cast
-    rw [coe_detVInAdjoin, det_vandermondeRoots_sq (hp.out.odd_of_ne_two hp2) hζ]
-    simp [c]
-  have hfrob :
-      ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q ∈ I := by
-    rw [← hdet_eq]
-    exact detVPowInAdjoin_sub_detV_pow_mem_span hp.out hζ
-  have hq1 : 1 ≤ q := hq.out.one_lt.le
-  have hmul_det :
-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R) ∈ I := by
-    have hpow_eq :
-        detVInAdjoin p ζ ^ (q - 1) * detVInAdjoin p ζ ^ 2 =
-          detVInAdjoin p ζ ^ q * detVInAdjoin p ζ := by
-      rw [← pow_add, ← pow_succ]
-      congr 1
-      omega
-    have heq :
-        (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R) =
-          (((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q) *
-            detVInAdjoin p ζ := by
-      calc
-              (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R)
-                = (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
-                    detVInAdjoin p ζ ^ 2 := by rw [hdet_sq]
-              _ = ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ ^ 2 -
-                    detVInAdjoin p ζ ^ (q - 1) * detVInAdjoin p ζ ^ 2 := sub_mul _ _ _
-              _ = ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ ^ 2 -
-                    detVInAdjoin p ζ ^ q * detVInAdjoin p ζ := by rw [hpow_eq]
-              _ = (((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q) *
-                    detVInAdjoin p ζ := by ring
-    rw [heq]
-    exact Ideal.mul_mem_right _ I hfrob
+    simp [d, c, coe_detVInAdjoin, det_vandermondeRoots_sq (hp.out.odd_of_ne_two hp2) hζ]
+  have hmul_c : lhs * (c : R) ∈ I := by
+    have hfrob : s * d - d ^ q ∈ I := hdet_eq ▸ detVPowInAdjoin_sub_detV_pow_mem_span hp.out hζ
+    have hpow : d ^ (q - 1) * d = d ^ q := by
+      rw [← pow_succ, Nat.sub_add_cancel hq.out.pos]
+    have heq : lhs * (c : R) = (s * d - d ^ q) * d := by
+      rw [← hdet_sq, sq, ← mul_assoc, sub_mul, hpow]
+    exact heq ▸ I.mul_mem_right d hfrob
   have hcop : IsCoprime c (q : ℤ) := by
     have hpq_cop : IsCoprime (p : ℤ) (q : ℤ) :=
       Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp.out hq.out).mpr hpq)
     have hneg1 : IsCoprime (-1 : ℤ) (q : ℤ) := ⟨-1, 0, by ring⟩
-    exact IsCoprime.mul_left (hneg1.pow_left) (hpq_cop.pow_left)
+    exact IsCoprime.mul_left hneg1.pow_left hpq_cop.pow_left
   obtain ⟨u, v, huv⟩ := hcop
-  have hbezout : ((u : ℤ) : R) * ((c : ℤ) : R) = 1 - ((v : ℤ) : R) * ((q : ℤ) : R) := by
-    have huvR : ((u * c + v * (q : ℤ) : ℤ) : R) = (1 : R) := by simp_all
-    push_cast at huvR
-    linear_combination huvR
-  have hq_mem : ((q : ℤ) : R) ∈ I := Ideal.subset_span rfl
-  have h1 :
-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
-        (((u : ℤ) : R) * ((c : ℤ) : R)) ∈ I := by
-    rw [← mul_assoc, mul_comm (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)),
-      mul_assoc]
-    exact Ideal.mul_mem_left I _ hmul_det
-  rw [hbezout, mul_sub, mul_one] at h1
-  have h2 :
-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
-        (((v : ℤ) : R) * ((q : ℤ) : R)) ∈ I := by
-    rw [← mul_assoc]
-    exact Ideal.mul_mem_left I _ hq_mem
-  have hsub : ((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1) ∈ I := by
-    simpa using I.add_mem h1 h2
-  exact hsub
+  have huvR : (u : R) * (c : R) + (v : R) * ((q : ℤ) : R) = 1 := by exact_mod_cast huv
+  have heq : lhs = (u : R) * (lhs * (c : R)) + (lhs * (v : R)) * ((q : ℤ) : R) := by
+    linear_combination -lhs * huvR
+  change lhs ∈ I
+  rw [heq]
+  exact I.add_mem (I.mul_mem_left _ hmul_c) (I.mul_mem_left _ (Ideal.subset_span rfl))
 
 /-- Equation: for distinct odd primes $p$ and $q$,
 $\det(V)^{q - 1} \equiv (-1)^{(p - 1)(q - 1)/4}\left(\frac{p}{q}\right)
@@ -359,47 +298,29 @@ theorem law_of_quadratic_reciprocity {p q : ℕ} [hp : Fact p.Prime] [hq : Fact 
   have hζ : IsPrimitiveRoot ζ p := isPrimitiveRoot_zeta hp.out.ne_zero
   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
   let I : Ideal R := Ideal.span {((q : ℤ) : R)}
-  have h2 : ((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1) ∈ I :=
-    legendreSym_congr_detV_pow hp2 hpq hζ
-  have h3 :
-      detVInAdjoin p ζ ^ (q - 1) -
-        (((-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ) : R) ∈ I :=
-    detV_pow_congr_legendreSym hp2 hq2 hζ
-  have hsum :
-      (((legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ)) : R) ∈ I := by
-    have heq : ((legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ) : R) =
-          ((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1) +
-            (detVInAdjoin p ζ ^ (q - 1) - ((-1 : ℤ) ^ ((p - 1) * (q -
-              1) / 4) * legendreSym q p : ℤ) : R) := by
-          push_cast
-          ring
-    rw [heq]
-    exact I.add_mem h2 h3
-  have hdvd : (q : ℤ) ∣ legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p :=
-    (int_cast_mem_ideal_span_iff_dvd hp.out hζ _).mp hsum
-  have hq_mod : ((q : ℤ) : ZMod p) ≠ 0 :=
-    by
-      intro h0
-      exact hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp ((ZMod.natCast_eq_zero_iff q p).mp
-        (by simpa using h0)))
+  let a : ℤ := legendreSym p q
+  let s : ℤ := (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4)
+  let b : ℤ := s * legendreSym q p
+  have hsum : ((a - b : ℤ) : R) ∈ I := by
+    have hadd := I.add_mem (legendreSym_congr_detV_pow hp2 hpq hζ)
+      (detV_pow_congr_legendreSym hp2 hq2 hζ)
+    simpa [a, b, s, sub_add_sub_cancel] using hadd
+  have hdvd : (q : ℤ) ∣ a - b := (int_cast_mem_ideal_span_iff_dvd hp.out hζ _).mp hsum
+  have hq_mod : ((q : ℤ) : ZMod p) ≠ 0 := by
+    simpa [ZMod.natCast_eq_zero_iff] using
+      fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp h)
   have hp_mod : ((p : ℤ) : ZMod q) ≠ 0 := by
-    intro h0
-    exact hpq ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp ((ZMod.natCast_eq_zero_iff p q).mp
-      (by simpa using h0))).symm
-  have hleg_qp : legendreSym p q = 1 ∨ legendreSym p q = -1 :=
-    legendreSym.eq_one_or_neg_one (p := p) hq_mod
-  have hleg_pq : legendreSym q p = 1 ∨ legendreSym q p = -1 :=
-    legendreSym.eq_one_or_neg_one (p := q) hp_mod
-  have hsign : (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) = 1 ∨ (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) = -1 :=
-    neg_one_pow_eq_or ℤ ((p - 1) * (q - 1) / 4)
-  have hq3 : (3 : ℤ) ≤ q := by
-    have := hq.out.two_le
+    simpa [ZMod.natCast_eq_zero_iff] using
+      fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp h).symm
+  have ha1 : |a| = 1 := by
+    rcases legendreSym.eq_one_or_neg_one (p := p) hq_mod with h | h <;> simp [a, h]
+  have hb1 : |b| = 1 := by
+    rcases legendreSym.eq_one_or_neg_one (p := q) hp_mod with h | h <;>
+      simp [b, s, h]
+  have hq3 : (3 : ℤ) ≤ q := by have := hq.out.two_le; omega
+  have habs : |a - b| < (q : ℤ) := by
+    have htri := abs_sub a b
     omega
-  obtain ⟨k, hk⟩ := hdvd
-  rcases hleg_qp with hqp | hqp <;>
-    rcases hleg_pq with hpq' | hpq' <;>
-    rcases hsign with hs | hs <;>
-    rw [hqp, hpq', hs] at hk ⊢ <;>
-    (rcases lt_trichotomy k 0 with hkneg | rfl | hkpos <;> nlinarith)
+  exact sub_eq_zero.mp (Int.eq_zero_of_abs_lt_dvd hdvd habs)
 
 end Papers.arxiv_2610_35990

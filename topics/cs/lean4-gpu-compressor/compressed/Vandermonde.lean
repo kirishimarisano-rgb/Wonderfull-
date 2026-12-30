@@ -185,74 +185,18 @@ hence has signature $(-1)^{(p - 1) / 2}$. -/
 theorem sign_antiDiagReflect {p : ℕ} (hp : Odd p) :
     (@antiDiagReflect p ⟨hp.pos.ne'⟩).sign = (-1 : ℤˣ) ^ ((p - 1) / 2) := by
   have : NeZero p := ⟨hp.pos.ne'⟩
-  rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
-  have hzero :
-      ∏ j ∈ Finset.Ioi (0 : Fin p),
-        (if antiDiagReflect p 0 < antiDiagReflect p j then (1 : ℤˣ) else -1) = 1 := by
-    refine Finset.prod_eq_one fun j hj ↦ ?_
-    rw [Finset.mem_Ioi] at hj
-    have hj0 : j ≠ 0 := ne_of_gt hj
-    split_ifs with hlt
-    · rfl
-    · exfalso
-      apply hlt
-      rw [Fin.lt_def, antiDiagReflect_apply_zero, antiDiagReflect_apply_of_ne_zero hj0]
-      simp only [Fin.val_zero]
-      omega
-  have hpos : ∀ i ∈ Finset.univ.erase 0, ∏ j ∈ Finset.Ioi i,
-    (if antiDiagReflect p i < antiDiagReflect p j then 1 else -1) =
-      (-1 : ℤˣ) ^ (Finset.Ioi i).card := by
-    intros i hi
-    have hi0 : i ≠ 0 := Finset.ne_of_mem_erase hi
-    rw [← Finset.prod_const]
-    refine Finset.prod_congr rfl fun j hj ↦ ?_
-    rw [Finset.mem_Ioi] at hj
-    have hj0 : j ≠ 0 := ne_of_gt (lt_trans (Fin.pos_iff_ne_zero.mpr hi0) hj)
-    split_ifs with hlt
-    · exfalso
-      rw [Fin.lt_def, antiDiagReflect_apply_of_ne_zero hi0,
-        antiDiagReflect_apply_of_ne_zero hj0] at hlt
-      omega
-    · rfl
-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (0 : Fin p)), hzero, one_mul,
-    Finset.prod_congr rfl hpos, Finset.prod_pow_eq_pow_sum]
-  have hsum_cards :
-      ∑ i ∈ Finset.univ.erase (0 : Fin p), (Finset.Ioi i).card = (p - 1) * (p - 2) / 2 := by
-    have hcard_eq :
-        ∑ i ∈ Finset.univ.erase (0 : Fin p), (Finset.Ioi i).card =
-          ∑ i ∈ Finset.Ico 1 p, (p - 1 - i) := by
-      refine Finset.sum_bij (fun i _ ↦ i.1) ?_ ?_ ?_ ?_
-      · intro i hi
-        have hi0 : i ≠ 0 := Finset.ne_of_mem_erase hi
-        rw [Finset.mem_Ico]
-        exact ⟨Fin.pos_iff_ne_zero.mpr hi0, i.2⟩
-      · intro i₁ _ i₂ _ h
-        exact Fin.ext h
-      · intro b hb
-        rw [Finset.mem_Ico] at hb
-        refine ⟨⟨b, hb.2⟩, Finset.mem_erase.mpr ⟨fun h ↦ by simp [Fin.ext_iff] at h; omega,
-          Finset.mem_univ _⟩, rfl⟩
-      · intro i _
-        rw [Fin.card_Ioi]
-    rw [hcard_eq, sum_Ico_one_sub]
-  rw [hsum_cards]
-  obtain ⟨k, rfl⟩ := hp
-  have h1 : (2 * k + 1 - 1) * (2 * k + 1 - 2) / 2 = (2 * k - 1) * k := by
-    cases k with
-    | zero => simp
-    | succ m =>
-      have ha : 2 * (m + 1) + 1 - 1 = 2 * (m + 1) := by omega
-      have hb : 2 * (m + 1) + 1 - 2 = 2 * (m + 1) - 1 := by omega
-      rw [ha, hb]
-      have hcomm : 2 * (m + 1) * (2 * (m + 1) - 1) = (2 * (m + 1) - 1) * (m + 1) * 2 := by ring
-      rw [hcomm, Nat.mul_div_cancel _ (by omega)]
-  have h2 : (2 * k + 1 - 1) / 2 = k := by omega
-  rw [h1, h2, pow_mul]
-  cases k with
-  | zero => simp
-  | succ m =>
-    have hodd : Odd (2 * (m + 1) - 1) := ⟨m, by omega⟩
-    rw [hodd.neg_one_pow]
+  let σ := antiDiagReflect p
+  have hsq : σ ^ 2 = 1 := Equiv.Perm.ext fun i ↦ σ.left_inv i
+  have hcard : Fintype.card (Function.fixedPoints σ) = 1 := by
+    refine Fintype.card_eq_one_iff.mpr
+      ⟨⟨0, antiDiagReflect_apply_zero⟩, fun ⟨i, hi⟩ ↦ Subtype.ext ?_⟩
+    dsimp only
+    by_contra hi0
+    have hv : (σ i : ℕ) = i.1 := congrArg Fin.val hi
+    rw [antiDiagReflect_apply_of_ne_zero hi0] at hv
+    obtain ⟨k, rfl⟩ := hp
+    omega
+  rw [Equiv.Perm.sign_of_pow_two_eq_one hsq, Fintype.card_fin, hcard]
 
 /-- Lemma: For an odd natural number $p$ and any primitive $p$-th
 root of unity $\zeta \in \mathbb{C}$, the Vandermonde matrix $V = V(\zeta^1, \ldots, \zeta^p)$
@@ -262,48 +206,29 @@ theorem det_vandermondeRoots_sq {p : ℕ} (hp : Odd p) {ζ : ℂ}
     (vandermondeRoots p ζ).det ^ 2 = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
   have : NeZero p := ⟨hp.pos.ne'⟩
   have hmat : (vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ =
-    (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
+      (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
     ext i j
     rw [transpose_mul_vandermondeRoots_apply hζ, Matrix.submatrix_apply, id_eq,
       Matrix.diagonal_apply]
-    have hiff : p ∣ i.1 + j.1 ↔ antiDiagReflect p i = j := by
-          by_cases hi : i = 0
-          · subst hi
-            rw [antiDiagReflect_apply_zero]
-            simp only [Fin.val_zero, zero_add]
-            constructor
-            · intro hdvd
-              exact (Fin.ext (Nat.eq_zero_of_dvd_of_lt hdvd j.2)).symm
-            · intro hj
-              subst hj
-              exact dvd_zero p
-          · have hval : (antiDiagReflect p i : ℕ) = p - i.1 := antiDiagReflect_apply_of_ne_zero hi
-            have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
-            constructor
-            · intro hdvd
-              ext
-              rw [hval]
-              obtain ⟨c, hc⟩ := hdvd
-              have hc1 : c = 1 := by nlinarith [i.2, j.2]
-              subst hc1
-              omega
-            · intro hj
-              rw [← hj, hval]
-              exact ⟨1, by omega⟩
-    by_cases h : p ∣ i.1 + j.1
-    · simp only [h, hiff.mp h]
-    · have h2 : antiDiagReflect p i ≠ j := fun heq ↦ h (hiff.mpr heq)
-      simp only [h, h2]
-  calc
-    (vandermondeRoots p ζ).det ^ 2 = ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
-      rw [sq, Matrix.det_mul, Matrix.det_transpose]
-    _ = ((Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id).det := by
-      rw [hmat]
-    _ = ((antiDiagReflect p).sign : ℂ) * (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).det := by
-      rw [Matrix.det_permute]
-    _ = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
-      rw [sign_antiDiagReflect hp, Matrix.det_diagonal]
-      simp
+    refine if_congr ?_ rfl rfl
+    by_cases hi : i = 0
+    · subst hi
+      simp only [Fin.val_zero, zero_add, antiDiagReflect_apply_zero, Fin.ext_iff]
+      exact ⟨fun h ↦ (Nat.eq_zero_of_dvd_of_lt h j.2).symm, fun h ↦ h ▸ dvd_zero p⟩
+    · rw [Fin.ext_iff, antiDiagReflect_apply_of_ne_zero hi]
+      have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
+      constructor
+      · rintro ⟨c, hc⟩
+        have hc1 : c = 1 := by nlinarith [i.2, j.2]
+        subst hc1
+        omega
+      · intro hj
+        exact ⟨1, by omega⟩
+  have hsq : (vandermondeRoots p ζ).det ^ 2 =
+      ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
+    rw [sq, Matrix.det_mul, Matrix.det_transpose]
+  rw [hsq, hmat, Matrix.det_permute, sign_antiDiagReflect hp, Matrix.det_diagonal]
+  simp
 
 /-- Specialization of `det_vandermondeRoots_sq` to an odd prime $p$ and the principal $p$-th root
 of unity $\zeta = e^{2\pi i / p}$. -/

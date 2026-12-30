@@ -13,15 +13,21 @@ files_uploaded: true
 
 > 在 Colab Pro L4 GPU（22.5 GiB VRAM / 12 vCPU / 52 GiB RAM）上建置「高吞吐 vLLM 批次神經重證 ＋ Lean 4.36.0 原生常駐快照驗證池 ＋ 局部子目標編譯回饋修正 ＋ 雙目標帕累托裁判」四層證明壓縮引擎，並以 `google-deepmind/formal-papers-2026` 論文 `arxiv/2610.35990`（*Quadratic Reciprocity via Vandermonde Matrix*）完成首次端到端實戰驗證。
 
-## 主要成果（已通過獨立端到端 Lean 4.36.0 編譯與公理稽核）
-- **壓縮率與防退化（全部 37 條定理／引理，27 條非平凡策略證明）**：
-  - 成功壓縮 **21 / 37** 條宣告（**20 / 27** 條非平凡證明，**74.1%**）。
-  - 證明體非註解行數：`772 → 695`（**−77 行，−9.97%**，所有行嚴格符合 Mathlib `≤ 100` 字元規範）。
-  - 證明體 Lean 詞法 Token：`9,000 → 8,308`（**−692 tokens，−7.69%**）；完整宣告 Token：`11,009 → 10,317`（−6.29%）。
-  - 編譯 Heartbeats（3 次中位數）：整體合計 `+0.77%`；壓縮宣告平均 **−4.68%**、P95 **+8.99%**、最大 **+9.56%**（嚴格遵守 `≤ +10%` 紅線）。
-- **分層貢獻**：
-  - Stage 0（零 GPU 確定性清理，CPU High-Mem 391.9s，2,841 次驗證）：先收割 **−358 tokens**（佔總節省 51.7%）、−27 行。
-  - Stage 1–3（L4 GPU 雙模型批次重證 ＋ InfoTree 子目標切片 ＋ 局部子目標編譯回饋 ＋ Stage 3 100 字元排版與多餘 `simp` 清理）：追加 **−334 tokens**（佔總節省 48.3%）、−50 行；其中**局部子目標編譯錯誤回饋**（`stage2_subgoal_fb`）單獨貢獻最終 4 條長定理共 **317 tokens**（45.8%，代表作 `det_vandermondeRoots_sq_eq_prod_ne` 單條壓縮 −271 tokens / −28.5%）。
+## 主要成果（已通過獨立端到端 Lean 4.36.0 編譯與公理稽核 — Phase 2 完成）
+- **四層累計壓縮成果（全部 37 條定理／引理，27 條非平凡策略證明，0 新增輔助引理）**：
+  - 成功壓縮 **22 / 37** 條宣告（**21 / 27** 條非平凡證明，**77.8%**）。
+  - 證明體非註解行數：`772 → 529`（**−243 行，−31.48%**，所有行嚴格符合 Mathlib `≤ 100` 字元規範）。
+  - 證明體 Lean 詞法 Token：`9,000 → 6,384`（**−2,616 tokens，−29.07%**）；完整宣告 Token：`11,009 → 8,393`（−23.76%）。
+  - 編譯 Heartbeats（3 次中位數）：全篇總計 `109.10M → 74.41M`（**−31.80%，減少 34.70M Heartbeats**）；22 條壓縮宣告平均 **−15.96%**、P95 **+8.92%**、最大 **+9.56%**（嚴格遵守 `≤ +10%` 紅線）；全篇 `lake build` 由 14.9s 加速至 **11.3s**（`QuadraticReciprocity` 由 6.8s 降至 **4.1s**）。
+- **四層分層貢獻總帳**（詳見 [`COMPRESSION_REPORT.md`](COMPRESSION_REPORT.md) §2–§3）：
+  - **Stage 0**（零 GPU 確定性清理，CPU 391.9s）：`−358` tokens（13.7%）、−27 行。
+  - **Stage 1–3**（Colab Pro L4 14B 雙模型批次重證 ＋ InfoTree 子目標回饋 ＋ 100 字元排版，140.5 min）：追加 `−334` tokens（12.8%）、−50 行。
+  - **Stage 4**（零 GPU Top-6 長定理數學結構重構，Colab CPU-Only 17.2 min）：追加 **`−1,924` tokens（73.5%）**、−166 行、**−35.54M Heartbeats**；6 條長定理單條縮減 38.6%–82.5%（代表作 `sign_antiDiagReflect` 73L/770T → 14L/135T −82.5%；`law_of_quadratic_reciprocity` 34.5M → 8.1M HB −76.5%）。
+- **引擎 v2 瘦身升級**（已回寫 `src/` 並通過 9/9 單元測試）：
+  - **動態分流**（`metrics.route_declaration`、`--short-line-threshold 20`）：短證明（≤20 行）走 Stage 1＋2；中長證明跳過整條重證，將 L4 預算全數投入 Stage 2 子目標切片與多輪編譯回饋。
+  - **即時子目標引理檢索**（`retriever.py` `index_paper_modules` + `query_for_subgoal`）：接入 Stage 2 初始與錯誤回饋 prompt，即時注入相關 Mathlib 4.36.0 與專案本地定理簽名。
+  - **前置 100 字元與 Mathlib Linter 閘門**（`metrics.check_mathlib_style` + `wrap_decl_proof_lines`）：於驗證與評分前自動排版並過濾 `longLine`、`unusedSimpArgs` 與非終端 `simp`。
+  - **防灌水輔助引理淨計帳**（`metrics.compute_net_accounting`）：強制將任何新增 `private lemma` 完整行數／Token 納入總帳。
 - **實證 L4 三模型 A/B/C 基準測試**（詳見 [`COMPRESSION_REPORT.md`](COMPRESSION_REPORT.md) §2）：
   - `Qwen/Qwen2.5-Coder-14B-Instruct-AWQ`（AWQ-Marlin，321.8 tok/s）：50s 內 43/48 較短、2 條通過 kernel 驗證、節省 **88 tokens** → 選為 Pass 1 主力模型。
   - `Qwen/Qwen3-14B-AWQ`（AWQ-Marlin，293.3 tok/s）：50s 內 43/48 較短、1 條通過 kernel 驗證、節省 **15 tokens** → 選為 Pass 2 局部子目標修復模型。
@@ -39,10 +45,10 @@ files_uploaded: true
 | `UPSTREAM_MANIFEST.json` | [`UPSTREAM_MANIFEST.json`](UPSTREAM_MANIFEST.json) | 上游倉庫 URL、鎖定 commit SHA、`lean-toolchain`、CC-BY-4.0 / Apache-2.0 授權與署名 |
 | `src/LeanProofWorker.lean` | [`src/LeanProofWorker.lean`](src/LeanProofWorker.lean) | Lean 4.36.0 原生常駐快照驗證器與 InfoTree `have`/`suffices` 子目標抽取器 |
 | `src/metrics.py`, `worker_pool.py`, `retriever.py` | [`src/`](src/) | Lean 詞法計數器、防作弊靜態檢查、帕累托裁判、直連式多檔驗證池、BM25 Mathlib 引理檢索器 |
-| `src/stage0_deterministic.py`, `benchmark_models.py`, `stage1_2_gpu_prover.py`, `stage2_subgoal_feedback.py`, `stage3_style_wrap.py` | [`src/`](src/) | Stage 0 確定性壓縮、L4 三模型評測、Stage 1–2 雙模型批次重證與子目標編譯回饋、Stage 3 100 字元排版與驗證 |
-| `src/apply_and_verify.py`, `generate_report.py` | [`src/`](src/) | Stage 3 獨立套用／編譯／公理稽核引擎與審計報表產生器 |
+| `src/stage0_deterministic.py`, `benchmark_models.py`, `stage1_2_gpu_prover.py`, `stage2_subgoal_feedback.py`, `stage3_style_wrap.py`, `stage4_flagship_refactor.py` | [`src/`](src/) | Stage 0 確定性壓縮、L4 三模型評測、Engine v2 動態分流與檢索增強 Stage 1–2、Stage 3 排版閘門、Stage 4 Top-6 零 GPU 結構重構 |
+| `src/apply_and_verify.py`, `generate_report.py` | [`src/`](src/) | Stage 3 獨立套用／編譯／公理稽核引擎與四層審計報表產生器 |
 | `scripts/colab_l4_bootstrap.sh`, `verify_submission.sh` | [`scripts/`](scripts/) | Colab Pro L4 一鍵部署腳本（含 4 秒 PaperLib 稀疏預種）與獨立驗收腳本 |
-| `tests/test_metrics.py` | [`tests/test_metrics.py`](tests/test_metrics.py) | 詞法分析、宣告切分、防作弊與帕累托裁判單元測試（5/5 通過） |
+| `tests/test_metrics.py` | [`tests/test_metrics.py`](tests/test_metrics.py) | 詞法分析、宣告切分、防作弊、帕累托裁判、v2 動態分流／風格閘門／引理檢索／輔助引理淨計帳單元測試（9/9 通過） |
 | `patches/*.patch`（4 個） | [`patches/`](patches/) | 合併與分檔 unified diff patch（可套用於上游 clean checkout） |
 | `compressed/*.lean`（3 個） | [`compressed/`](compressed/) | 壓縮後完整 `.lean` 檔案（完整保留上游原作者版權與 CC-BY-4.0 / Apache-2.0 標頭） |
 | `results/*.json`（8 個） | [`results/`](results/) | Stage 0 基線／壓縮結果、Pass 1 與最終結果、3 模型評測數據、Stage 3 獨立稽核證據 |
@@ -102,6 +108,7 @@ bash scripts/verify_submission.sh /content/fp2026/arxiv/2610.35990 results/final
 - **分支尚未合併至 `main` 或推送遠端**：依任務合約停留在本地分支 `feat/lean4-gpu-compressor-mvp`，等待使用者確認後再執行 merge / push。
 
 ## 下一步
-- [x] 完成 Stage 0–3 流水線開發、L4 實戰壓縮、Stage 3 全項獨立驗證與 L4 Runtime 銷毀確認（`colab_list_runtimes == {}`）
+- [x] Phase 1：完成 Stage 0–3 流水線開發、L4 實戰壓縮、Stage 3 獨立驗證與 L4 Runtime 銷毀確認
+- [x] Phase 2：完成零 GPU Stage 4 Top-6 長定理結構重構（全篇 Token −29.07%、Heartbeats −31.80%）與引擎 v2 瘦身升級（9/9 單元測試通過、`verify_submission.sh` 全項 PASS、`colab_list_runtimes == {}`）
 - [ ] 待使用者審核後決定是否合併進 `main` 或推送遠端
-- [ ] 對 [`COMPRESSION_REPORT.md`](COMPRESSION_REPORT.md) §5 所列 5 條高優先長證明導入旗艦模型跨引理結構重構，並將行寬檢查前移至 Stage 1 候選過濾器
+- [ ] 以 Engine v2 在下一篇大型 `formal-papers-2026` 論文上進行 L4 單位算力產出實測

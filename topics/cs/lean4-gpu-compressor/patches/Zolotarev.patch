@@ -146,7 +146,52 @@
    rw [hcycle.sign, hsupp, Finset.card_univ, ZMod.card_units]
    have heven : Even (p - 1) := Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) ⟨0, rfl⟩
    rw [heven.neg_one_pow]
-@@ -326,7 +307,6 @@
+@@ -291,33 +272,21 @@
+     legendreSym p (g.val.val : ℤ) = -1 := by
+   have hord : orderOf g = p - 1 := by
+     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, ZMod.card_units]
+-  have hp3 : 3 ≤ p := by
+-    have := hp.out.two_le
+-    omega
+   have hg0 : ((g.val.val : ℤ) : ZMod p) ≠ 0 := by
+-    simp
++    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
++    exact g.ne_zero
+   rcases legendreSym.eq_one_or_neg_one (p := p) hg0 with h1 | hm1
+   · exfalso
+-    rw [legendreSym.eq_one_iff (p := p) hg0] at h1
+-    simp only [Int.cast_natCast, ZMod.natCast_zmod_val] at h1
+-    obtain ⟨r, hr⟩ := h1
+-    have hr0 : r ≠ 0 := by
+-      intro h0
+-      rw [h0, mul_zero] at hr
+-      exact g.ne_zero hr
+-    let u : (ZMod p)ˣ := Units.mk0 r hr0
+-    have hu2 : u ^ 2 = g := by
++    have hpow : g ^ (p / 2) = 1 := by
+       ext
+-      simp [u, sq, hr]
+-    have heven : Even (p - 1) := Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) ⟨0, rfl⟩
+-    obtain ⟨m, hm⟩ := heven
+-    have hpow : g ^ m = 1 := by
+-      rw [← hu2, ← pow_mul, two_mul, ← hm, ZMod.units_pow_card_sub_one_eq_one]
+-    have hdvd : orderOf g ∣ m := orderOf_dvd_of_pow_eq_one hpow
+-    rw [hord] at hdvd
+-    have hm_pos : 0 < m := by omega
+-    have hm_lt : m < p - 1 := by omega
+-    exact absurd (Nat.le_of_dvd hm_pos hdvd) (not_le_of_gt hm_lt)
++      have he := legendreSym.eq_pow p (g.val.val : ℤ)
++      rw [h1, Int.cast_one, Int.cast_natCast, ZMod.natCast_zmod_val] at he
++      rw [Units.val_pow_eq_pow_val, Units.val_one]
++      exact he.symm
++    have hdvd : p - 1 ∣ p / 2 := hord ▸ orderOf_dvd_of_pow_eq_one hpow
++    have := hp.out.two_le
++    have := Nat.le_of_dvd (by omega) hdvd
++    omega
+   · exact hm1
+ 
+ /-- Zolotarev's lemma: For an odd prime $p$ and any unit
+@@ -326,7 +295,6 @@
  $(\mathbb{Z}/p\mathbb{Z})^\times$. -/
  theorem zolotarev_lemma {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (a : (ZMod p)ˣ) :
      legendreSym p (a.val.val : ℤ) = ((mulUnitsPerm p a).sign : ℤ) := by

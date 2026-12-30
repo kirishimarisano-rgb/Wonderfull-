@@ -8,7 +8,7 @@
 ## cs
 | 主題 | 路徑 | 來源 | 最後更新 | 狀態 |
 |---|---|---|---|---|
-| Lean 4 GPU 證明壓縮引擎（Colab L4 MVP） | [topics/cs/lean4-gpu-compressor](topics/cs/lean4-gpu-compressor/) | Antigravity | 2026-12-30 | verified-mvp · 21/37 定理壓縮、Stage 3 全項獨立驗證通過 |
+| Lean 4 GPU 證明壓縮引擎（Colab L4 + Stage 4 v2） | [topics/cs/lean4-gpu-compressor](topics/cs/lean4-gpu-compressor/) | Antigravity | 2026-12-30 | verified-v2 · 22/37 壓縮 (−29.07% tok, −31.80% HB)、獨立驗收通過 |
 
 ## Inbox 待整理
 
