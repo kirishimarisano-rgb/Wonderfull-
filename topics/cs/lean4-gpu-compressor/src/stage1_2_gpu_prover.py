@@ -1,5 +1,6 @@
-"""Stage 1 & 2: High-throughput L4 GPU vLLM batch neural proof compression, InfoTree subgoal slicing,
-and verifier-guided multi-round error-feedback self-correction with persistent Lean 4.36.0 CPU pool."""
+"""Stage 1 & 2 (Engine v2): Dynamic-routed L4 GPU vLLM batch neural proof compression,
+retrieval-augmented InfoTree subgoal slicing, localized multi-round compiler-error feedback,
+and pre-acceptance Mathlib 100-char / linter style gating with persistent Lean 4.36.0 CPU pool."""
 
 from __future__ import annotations
 
@@ -12,10 +13,12 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from metrics import (
     ProofMetrics,
+    check_mathlib_style,
     compute_metrics,
     count_lean_tokens,
     count_non_comment_lines,
     passes_pareto_gate,
+    route_declaration,
     split_decl_header_proof,
     static_anticheat_check,
 )
@@ -28,6 +31,7 @@ from stage0_deterministic import (
     generate_inline_single_have,
     generate_rw_merges,
 )
+from stage3_style_wrap import wrap_decl_proof_lines
 from worker_pool import MultiFileVerifierPool
 
 
@@ -225,29 +229,36 @@ def make_subgoal_prompt(
     sub_lines: int,
     sub_tokens: int,
     block_kind: str,
+    retrieved_lemmas: Optional[List[Tuple[str, str]]] = None,
 ) -> str:
     goal_part = f"-- Lean 4 tactic goal state BEFORE this block:\n{goal_before[:900]}\n\n" if goal_before else ""
+    lemma_part = ""
+    if retrieved_lemmas:
+        lemma_txt = "\n".join(f"  {sig}" for _, sig in retrieved_lemmas[:8])
+        lemma_part = f"-- Relevant Lean 4.36.0 Mathlib & paper-local lemmas:\n{lemma_txt}\n\n"
     if block_kind == "have":
         instr = (
             "Compress this `have`/`suffices` block into a MUCH shorter Lean 4.36.0 version (1–3 lines). "
             "Keep the exact binding name (e.g. `have hfoo ... := ...`) so downstream lines still compile! "
-            "Avoid non-terminal `simp` warnings (`linter.flexible`). Use exact lemma names from the block or standard tactics "
-            "(`omega`, `ring`, `linarith`, `nlinarith`, `grind`, `simp [...]`, `simpa [...]`, `rw [...]`, `exact ...`)."
+            "Every line MUST be <= 100 chars (`linter.style.longLine`). Avoid non-terminal `simp` (`linter.flexible`) "
+            "and unused simp args. Prefer retrieved Mathlib 4.36.0 lemmas or standard tactics "
+            "(`omega`, `ring`, `linarith`, `nlinarith`, `grind`, `simp only [...]`, `simpa [...]`, `rw [...]`, `exact ...`)."
         )
     elif block_kind == "calc":
         instr = (
-            "Replace this verbose `calc` block with a MUCH shorter Lean 4.36.0 proof (1–3 lines, e.g. `rw [...]; ring`, "
-            "`simpa [...]`, `linear_combination`, or a 2-line `calc`). Zero warnings, zero `sorry`."
+            "Replace this verbose `calc` block with a MUCH shorter Lean 4.36.0 proof (1–3 lines, <= 100 chars/line, "
+            "e.g. `rw [...]` + `ring`, `simpa [...]`, `linear_combination`, or a 2-line `calc`). Zero warnings, zero `sorry`."
         )
     else:
         instr = (
-            "Compress this bullet branch (`· ...`) into a MUCH shorter Lean 4.36.0 tactic block (1–3 lines), "
+            "Compress this bullet branch (`· ...`) into a MUCH shorter Lean 4.36.0 tactic block (1–3 lines, <= 100 chars/line), "
             "keeping the leading `· ` bullet and closing the branch cleanly with zero warnings."
         )
     return (
         f"{instr}\n"
         "Output ONLY the replacement Lean 4 snippet inside a single ```lean4 ... ``` block (no explanation).\n\n"
         f"-- Enclosing theorem:\n```lean4\n{decl_header} by ...\n```\n\n"
+        f"{lemma_part}"
         f"{goal_part}"
         f"-- Sub-block to compress ({sub_lines} lines, {sub_tokens} tokens):\n"
         f"```lean4\n{subblock_src}\n```"
@@ -465,6 +476,8 @@ def run_gpu_compression(
     gpu_mem_util: float = 0.88,
     max_model_len: int = 6144,
     stage_prefix: str = "stage1",
+    short_line_threshold: int = 20,
+    max_line_len: int = 100,
 ) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     t_all = time.perf_counter()
@@ -479,8 +492,9 @@ def run_gpu_compression(
 
     t_ret = time.perf_counter()
     retriever = LocalLemmaRetriever()
-    n_idx = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
-    print(f"[GPU Engine] Indexed {n_idx} Mathlib 4.36.0 lemmas in {time.perf_counter() - t_ret:.2f}s.")
+    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    n_idx = retriever.index_paper_modules(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    print(f"[GPU Engine v2] Indexed {n_mathlib} Mathlib + {n_idx - n_mathlib} paper-local Lean 4.36.0 lemmas in {time.perf_counter() - t_ret:.2f}s.")
 
     file_specs = [(fp, mod, workers_per_file) for fp, mod in FILE_SPECS_DEFAULT]
     print(f"[GPU Engine] Starting {workers_per_file * len(file_specs)} persistent Lean 4.36.0 CPU workers...")
@@ -542,7 +556,28 @@ def run_gpu_compression(
         if records[u]["best_metrics"]["proof_tokens"] >= 6
         and records[u]["best_metrics"]["proof_lines"] >= min_target_lines
     ]
-    print(f"[GPU Engine] Target declarations: {len(target_decls)} / {len(ordered_decls)}")
+    short_decls = [
+        u for u in target_decls
+        if route_declaration(
+            records[u]["best_metrics"]["proof_lines"],
+            records[u]["best_metrics"]["proof_tokens"],
+            short_line_threshold=short_line_threshold,
+        ) == "stage1_whole_and_stage2"
+    ]
+    long_routed_decls = [
+        u for u in target_decls
+        if route_declaration(
+            records[u]["best_metrics"]["proof_lines"],
+            records[u]["best_metrics"]["proof_tokens"],
+            short_line_threshold=short_line_threshold,
+        ) == "stage2_subgoal_only"
+    ]
+    print(
+        f"[GPU Engine v2] Dynamic routing (threshold={short_line_threshold}L): "
+        f"{len(short_decls)} short decls -> Stage 1A+2, "
+        f"{len(long_routed_decls)} medium/long decls -> Stage 2 subgoal-only "
+        f"(skipping wasteful whole-proof sampling)."
+    )
 
     ctx_cache = {u: build_file_context(paper_dir, records[u]["file_path"], records[u]["start_byte"], file_bytes) for u in target_decls}
     ret_cache = {u: retriever.query(records[u]["header"] + "\n" + records[u]["best_proof"], top_k=12) for u in target_decls}
@@ -561,22 +596,26 @@ def run_gpu_compression(
         verify_items: List[Tuple[str, str, str]] = []
         meta: Dict[str, Tuple[str, str, str, str]] = {}
         for idx, (uname, pbody, tag) in enumerate(cand_list):
-            norm = pbody.strip()
+            rec = records[uname]
+            # Engine v2 built-in <=100-char line wrapping + mathlibStandardSet style gate BEFORE verification
+            full_code = wrap_decl_proof_lines(rec["header"] + pbody, max_len=max_line_len)
+            _, wrapped_proof = split_decl_header_proof(full_code)
+            norm = wrapped_proof.strip()
             if norm in tried_hashes[uname]:
                 continue
             tried_hashes[uname].add(norm)
-            if static_anticheat_check(pbody) is not None:
+            if static_anticheat_check(wrapped_proof) is not None:
                 continue
-            rec = records[uname]
+            if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                continue
             best_m = ProofMetrics(**rec["best_metrics"])
-            ctok = count_lean_tokens(pbody)
-            cln = count_non_comment_lines(pbody)
+            ctok = count_lean_tokens(wrapped_proof)
+            cln = count_non_comment_lines(wrapped_proof)
             if not (ctok < best_m.proof_tokens or (cln < best_m.proof_lines and ctok <= best_m.proof_tokens)):
                 continue
-            full_code = rec["header"] + pbody
             rid = f"{stage_label}|{idx}"
             verify_items.append((rid, uname, full_code))
-            meta[rid] = (uname, full_code, pbody, tag)
+            meta[rid] = (uname, full_code, wrapped_proof, tag)
 
         if not verify_items:
             return 0
@@ -656,58 +695,66 @@ def run_gpu_compression(
         return wins
 
     # =========================================================================
-    # PHASE 1A: Batched Whole-Theorem Refactoring + Structural Compression
+    # PHASE 1A (Engine v2): Lightweight Whole-Theorem Sampling ONLY on Short Proofs (<= threshold)
     # =========================================================================
-    print(f"\n=== {stage_prefix.upper()}A: Whole-Theorem Batched Refactoring & Structural Golf ===")
-    prompts_ref: List[str] = []
-    meta_ref: List[Tuple[str, str]] = []
-    for uname in target_decls:
-        rec = records[uname]
-        bm = rec["best_metrics"]
-        pr = make_refactor_prompt(ctx_cache[uname], ret_cache[uname], rec["best_code"], bm["proof_lines"], bm["proof_tokens"])
-        prompts_ref.append(format_chat(tokenizer, pr, enable_thinking=False))
-        meta_ref.append((uname, "refactor"))
+    if short_decls and (samples_refactor > 0 or samples_structural > 0):
+        print(f"\n=== {stage_prefix.upper()}A (v2): Whole-Theorem Sampling on {len(short_decls)} short proofs (<={short_line_threshold}L) ===")
+        prompts_ref: List[str] = []
+        meta_ref: List[Tuple[str, str]] = []
+        for uname in short_decls:
+            rec = records[uname]
+            bm = rec["best_metrics"]
+            pr = make_refactor_prompt(ctx_cache[uname], ret_cache[uname], rec["best_code"], bm["proof_lines"], bm["proof_tokens"])
+            prompts_ref.append(format_chat(tokenizer, pr, enable_thinking=False))
+            meta_ref.append((uname, "refactor"))
 
-    prompts_str: List[str] = []
-    meta_str: List[Tuple[str, str]] = []
-    for uname in target_decls:
-        rec = records[uname]
-        bm = rec["best_metrics"]
-        pr = make_structural_prompt(ctx_cache[uname], ret_cache[uname], rec["best_code"], bm["proof_lines"], bm["proof_tokens"])
-        prompts_str.append(format_chat(tokenizer, pr, enable_thinking=False))
-        meta_str.append((uname, "structural"))
+        prompts_str: List[str] = []
+        meta_str: List[Tuple[str, str]] = []
+        for uname in short_decls:
+            rec = records[uname]
+            bm = rec["best_metrics"]
+            pr = make_structural_prompt(ctx_cache[uname], ret_cache[uname], rec["best_code"], bm["proof_lines"], bm["proof_tokens"])
+            prompts_str.append(format_chat(tokenizer, pr, enable_thinking=False))
+            meta_str.append((uname, "structural"))
 
-    t_g = time.perf_counter()
-    outs_ref = llm.generate(prompts_ref, SamplingParams(n=samples_refactor, temperature=0.70, top_p=0.95, max_tokens=768))
-    outs_str = llm.generate(prompts_str, SamplingParams(n=samples_structural, temperature=0.80, top_p=0.95, max_tokens=768)) if samples_structural > 0 else []
-    dt_g = time.perf_counter() - t_g
-    toks_g = sum(len(o.token_ids) for req in (list(outs_ref) + list(outs_str)) for o in req.outputs)
-    gpu_gen_tokens_total += toks_g
-    gpu_gen_sec_total += dt_g
-    print(f"[{stage_prefix}A] Generated {sum(len(r.outputs) for r in (list(outs_ref)+list(outs_str)))} proofs ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
+        t_g = time.perf_counter()
+        outs_ref = llm.generate(prompts_ref, SamplingParams(n=samples_refactor, temperature=0.70, top_p=0.95, max_tokens=768)) if samples_refactor > 0 else []
+        outs_str = llm.generate(prompts_str, SamplingParams(n=samples_structural, temperature=0.80, top_p=0.95, max_tokens=768)) if samples_structural > 0 else []
+        dt_g = time.perf_counter() - t_g
+        toks_g = sum(len(o.token_ids) for req in (list(outs_ref) + list(outs_str)) for o in req.outputs)
+        gpu_gen_tokens_total += toks_g
+        gpu_gen_sec_total += dt_g
+        print(f"[{stage_prefix}A] Generated {sum(len(r.outputs) for r in (list(outs_ref)+list(outs_str)))} proofs ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
 
-    cands_1a: List[Tuple[str, str, str]] = []
-    for req, (uname, tag) in list(zip(outs_ref, meta_ref)) + list(zip(outs_str, meta_str)):
-        short = uname.split(".")[-1]
-        for o in req.outputs:
-            pb = extract_proof_body(o.text, short)
-            if pb:
-                cands_1a.append((uname, pb, tag))
-    evaluate_whole_candidates(cands_1a, f"{stage_prefix}_whole")
-    save_checkpoint(f"{stage_prefix}_1a")
+        cands_1a: List[Tuple[str, str, str]] = []
+        for req, (uname, tag) in list(zip(outs_ref, meta_ref)) + list(zip(outs_str, meta_str)):
+            short = uname.split(".")[-1]
+            for o in req.outputs:
+                pb = extract_proof_body(o.text, short)
+                if pb:
+                    cands_1a.append((uname, pb, tag))
+        evaluate_whole_candidates(cands_1a, f"{stage_prefix}_whole")
+        save_checkpoint(f"{stage_prefix}_1a")
 
     # =========================================================================
-    # PHASE 1B: InfoTree Subgoal Slicing + Multi-Block Greedy Reassembly (2 Passes!)
+    # PHASE 1B (Engine v2): Retrieval-Augmented InfoTree Subgoal Slicing + Greedy Reassembly (2 Passes!)
     # =========================================================================
     for sg_pass in range(1, 3):
-        long_decls = [u for u in target_decls if records[u]["best_metrics"]["proof_lines"] >= 10]
-        print(f"\n=== {stage_prefix.upper()}B (Pass {sg_pass}/2): InfoTree Subgoal Slicing on {len(long_decls)} proofs (>=10L) ===")
+        long_decls = [u for u in target_decls if records[u]["best_metrics"]["proof_lines"] >= 8]
+        print(f"\n=== {stage_prefix.upper()}B (Pass {sg_pass}/2): Retrieval-Augmented InfoTree Subgoal Slicing on {len(long_decls)} proofs ===")
         sg_prompts: List[str] = []
         sg_meta: List[Tuple[str, Dict[str, Any]]] = []
         for uname in long_decls:
             rec = records[uname]
             blocks = extract_subblocks_for_slicing(rec)
             for blk in blocks:
+                sg_lemmas = retriever.query_for_subgoal(
+                    rec["header"],
+                    blk["goal_before"],
+                    blk["source"],
+                    top_k=8,
+                    exclude_names={uname, uname.split(".")[-1]},
+                )
                 pr = make_subgoal_prompt(
                     rec["header"],
                     blk["goal_before"],
@@ -715,6 +762,7 @@ def run_gpu_compression(
                     blk["lines"],
                     blk["tokens"],
                     blk["kind"],
+                    retrieved_lemmas=sg_lemmas,
                 )
                 sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
                 sg_meta.append((uname, blk))
@@ -750,10 +798,13 @@ def run_gpu_compression(
                     continue
                 seen_splices.add(key)
                 spliced_proof = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-                full_code = rec["header"] + spliced_proof
+                full_code = wrap_decl_proof_lines(rec["header"] + spliced_proof, max_len=max_line_len)
+                if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                    continue
+                _, wrapped_spliced = split_decl_header_proof(full_code)
                 rid = f"sg{sg_pass}|{len(splice_items)}"
                 splice_items.append((rid, uname, full_code))
-                splice_meta[rid] = (uname, blk, repl, spliced_proof, blk["tokens"] - rtoks)
+                splice_meta[rid] = (uname, blk, repl, wrapped_spliced, blk["tokens"] - rtoks)
 
         if not splice_items:
             continue
@@ -819,8 +870,10 @@ def run_gpu_compression(
                         cur_lines_arr = trial_arr
                         applied_count += 1
             if applied_count > 0:
-                final_proof = "\n".join(cur_lines_arr)
-                final_code = rec["header"] + final_proof
+                final_code = wrap_decl_proof_lines(rec["header"] + "\n".join(cur_lines_arr), max_len=max_line_len)
+                _, final_proof = split_decl_header_proof(final_code)
+                if check_mathlib_style(final_code, max_line_len=max_line_len) is not None:
+                    continue
                 vr_m, med_hb, med_ms = pool.measure_median_heartbeats(uname, final_code, repeats=hb_repeats)
                 if vr_m.ok:
                     cm2 = compute_metrics(final_code, med_hb, med_ms)
@@ -845,13 +898,13 @@ def run_gpu_compression(
             break
 
     # =========================================================================
-    # PHASE 2: Verifier-Guided Multi-Round Error-Feedback Self-Correction
+    # PHASE 2 (Engine v2): Whole-Proof Feedback ONLY on Short Proofs (long proofs use Stage 2 subgoal feedback)
     # =========================================================================
     for rnd in range(1, feedback_rounds + 1):
-        print(f"\n=== STAGE 2 (Round {rnd}/{feedback_rounds}): Compiler-Error Feedback Self-Correction ===")
+        print(f"\n=== STAGE 2 (Round {rnd}/{feedback_rounds}): Short-Proof Compiler-Error Feedback ({len(short_decls)} short decls) ===")
         fb_prompts: List[str] = []
         fb_meta: List[Tuple[str, str]] = []
-        for uname in target_decls:
+        for uname in short_decls:
             rec = records[uname]
             best_tok = rec["best_metrics"]["proof_tokens"]
             elig = [nm for nm in near_misses[uname] if nm["tokens"] < best_tok]
@@ -1010,6 +1063,10 @@ def main() -> None:
     ap.add_argument("--gpu-mem-util", type=float, default=0.88)
     ap.add_argument("--max-model-len", type=int, default=6144)
     ap.add_argument("--stage-prefix", default="stage1")
+    ap.add_argument("--short-line-threshold", type=int, default=20,
+                    help="Engine v2 router: proofs > threshold skip whole-proof sampling -> Stage 2 subgoal-only")
+    ap.add_argument("--max-line-len", type=int, default=100,
+                    help="Built-in Mathlib linter.style.longLine limit enforced before acceptance")
     args = ap.parse_args()
     run_gpu_compression(
         paper_dir=args.paper_dir,
@@ -1030,6 +1087,8 @@ def main() -> None:
         gpu_mem_util=args.gpu_mem_util,
         max_model_len=args.max_model_len,
         stage_prefix=args.stage_prefix,
+        short_line_threshold=args.short_line_threshold,
+        max_line_len=args.max_line_len,
     )
 
 

@@ -1,5 +1,6 @@
-"""Stage 2+ Focused Pass (Qwen3-14B-AWQ): Subgoal-level compiler-error feedback self-correction
-+ concise thinking-mode whole-proof compression on long proofs + fixed near-miss feedback."""
+"""Stage 2 (Engine v2): Retrieval-augmented InfoTree subgoal slicing + multi-round localized
+subgoal compiler-error feedback + dynamic short-proof routing + pre-acceptance Mathlib <=100c
+style gating with persistent Lean 4.36.0 CPU verification pool."""
 
 from __future__ import annotations
 
@@ -12,10 +13,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from metrics import (
     ProofMetrics,
+    check_mathlib_style,
     compute_metrics,
     count_lean_tokens,
     count_non_comment_lines,
     passes_pareto_gate,
+    route_declaration,
+    split_decl_header_proof,
     static_anticheat_check,
 )
 from retriever import LocalLemmaRetriever
@@ -31,6 +35,7 @@ from stage1_2_gpu_prover import (
     quick_deterministic_polish,
     try_early_stop_trim,
 )
+from stage3_style_wrap import wrap_decl_proof_lines
 from worker_pool import MultiFileVerifierPool
 
 
@@ -40,14 +45,21 @@ def make_subgoal_feedback_prompt(
     failed_subblock: str,
     errors: List[str],
     warnings: List[str],
+    retrieved_lemmas: Optional[List[Tuple[str, str]]] = None,
 ) -> str:
     diag = "\n".join((errors + [f"WARNING: {w}" for w in warnings])[:4])[:1200]
+    lemma_part = ""
+    if retrieved_lemmas:
+        lemma_txt = "\n".join(f"  {sig}" for _, sig in retrieved_lemmas[:8])
+        lemma_part = f"-- Relevant Lean 4.36.0 Mathlib & paper-local lemmas:\n{lemma_txt}\n\n"
     return (
         "You tried to compress a single sub-block inside a Lean 4.36.0 proof, and Lean reported a localized error.\n"
         "Fix ONLY this sub-block so it compiles with ZERO errors and ZERO warnings while remaining STRICTLY SHORTER "
-        "than the original sub-block (keep any `have <name>` binding name unchanged; avoid non-terminal `simp` warnings).\n"
+        "than the original sub-block (keep any `have <name>` binding name unchanged; every line MUST stay <= 100 chars; "
+        "avoid non-terminal `simp` and unused simp arguments).\n"
         "Output ONLY the fixed replacement sub-block inside a single ```lean4 ... ``` block (no explanation).\n\n"
         f"-- Enclosing theorem:\n```lean4\n{decl_header} by ...\n```\n\n"
+        f"{lemma_part}"
         f"-- Original working sub-block:\n```lean4\n{orig_subblock}\n```\n\n"
         f"-- Your shorter attempt that failed:\n```lean4\n{failed_subblock}\n```\n\n"
         f"-- Exact Lean 4.36.0 error/warning:\n```\n{diag}\n```"
@@ -88,6 +100,9 @@ def run_pass2(
     quantization: str = "awq_marlin",
     workers_per_file: int = 4,
     hb_repeats: int = 3,
+    short_line_threshold: int = 20,
+    subgoal_fb_rounds: int = 2,
+    max_line_len: int = 100,
 ) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     t_all = time.perf_counter()
@@ -100,7 +115,9 @@ def run_pass2(
 
     file_bytes = {fp: open(os.path.join(paper_dir, fp), "rb").read() for fp, _ in FILE_SPECS_DEFAULT}
     retriever = LocalLemmaRetriever()
-    retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    n_total = retriever.index_paper_modules(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    print(f"[Pass 2 v2] Indexed {n_mathlib} Mathlib + {n_total - n_mathlib} paper-local Lean 4.36.0 lemmas.")
 
     file_specs = [(fp, mod, workers_per_file) for fp, mod in FILE_SPECS_DEFAULT]
     pool = MultiFileVerifierPool(paper_dir, worker_bin, file_specs, extract_subgoals_first=False)
@@ -132,15 +149,33 @@ def run_pass2(
     ret_cache = {u: retriever.query(records[u]["header"] + "\n" + records[u]["best_proof"], top_k=12) for u in ordered_decls}
 
     # =========================================================================
-    # STEP A: Subgoal Slicing + Localized Subgoal Compiler-Error Feedback (2 Rounds!)
+    # STEP A (Engine v2): Retrieval-Augmented Subgoal Slicing + Multi-Round Localized Feedback
     # =========================================================================
-    print(f"\n=== PASS 2A: Qwen3-14B Subgoal Slicing + Localized Subgoal Error-Feedback on {len(long_decls)} proofs ===")
+    print(f"\n=== PASS 2A (v2): Retrieval-Augmented Subgoal Slicing on {len(long_decls)} proofs ===")
     sg_prompts: List[str] = []
     sg_meta: List[Tuple[str, Dict[str, Any]]] = []
+    sg_lemma_cache: Dict[Tuple[str, int, int], List[Tuple[str, str]]] = {}
     for uname in long_decls:
         rec = records[uname]
         for blk in extract_subblocks_for_slicing(rec):
-            pr = make_subgoal_prompt(rec["header"], blk["goal_before"], blk["source"], blk["lines"], blk["tokens"], blk["kind"])
+            bkey = (uname, blk["start_line"], blk["end_line"])
+            sg_lemmas = retriever.query_for_subgoal(
+                rec["header"],
+                blk["goal_before"],
+                blk["source"],
+                top_k=8,
+                exclude_names={uname, uname.split(".")[-1]},
+            )
+            sg_lemma_cache[bkey] = sg_lemmas
+            pr = make_subgoal_prompt(
+                rec["header"],
+                blk["goal_before"],
+                blk["source"],
+                blk["lines"],
+                blk["tokens"],
+                blk["kind"],
+                retrieved_lemmas=sg_lemmas,
+            )
             sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
             sg_meta.append((uname, blk))
 
@@ -172,7 +207,9 @@ def run_pass2(
                 continue
             seen_splices.add(key)
             spliced = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-            full_code = rec["header"] + spliced
+            full_code = wrap_decl_proof_lines(rec["header"] + spliced, max_len=max_line_len)
+            if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                continue
             rid = f"p2sg|{len(splice_items)}"
             splice_items.append((rid, uname, full_code))
             splice_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks)
@@ -199,31 +236,48 @@ def run_pass2(
                     subgoal_near_misses.setdefault(bkey, []).append((saved, repl, vr.errors, vr.warnings, blk))
 
     # =========================================================================
-    # STEP B: Localized Subgoal Compiler-Error Feedback Repair (Stage 2 Subgoal Feedback!)
+    # STEP B (Engine v2): Multi-Round Localized Subgoal Compiler-Error Feedback + Lemma Retrieval
     # =========================================================================
-    fb_sg_prompts: List[str] = []
-    fb_sg_meta: List[Tuple[str, Dict[str, Any]]] = []
-    for bkey, nms in subgoal_near_misses.items():
-        if bkey in best_per_block:
-            continue  # Already won!
-        uname = bkey[0]
-        rec = records[uname]
-        # Pick top 2 near-misses with fewest errors and realistic savings
-        nms.sort(key=lambda x: (len(x[2]), -x[0]))
-        for saved, repl, errs, warns, blk in nms[:2]:
-            pr = make_subgoal_feedback_prompt(rec["header"], blk["source"], repl, errs, warns)
-            fb_sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
-            fb_sg_meta.append((uname, blk))
+    for sfb_round in range(1, max(1, subgoal_fb_rounds) + 1):
+        fb_sg_prompts: List[str] = []
+        fb_sg_meta: List[Tuple[str, Dict[str, Any]]] = []
+        for bkey, nms in subgoal_near_misses.items():
+            if bkey in best_per_block:
+                continue  # Already won!
+            uname = bkey[0]
+            rec = records[uname]
+            nms.sort(key=lambda x: (len(x[2]), -x[0]))
+            for saved, repl, errs, warns, blk in nms[:2]:
+                # Retrieve lemmas conditioned on BOTH subgoal and compiler error message!
+                err_lemmas = retriever.query_for_subgoal(
+                    rec["header"],
+                    blk["goal_before"] + "\n" + "\n".join(errs[:2]),
+                    repl,
+                    top_k=8,
+                    exclude_names={uname, uname.split(".")[-1]},
+                ) or sg_lemma_cache.get(bkey, [])
+                pr = make_subgoal_feedback_prompt(
+                    rec["header"],
+                    blk["source"],
+                    repl,
+                    errs,
+                    warns,
+                    retrieved_lemmas=err_lemmas,
+                )
+                fb_sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
+                fb_sg_meta.append((uname, blk))
 
-    if fb_sg_prompts:
-        print(f"\n=== PASS 2B (Stage 2 Subgoal Feedback): Repairing {len(fb_sg_prompts)} localized subgoal near-misses ===")
+        if not fb_sg_prompts:
+            break
+
+        print(f"\n=== PASS 2B (Stage 2 Subgoal Feedback Round {sfb_round}/{subgoal_fb_rounds}): Repairing {len(fb_sg_prompts)} localized near-misses ===")
         t_g = time.perf_counter()
         outs_sfb = llm.generate(fb_sg_prompts, SamplingParams(n=8, temperature=0.65, top_p=0.95, max_tokens=384))
         dt_g = time.perf_counter() - t_g
         toks_g = sum(len(o.token_ids) for r in outs_sfb for o in r.outputs)
         gpu_gen_tokens += toks_g
         gpu_gen_sec += dt_g
-        print(f"[Pass 2B] Generated {sum(len(r.outputs) for r in outs_sfb)} repaired subgoals ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
+        print(f"[Pass 2B R{sfb_round}] Generated {sum(len(r.outputs) for r in outs_sfb)} repaired subgoals ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
 
         sfb_items: List[Tuple[str, str, str]] = []
         sfb_meta: Dict[str, Tuple[str, Dict[str, Any], str, int]] = {}
@@ -243,8 +297,10 @@ def run_pass2(
                     continue
                 seen_splices.add(key)
                 spliced = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-                full_code = rec["header"] + spliced
-                rid = f"p2sfb|{len(sfb_items)}"
+                full_code = wrap_decl_proof_lines(rec["header"] + spliced, max_len=max_line_len)
+                if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                    continue
+                rid = f"p2sfb{sfb_round}|{len(sfb_items)}"
                 sfb_items.append((rid, uname, full_code))
                 sfb_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks)
 
@@ -253,14 +309,16 @@ def run_pass2(
             vrs_sfb = pool.verify_batch(sfb_items, timeout=18.0)
             dt_v = time.perf_counter() - t_v
             n_ok = sum(1 for v in vrs_sfb if v.ok)
-            print(f"  [Pass 2B] Verified {len(vrs_sfb)} repaired subgoals in {dt_v:.2f}s ({len(vrs_sfb)/max(dt_v,1e-6):.1f} checks/s), {n_ok} kernel-valid!")
+            print(f"  [Pass 2B R{sfb_round}] Verified {len(vrs_sfb)} repaired subgoals in {dt_v:.2f}s ({len(vrs_sfb)/max(dt_v,1e-6):.1f} checks/s), {n_ok} kernel-valid!")
             for vr in vrs_sfb:
+                uname, blk, repl, saved = sfb_meta[vr.req_id]
+                bkey = (uname, blk["start_line"], blk["end_line"])
                 if vr.ok:
-                    uname, blk, repl, saved = sfb_meta[vr.req_id]
-                    bkey = (uname, blk["start_line"], blk["end_line"])
                     prev = best_per_block.get(bkey)
                     if prev is None or saved > prev[0] or (saved == prev[0] and vr.heartbeats < prev[1]):
                         best_per_block[bkey] = (saved, vr.heartbeats, blk, repl, "stage2_subgoal_fb")
+                elif vr.single_cmd and (vr.errors or vr.warnings) and len(vr.errors) <= 2 and count_lean_tokens(repl) >= 4:
+                    subgoal_near_misses.setdefault(bkey, []).append((saved, repl, vr.errors, vr.warnings, blk))
 
     # Reassemble ALL winning Pass 2A + Pass 2B subgoal compressions!
     wins_by_decl: Dict[str, List[Tuple[int, Dict[str, Any], str, str]]] = {}
@@ -299,8 +357,10 @@ def run_pass2(
                     if st_tag == "stage2_subgoal_fb":
                         used_fb = True
         if applied > 0:
-            final_proof = "\n".join(cur_arr)
-            final_code = rec["header"] + final_proof
+            final_code = wrap_decl_proof_lines(rec["header"] + "\n".join(cur_arr), max_len=max_line_len)
+            _, final_proof = split_decl_header_proof(final_code)
+            if check_mathlib_style(final_code, max_line_len=max_line_len) is not None:
+                continue
             vr_m, med_hb, med_ms = pool.measure_median_heartbeats(uname, final_code, repeats=hb_repeats)
             if vr_m.ok:
                 cm2 = compute_metrics(final_code, med_hb, med_ms)
@@ -321,10 +381,18 @@ def run_pass2(
                     )
 
     # =========================================================================
-    # STEP C: Whole-Theorem Deep Golfing (Qwen3-14B Non-Think + Focused Short-Think!)
+    # STEP C (Engine v2): Dynamic-Routed Whole-Theorem Golf ONLY on Short Proofs (<= threshold)
     # =========================================================================
-    whole_targets = [u for u in ordered_decls if records[u]["best_metrics"]["proof_tokens"] >= 15]
-    print(f"\n=== PASS 2C: Qwen3-14B Whole-Theorem Deep Golfing on {len(whole_targets)} declarations ===")
+    whole_targets = [
+        u for u in ordered_decls
+        if records[u]["best_metrics"]["proof_tokens"] >= 15
+        and route_declaration(
+            records[u]["best_metrics"]["proof_lines"],
+            records[u]["best_metrics"]["proof_tokens"],
+            short_line_threshold=short_line_threshold,
+        ) == "stage1_whole_and_stage2"
+    ]
+    print(f"\n=== PASS 2C (v2): Short-Proof Whole-Theorem Golf on {len(whole_targets)} declarations (<={short_line_threshold}L) ===")
     w_prompts = []
     w_meta = []
     for uname in whole_targets:
@@ -352,7 +420,11 @@ def run_pass2(
         best_m = ProofMetrics(**rec["best_metrics"])
         for o in req.outputs:
             pb = extract_proof_body(o.text, short)
-            if not pb or static_anticheat_check(pb) is not None:
+            if not pb:
+                continue
+            fc = wrap_decl_proof_lines(rec["header"] + pb, max_len=max_line_len)
+            _, pb = split_decl_header_proof(fc)
+            if static_anticheat_check(pb) is not None or check_mathlib_style(fc, max_line_len=max_line_len) is not None:
                 continue
             if pb.strip() in seen_w[uname]:
                 continue
@@ -361,7 +433,6 @@ def run_pass2(
             cln = count_non_comment_lines(pb)
             if not (ctok < best_m.proof_tokens or (cln < best_m.proof_lines and ctok <= best_m.proof_tokens)):
                 continue
-            fc = rec["header"] + pb
             rid = f"p2w|{len(w_items)}"
             w_items.append((rid, uname, fc))
             w_item_meta[rid] = (uname, fc, pb, tag)
@@ -604,6 +675,9 @@ def main() -> None:
     ap.add_argument("--quantization", default="awq_marlin")
     ap.add_argument("--workers-per-file", type=int, default=4)
     ap.add_argument("--hb-repeats", type=int, default=3)
+    ap.add_argument("--short-line-threshold", type=int, default=20)
+    ap.add_argument("--subgoal-fb-rounds", type=int, default=2)
+    ap.add_argument("--max-line-len", type=int, default=100)
     args = ap.parse_args()
     run_pass2(
         paper_dir=args.paper_dir,
@@ -615,6 +689,9 @@ def main() -> None:
         quantization=args.quantization,
         workers_per_file=args.workers_per_file,
         hb_repeats=args.hb_repeats,
+        short_line_threshold=args.short_line_threshold,
+        subgoal_fb_rounds=args.subgoal_fb_rounds,
+        max_line_len=args.max_line_len,
     )
 
 

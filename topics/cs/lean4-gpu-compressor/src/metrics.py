@@ -250,6 +250,106 @@ def check_max_line_length(code: str, max_len: int = 100) -> Optional[str]:
     return None
 
 
+def check_mathlib_style(full_decl_code: str, max_line_len: int = 100) -> Optional[str]:
+    """
+    Built-in v2 pre-acceptance style & `mathlibStandardSet` linter gate.
+    Catches file-level / style issues BEFORE kernel verification or Pareto scoring:
+    1. `linter.style.longLine`: every line <= `max_line_len` (default 100 chars).
+    2. Trailing whitespace.
+    3. Common `linter.unusedSimpArgs` / syntax traps (`iff_true` inside `simp [...]`, empty `;`).
+    4. Non-terminal bare `simp` (heuristic guard for `linter.flexible`).
+    """
+    line_err = check_max_line_length(full_decl_code, max_len=max_line_len)
+    if line_err is not None:
+        return line_err
+    stripped = strip_lean_comments(full_decl_code)
+    lines = stripped.splitlines()
+    for idx, raw_line in enumerate(full_decl_code.splitlines(), 1):
+        if raw_line.endswith(" ") or raw_line.endswith("\t"):
+            return f"Line {idx} has trailing whitespace"
+    for idx, line in enumerate(lines, 1):
+        if re.search(r"\bsimp\s*\[[^\]]*\biff_true\b", line):
+            return f"Line {idx}: redundant `iff_true` inside `simp [...]` (`linter.unusedSimpArgs`)"
+        if re.search(r"\bby\s*;", line):
+            return f"Line {idx}: stray semicolon immediately after `by`"
+        # Heuristic non-terminal bare `simp` check (a bare `simp` followed by another tactic at same indent)
+        m_simp = re.match(r"^(\s*)simp(?:\s+\[[^\]]*\])?\s*$", line)
+        if m_simp and idx < len(lines):
+            ind = len(m_simp.group(1))
+            for nxt in lines[idx:]:
+                if not nxt.strip():
+                    continue
+                nxt_ind = len(nxt) - len(nxt.lstrip(" "))
+                nxt_s = nxt.strip()
+                if nxt_ind == ind and not nxt_s.startswith(("·", "|", "case ")):
+                    return f"Line {idx}: non-terminal `simp` (violates `linter.flexible`; use `simp only [...]`)"
+                break
+    return None
+
+
+def route_declaration(
+    proof_lines: int,
+    proof_tokens: int,
+    short_line_threshold: int = 20,
+    min_nontrivial_tokens: int = 6,
+) -> str:
+    """
+    Engine v2 dynamic proof router (grounded in L4 empirical findings):
+    - Trivial term/`rfl` proofs (< 6 tokens): skip neural GPU sampling.
+    - Short proofs (<= `short_line_threshold`, default 20 lines): eligible for lightweight
+      Stage 1 whole-theorem sampling + Stage 2 subgoal slicing/feedback.
+    - Medium/long proofs (> `short_line_threshold`): skip whole-theorem neural sampling
+      and focus 100% of GPU budget on Stage 2 InfoTree subgoal slicing + error feedback.
+    """
+    if proof_tokens < min_nontrivial_tokens:
+        return "skip_trivial"
+    if proof_lines <= short_line_threshold:
+        return "stage1_whole_and_stage2"
+    return "stage2_subgoal_only"
+
+
+def compute_net_accounting(
+    records: dict,
+    helper_codes: Optional[list[str]] = None,
+) -> dict:
+    """
+    Honest whole-paper net accounting including ALL lines and Lean lexical tokens of any
+    newly added `private lemma` helper declarations (prevents metric gaming by moving code
+    out of target theorems into uncounted helpers).
+    """
+    helper_codes = helper_codes or []
+    base_lines = sum(r["baseline_metrics"]["proof_lines"] for r in records.values())
+    final_proof_lines = sum(r["best_metrics"]["proof_lines"] for r in records.values())
+    base_tokens = sum(r["baseline_metrics"]["proof_tokens"] for r in records.values())
+    final_proof_tokens = sum(r["best_metrics"]["proof_tokens"] for r in records.values())
+
+    helper_lines = sum(count_non_comment_lines(h) for h in helper_codes)
+    helper_tokens = sum(count_lean_tokens(h) for h in helper_codes)
+
+    net_final_lines = final_proof_lines + helper_lines
+    net_final_tokens = final_proof_tokens + helper_tokens
+    net_lines_delta = net_final_lines - base_lines
+    net_tokens_delta = net_final_tokens - base_tokens
+    strict_net_improvement = (net_tokens_delta < 0) or (
+        net_lines_delta < 0 and net_tokens_delta <= 0
+    )
+    return {
+        "baseline_proof_lines": base_lines,
+        "final_proof_lines": final_proof_lines,
+        "helper_lines": helper_lines,
+        "net_final_lines": net_final_lines,
+        "net_lines_delta": net_lines_delta,
+        "net_line_reduction_pct": round(-100.0 * net_lines_delta / max(1, base_lines), 2),
+        "baseline_proof_tokens": base_tokens,
+        "final_proof_tokens": final_proof_tokens,
+        "helper_tokens": helper_tokens,
+        "net_final_tokens": net_final_tokens,
+        "net_tokens_delta": net_tokens_delta,
+        "net_token_reduction_pct": round(-100.0 * net_tokens_delta / max(1, base_tokens), 2),
+        "strict_net_improvement": strict_net_improvement,
+    }
+
+
 @dataclass
 class ProofMetrics:
     decl_lines: int
