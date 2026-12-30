@@ -1,0 +1,65 @@
+{
+  "apply": {
+    "files_patched": [
+      "Papers/arxiv_2608_16777/Preliminaries.lean",
+      "Papers/arxiv_2608_16777/Ideals.lean",
+      "Papers/arxiv_2608_16777/RelH.lean",
+      "Papers/arxiv_2608_16777/ArrowAllegory.lean",
+      "Papers/arxiv_2608_16777/Examples.lean"
+    ],
+    "declarations_checked": 157,
+    "declarations_modified": 23,
+    "all_headers_byte_identical": true,
+    "combined_patch": "/content/compressor/benchmarks/2608.16777/patches/arxiv_2608_16777_compressed.patch"
+  },
+  "modules": [
+    "Papers.arxiv_2608_16777.Preliminaries",
+    "Papers.arxiv_2608_16777.Ideals",
+    "Papers.arxiv_2608_16777.RelH",
+    "Papers.arxiv_2608_16777.ArrowAllegory",
+    "Papers.arxiv_2608_16777.Examples"
+  ],
+  "commands": {
+    "lake_build": {
+      "cmd": "lake build",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 10.38,
+      "stdout": "✔ [1644/1654] Built Papers.arxiv_2608_16777.Preliminaries (1.5s)\n✔ [1646/1654] Built Papers.arxiv_2608_16777.Ideals (1.5s)\n✔ [1648/1654] Built Papers.arxiv_2608_16777.RelH (2.4s)\n✔ [1650/1654] Built Papers.arxiv_2608_16777.ArrowAllegory (1.5s)\n✔ [1652/1654] Built Papers.arxiv_2608_16777.Examples (2.6s)\nBuild completed successfully (1654 jobs).",
+      "stderr": ""
+    },
+    "lake_axioms": {
+      "cmd": "lake exe axioms --root Papers",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.42,
+      "stdout": "duplicate-declarations: checked 5 local modules and 2471 dependency modules; no duplicate declarations.\naxioms: audited 519 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).\naxioms-used: [\"propext\",\"Classical.choice\",\"Quot.sound\"]",
+      "stderr": ""
+    },
+    "lake_module_system": {
+      "cmd": "lake exe module-system Papers.arxiv_2608_16777.Preliminaries Papers.arxiv_2608_16777.Ideals Papers.arxiv_2608_16777.RelH Papers.arxiv_2608_16777.ArrowAllegory Papers.arxiv_2608_16777.Examples",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 2.28,
+      "stdout": "module-system: all 5 module(s) under [Papers.arxiv_2608_16777.Preliminaries, Papers.arxiv_2608_16777.Ideals, Papers.arxiv_2608_16777.RelH, Papers.arxiv_2608_16777.ArrowAllegory, Papers.arxiv_2608_16777.Examples] opt into the module system.",
+      "stderr": ""
+    },
+    "lake_runLinter": {
+      "cmd": "lake exe runLinter --no-build Papers.arxiv_2608_16777.Preliminaries Papers.arxiv_2608_16777.Ideals Papers.arxiv_2608_16777.RelH Papers.arxiv_2608_16777.ArrowAllegory Papers.arxiv_2608_16777.Examples",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.6,
+      "stdout": "[Papers.arxiv_2608_16777.ArrowAllegory (+4 more)] Axiom audit: 519 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]\n-- Linting passed for Papers.arxiv_2608_16777.ArrowAllegory (+4 more).",
+      "stderr": ""
+    },
+    "print_axioms": {
+      "cmd": "lake env lean <print_axioms_probe>",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.14,
+      "stdout": "'Papers.arxiv_2608_16777.IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal' depends on axioms: [propext, Quot.sound]\n'Papers.arxiv_2608_16777.isLocallyUniform_and_arrows_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_16777.HeytingAllegory.Ideal.toUnit_fromUnit_of_le' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Papers.arxiv_2608_16777.RelObj.isUniformObject_relObj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_16777.RelObj.relUp_comp_down' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_16777.HeytingAllegory.IsIdeal.comp_eq_inf' depends on axioms: [propext, Quot.sound]\n'Papers.arxiv_2608_16777.isUniformAllegory_iff_up_comp_down' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_16777.HeytingAllegory.IsIdeal.himp' depends on axioms: [propext, Quot.sound]\n'Papers.arxiv_2608_16777.HeytingAllegory.isUniformAllegory_tfae' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Papers.arxiv_2608_16777.IsHeytingAllegoryWithArrows.up_down_comp' depends on axioms: [propext, Quot.sound]",
+      "stderr": ""
+    }
+  },
+  "all_passed": true
+}

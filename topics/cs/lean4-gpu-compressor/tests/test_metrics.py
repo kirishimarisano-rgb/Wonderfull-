@@ -173,6 +173,12 @@ class TestMetricsAndEngineV2(unittest.TestCase):
         hdr_long = "theorem t " + ("(x : ℕ) " * 14) + ":\n    True := by\n  trivial"
         self.assertIsNone(check_mathlib_style(hdr_long, max_line_len=100))
 
+    def test_split_decl_header_with_let_in_type(self):
+        src = "theorem foo (n : ℕ) :\n    let a := n + 1\n    let b := a * 2\n    b = 2 * n + 2 := by\n  omega"
+        hdr, proof = split_decl_header_proof(src)
+        self.assertIn("b = 2 * n + 2 :=", hdr)
+        self.assertEqual(proof.strip(), "by\n  omega")
+
 
 if __name__ == "__main__":
     unittest.main()

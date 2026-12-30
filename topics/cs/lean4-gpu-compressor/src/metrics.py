@@ -220,6 +220,10 @@ def split_decl_header_proof(decl_src: str) -> Tuple[str, str]:
             brace = max(0, brace - 1)
             i += 1
         elif ch == ":" and nxt == "=" and paren == 0 and brack == 0 and brace == 0:
+            # Skip `let ... := ...` bindings appearing inside a theorem's type signature
+            if re.search(r"(?:^|\n|;)\s*(?:let|set)\b[^\n;]*$", decl_src[:i]):
+                i += 2
+                continue
             return decl_src[: i + 2], decl_src[i + 2 :]
         else:
             i += 1

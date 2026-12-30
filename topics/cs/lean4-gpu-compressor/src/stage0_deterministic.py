@@ -45,6 +45,7 @@ WHOLE_PROOF_TACTICS = [
     " by simpa",
     " by field_simp",
     " by ring_nf",
+    " by ext; simp",
     " by ext <;> simp",
     " by ext i j; simp",
     " by tauto",
@@ -467,9 +468,11 @@ def run_stage0(
 
                 if changed:
                     continue
+                if time.perf_counter() - t_decl0 > decl_cap_sec:
+                    break
 
-                # 0c: Dead have/let/step pruning (delta debugging)
-                spans = find_deletable_spans(plines)
+                # 0c: Dead have/let/step pruning (delta debugging, bounded for huge proofs)
+                spans = find_deletable_spans(plines)[:24]
                 if spans:
                     del_items = []
                     del_meta = {}
@@ -499,12 +502,15 @@ def run_stage0(
                         changed = True
                         continue
 
+                if time.perf_counter() - t_decl0 > decl_cap_sec:
+                    break
+
                 # 0d: rw merges, calc collapses, single-use have inlining
                 fusions = (
                     generate_calc_collapses(plines)
                     + generate_inline_single_have(plines)
                     + generate_rw_merges(plines)
-                )
+                )[:20]
                 if fusions:
                     f_items = []
                     f_meta = {}
