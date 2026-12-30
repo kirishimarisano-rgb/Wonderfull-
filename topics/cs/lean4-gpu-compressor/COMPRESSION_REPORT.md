@@ -27,8 +27,8 @@ Every stage below is evaluated cumulatively on the same 37 declarations with **0
 |---|---|---:|---:|---:|---:|
 | **Upstream Baseline** | — | 772 | 9,000 | — | 109,103,377 |
 | **Stage 0: Zero-GPU Deterministic** | CPU High-Mem (391.9s, 0 GPU) | 745 (**−27**) | 8,642 (**−358**) | **13.7%** | 108,762,784 (-0.31%) |
-| **Stage 1–3: L4 14B Neural + Subgoal Feedback + Style Wrap** | Colab Pro L4 (140.5 min) | 695 (**−50**) | 8,308 (**−334**) | **12.8%** | 109,945,090 (+1.08%) |
-| **Stage 4: Flagship Structural Refactoring (Top-6)** | Colab CPU-Only (**0 GPU**, 17.2 min) | **529** (**−166**) | **6,384** (**−1,924**) | **73.5%** | **74,406,357** (**-32.57%**) |
+| **Stage 1–3: L4 14B Neural + Subgoal Feedback + Style Wrap** | Colab Pro L4 (140.5 min) | 695 (**−50**) | 8,308 (**−334**) | **12.8%** | 109,945,090 (+1.09%) |
+| **Stage 4: Flagship Structural Refactoring (Top-6)** | Colab CPU-Only (**0 GPU**, 17.2 min) | **529** (**−166**) | **6,384** (**−1,924**) | **73.5%** | **74,406,357** (**-32.32%**) |
 | **Net Cumulative Total (0 Helper Lemmas Added)** | 2.37h L4 + CPU verify | **−243 lines (−31.48%)** | **−2,616 tokens (−29.07%)** | **100.0%** | **-34,697,020 HB (-31.80%)** |
 
 ### Final Winning-Stage Attribution Across All 37 Declarations

@@ -236,12 +236,12 @@ def generate_report(
     lines.append(
         f"| **Stage 1–3: L4 14B Neural + Subgoal Feedback + Style Wrap** | Colab Pro L4 (140.5 min) | {p1_plines} (**−{s13_line_saved}**) | "
         f"{p1_ptoks:,} (**−{s13_tok_saved:,}**) | **{100.0*s13_tok_saved/max(1,total_tok_saved):.1f}%** | "
-        f"{p1_hb_sum:,} ({100.0*(p1_hb_sum-s0_hb_sum)/max(1,base_hb_sum):+.2f}%) |"
+        f"{p1_hb_sum:,} ({100.0*(p1_hb_sum-s0_hb_sum)/max(1,s0_hb_sum):+.2f}%) |"
     )
     lines.append(
         f"| **Stage 4: Flagship Structural Refactoring (Top-6)** | Colab CPU-Only (**0 GPU**, {phase2_cpu_minutes:.1f} min) | **{final_plines}** (**−{s4_line_saved}**) | "
         f"**{final_ptoks:,}** (**−{s4_tok_saved:,}**) | **{100.0*s4_tok_saved/max(1,total_tok_saved):.1f}%** | "
-        f"**{final_hb_sum:,}** (**{100.0*(final_hb_sum-p1_hb_sum)/max(1,base_hb_sum):+.2f}%**) |"
+        f"**{final_hb_sum:,}** (**{100.0*(final_hb_sum-p1_hb_sum)/max(1,p1_hb_sum):+.2f}%**) |"
     )
     lines.append(
         f"| **Net Cumulative Total (0 Helper Lemmas Added)** | 2.37h L4 + CPU verify | **−{total_line_saved} lines (−{net['net_line_reduction_pct']:.2f}%)** | "
