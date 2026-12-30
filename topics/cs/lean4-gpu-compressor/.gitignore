@@ -1,0 +1,29 @@
+# Lean 4 build & cache artifacts (never commit)
+.lake/
+build/
+*.olean
+*.olean.*
+*.ilean
+*.c
+*.c.o
+lean_proof_worker
+
+# Model weights & HuggingFace / vLLM caches
+hf_cache/
+models/
+weights/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+
+# Python & local scratch artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+*.log
+upstream_ref/
+*_prewrap.json
+checkpoint_*.json

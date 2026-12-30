@@ -1,0 +1,25 @@
+{
+  "model": "Qwen/Qwen3-14B-AWQ",
+  "quantization": "awq_marlin",
+  "load_sec": 182.2,
+  "gen_sec": 50.7,
+  "gen_tokens": 14880,
+  "decode_tok_per_sec": 293.3,
+  "total_samples": 48,
+  "unique_shorter": 43,
+  "kernel_valid": 1,
+  "pareto_valid": 1,
+  "decls_compressed": 1,
+  "total_tokens_saved": 15,
+  "per_decl_saved": {
+    "coe_detVPowInAdjoin": 15
+  },
+  "verify_sec": 0.69,
+  "sample_errors": [
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:4:5: error: unknown tactic",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:10:122: error: unexpected token 'at'; expected ']'",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:4:5: error: unknown tactic",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:10:89: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?n + ?m - ?m\nin ",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:4:5: error: unknown tactic"
+  ]
+}

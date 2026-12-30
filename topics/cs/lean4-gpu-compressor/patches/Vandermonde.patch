@@ -1,0 +1,251 @@
+--- a/Papers/arxiv_2610_35990/Vandermonde.lean
++++ b/Papers/arxiv_2610_35990/Vandermonde.lean
+@@ -81,8 +81,7 @@
+ 
+ @[simp]
+ lemma vandermondeRoots_apply (p : ℕ) (ζ : ℂ) (i j : Fin p) :
+-    vandermondeRoots p ζ i j = (ζ ^ (i.1 + 1)) ^ j.1 := by
+-  simp [vandermondeRoots, Matrix.vandermonde_apply]
++    vandermondeRoots p ζ i j = (ζ ^ (i.1 + 1)) ^ j.1 := rfl
+ 
+ private lemma sum_range_pow_succ_eq {w : ℂ} {p : ℕ} (hw : w ^ p = 1) :
+     ∑ k ∈ Finset.range p, w ^ (k + 1) = ∑ k ∈ Finset.range p, w ^ k := by
+@@ -97,29 +96,26 @@
+ theorem transpose_mul_vandermondeRoots_apply {p : ℕ} {ζ : ℂ}
+     (hζ : IsPrimitiveRoot ζ p) (i j : Fin p) :
+     ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
+-      if p ∣ i.1 + j.1 then (p : ℂ) else 0 := by
+-  set w : ℂ := ζ ^ (i.1 + j.1)
+-  have hwp : w ^ p = 1 := by
+-    dsimp [w]
+-    rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+-  have hsum :
+-      ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
+-        ∑ k ∈ Finset.range p, w ^ k := by
+-    rw [Matrix.mul_apply, ← sum_range_pow_succ_eq hwp, ← Fin.sum_univ_eq_sum_range]
+-    refine Finset.sum_congr rfl fun k _ ↦ ?_
+-    simp only [Matrix.transpose_apply, vandermondeRoots_apply]
+-    dsimp [w]
+-    rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_mul]
+-    congr 1
+-    ring
+-  rw [hsum]
+-  split_ifs with hdvd
+-  · have hw1 : w = 1 := (hζ.pow_eq_one_iff_dvd (i.1 + j.1)).2 hdvd
+-    simp [hw1]
+-  · have hw1 : w ≠ 1 := fun h ↦ hdvd ((hζ.pow_eq_one_iff_dvd (i.1 + j.1)).1 h)
+-    have hgeom : (∑ k ∈ Finset.range p, w ^ k) * (w - 1) = 0 := by
+-      rw [geom_sum_mul, hwp, sub_self]
+-    exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hw1)
++      if p ∣ i.1 + j.1 then (p : ℂ) else 0 :=
++  by
++    let w := ζ ^ (i.1 + j.1)
++    have hwp : w ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
++    have hsum : ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
++      ∑ k ∈ Finset.range p, w ^ k :=
++      by
++        rw [Matrix.mul_apply, ← sum_range_pow_succ_eq hwp, ← Fin.sum_univ_eq_sum_range]
++        refine Finset.sum_congr rfl fun k _ ↦ by
++          simp only [Matrix.transpose_apply, vandermondeRoots_apply]
++          rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_mul]
++          ring
++    rw [hsum]
++    split_ifs with hdvd
++    · have hw1 : w = 1 := (hζ.pow_eq_one_iff_dvd (i.1 + j.1)).2 hdvd
++      simp [hw1]
++    · have hw1 : w ≠ 1 := fun h ↦ hdvd ((hζ.pow_eq_one_iff_dvd (i.1 + j.1)).1 h)
++      have hgeom : (∑ k ∈ Finset.range p, w ^ k) * (w - 1) = 0 := by
++        rw [geom_sum_mul, hwp, sub_self]
++      exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hw1)
+ 
+ /-- The permutation of $\mathrm{Fin} p$ fixing $0$ and sending $i \neq 0$ to $p - i$, which
+ permutes the rows of $\mathrm{diag}(p, \ldots, p)$ to produce $V^T V$. -/
+@@ -153,12 +149,10 @@
+       simp only [h1, ↓reduceDIte, hne, Fin.ext_iff]
+       omega
+ 
+-lemma antiDiagReflect_apply_zero {p : ℕ} [NeZero p] : antiDiagReflect p 0 = 0 := by
+-  simp [antiDiagReflect]
++lemma antiDiagReflect_apply_zero {p : ℕ} [NeZero p] : antiDiagReflect p 0 = 0 := rfl
+ 
+ lemma antiDiagReflect_apply_of_ne_zero {p : ℕ} [NeZero p] {i : Fin p} (hi : i ≠ 0) :
+-    (antiDiagReflect p i : ℕ) = p - i.1 := by
+-  simp [antiDiagReflect, hi]
++    (antiDiagReflect p i : ℕ) = p - i.1 := by simp [antiDiagReflect, hi]
+ 
+ private lemma sum_Ico_one_sub (p : ℕ) :
+     ∑ i ∈ Finset.Ico 1 p, (p - 1 - i) = (p - 1) * (p - 2) / 2 := by
+@@ -168,13 +162,10 @@
+     cases n with
+     | zero => simp
+     | succ m =>
+-      rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ m + 1)]
+-      have hrewrite :
+-          ∑ x ∈ Finset.Ico 1 (m + 1), (m + 1 - x) =
+-            ∑ x ∈ Finset.Ico 1 (m + 1), (m - x + 1) := by
+-        refine Finset.sum_congr rfl fun x hx ↦ ?_
+-        rw [Finset.mem_Ico] at hx
+-        omega
++      rw [Finset.sum_Ico_succ_top (by omega)]
++      have hrewrite : ∑ x ∈ Finset.Ico 1 (m + 1), (m + 1 - x) =
++        ∑ x ∈ Finset.Ico 1 (m + 1), (m - x + 1) :=
++        Finset.sum_congr rfl fun x hx => by rw [Finset.mem_Ico] at hx; omega
+       simp only [Nat.add_sub_cancel] at ih ⊢
+       rw [hrewrite, Finset.sum_add_distrib, Finset.sum_const, Nat.card_Ico, smul_eq_mul, mul_one,
+         ih]
+@@ -208,12 +199,10 @@
+       rw [Fin.lt_def, antiDiagReflect_apply_zero, antiDiagReflect_apply_of_ne_zero hj0]
+       simp only [Fin.val_zero]
+       omega
+-  have hpos :
+-      ∀ i ∈ Finset.univ.erase (0 : Fin p),
+-        ∏ j ∈ Finset.Ioi i,
+-          (if antiDiagReflect p i < antiDiagReflect p j then (1 : ℤˣ) else -1) =
+-            (-1 : ℤˣ) ^ (Finset.Ioi i).card := by
+-    intro i hi
++  have hpos : ∀ i ∈ Finset.univ.erase 0, ∏ j ∈ Finset.Ioi i,
++    (if antiDiagReflect p i < antiDiagReflect p j then 1 else -1) =
++      (-1 : ℤˣ) ^ (Finset.Ioi i).card := by
++    intros i hi
+     have hi0 : i ≠ 0 := Finset.ne_of_mem_erase hi
+     rw [← Finset.prod_const]
+     refine Finset.prod_congr rfl fun j hj ↦ ?_
+@@ -223,7 +212,6 @@
+     · exfalso
+       rw [Fin.lt_def, antiDiagReflect_apply_of_ne_zero hi0,
+         antiDiagReflect_apply_of_ne_zero hj0] at hlt
+-      have hij : i.1 < j.1 := hj
+       omega
+     · rfl
+   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (0 : Fin p)), hzero, one_mul,
+@@ -273,52 +261,49 @@
+     (hζ : IsPrimitiveRoot ζ p) :
+     (vandermondeRoots p ζ).det ^ 2 = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
+   have : NeZero p := ⟨hp.pos.ne'⟩
+-  have hmat :
+-      (vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ =
+-        (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
++  have hmat : (vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ =
++    (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
+     ext i j
+     rw [transpose_mul_vandermondeRoots_apply hζ, Matrix.submatrix_apply, id_eq,
+       Matrix.diagonal_apply]
+     have hiff : p ∣ i.1 + j.1 ↔ antiDiagReflect p i = j := by
+-      by_cases hi : i = 0
+-      · subst hi
+-        rw [antiDiagReflect_apply_zero]
+-        simp only [Fin.val_zero, zero_add]
+-        constructor
+-        · intro hdvd
+-          exact (Fin.ext (Nat.eq_zero_of_dvd_of_lt hdvd j.2)).symm
+-        · intro hj
+-          subst hj
+-          exact dvd_zero p
+-      · have hval : (antiDiagReflect p i : ℕ) = p - i.1 := antiDiagReflect_apply_of_ne_zero hi
+-        have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
+-        constructor
+-        · intro hdvd
+-          ext
+-          rw [hval]
+-          obtain ⟨c, hc⟩ := hdvd
+-          have hc1 : c = 1 := by nlinarith [i.2, j.2]
+-          subst hc1
+-          omega
+-        · intro hj
+-          rw [← hj, hval]
+-          refine ⟨1, ?_⟩
+-          omega
++          by_cases hi : i = 0
++          · subst hi
++            rw [antiDiagReflect_apply_zero]
++            simp only [Fin.val_zero, zero_add]
++            constructor
++            · intro hdvd
++              exact (Fin.ext (Nat.eq_zero_of_dvd_of_lt hdvd j.2)).symm
++            · intro hj
++              subst hj
++              exact dvd_zero p
++          · have hval : (antiDiagReflect p i : ℕ) = p - i.1 := antiDiagReflect_apply_of_ne_zero hi
++            have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
++            constructor
++            · intro hdvd
++              ext
++              rw [hval]
++              obtain ⟨c, hc⟩ := hdvd
++              have hc1 : c = 1 := by nlinarith [i.2, j.2]
++              subst hc1
++              omega
++            · intro hj
++              rw [← hj, hval]
++              exact ⟨1, by omega⟩
+     by_cases h : p ∣ i.1 + j.1
+-    · simp only [h, ↓reduceIte, hiff.mp h]
++    · simp only [h, hiff.mp h]
+     · have h2 : antiDiagReflect p i ≠ j := fun heq ↦ h (hiff.mpr heq)
+-      simp only [h, ↓reduceIte, h2]
++      simp only [h, h2]
+   calc
+-    (vandermondeRoots p ζ).det ^ 2
+-      = ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
+-          rw [sq, Matrix.det_mul, Matrix.det_transpose]
++    (vandermondeRoots p ζ).det ^ 2 = ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
++      rw [sq, Matrix.det_mul, Matrix.det_transpose]
+     _ = ((Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id).det := by
+-          rw [hmat]
++      rw [hmat]
+     _ = ((antiDiagReflect p).sign : ℂ) * (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).det := by
+-          rw [Matrix.det_permute]
++      rw [Matrix.det_permute]
+     _ = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
+-          rw [sign_antiDiagReflect hp, Matrix.det_diagonal]
+-          simp
++      rw [sign_antiDiagReflect hp, Matrix.det_diagonal]
++      simp
+ 
+ /-- Specialization of `det_vandermondeRoots_sq` to an odd prime $p$ and the principal $p$-th root
+ of unity $\zeta = e^{2\pi i / p}$. -/
+@@ -349,11 +334,9 @@
+         Finset.mem_Ioi, Finset.mem_Iio]
+       exact ne_iff_gt_or_lt
+     have hdisj : Disjoint (Finset.Ioi i) (Finset.Iio i) := by
+-      rw [Finset.disjoint_left]
+-      intro j hj1 hj2
+-      rw [Finset.mem_Ioi] at hj1
+-      rw [Finset.mem_Iio] at hj2
+-      exact lt_asymm hj1 hj2
++          rw [Finset.disjoint_left]
++          intro j hj1 hj2
++          exact lt_asymm (Finset.mem_Ioi.1 hj1) (Finset.mem_Iio.1 hj2)
+     rw [hunion, Finset.prod_union hdisj]
+   have hswap :
+       ∏ i : Fin p, ∏ j ∈ Finset.Iio i, (v j - v i) =
+@@ -366,9 +349,7 @@
+     simp only [Finset.prod_mul_distrib, Finset.prod_const]
+     rw [Finset.prod_pow_eq_pow_sum]
+     have hcards : ∑ i : Fin p, (Finset.Iio i).card = p * (p - 1) / 2 := by
+-      simp only [Fin.card_Iio]
+-      rw [Fin.sum_univ_eq_sum_range (fun x : ℕ ↦ x)]
+-      exact Finset.sum_range_id p
++      simp only [Fin.card_Iio, Fin.sum_univ_eq_sum_range (fun x : ℕ ↦ x), Finset.sum_range_id p]
+     rw [hcards]
+     congr 1
+     rw [Finset.prod_sigma', Finset.prod_sigma']
+@@ -392,17 +373,6 @@
+   have hneg_sq : (-1 : ℂ) ^ (p * (p - 1) / 2) * (-1 : ℂ) ^ (p * (p - 1) / 2) = 1 := by
+     rw [← pow_add, ← two_mul, pow_mul]
+     norm_num
+-  calc
+-    (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) ^ 2
+-      = (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-          (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) := sq _
+-    _ = ((-1 : ℂ) ^ (p * (p - 1) / 2) * (-1 : ℂ) ^ (p * (p - 1) / 2)) *
+-          ((∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-            (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i))) := by
+-          rw [hneg_sq, one_mul]
+-    _ = (-1 : ℂ) ^ (p * (p - 1) / 2) *
+-          ((∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-            ((-1 : ℂ) ^ (p * (p - 1) / 2) *
+-              ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i))) := by ring
++  grind
+ 
+ end Papers.arxiv_2610_35990

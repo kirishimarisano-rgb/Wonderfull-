@@ -1,0 +1,156 @@
+--- a/Papers/arxiv_2610_35990/Zolotarev.lean
++++ b/Papers/arxiv_2610_35990/Zolotarev.lean
+@@ -64,8 +64,8 @@
+ /-- Vandermonde product expansion of $\det(V(\zeta^1, \ldots, \zeta^p))$. -/
+ theorem det_vandermondeRoots_eq_prod (p : ℕ) (ζ : ℂ) :
+     (vandermondeRoots p ζ).det =
+-      ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (ζ ^ (j.1 + 1) - ζ ^ (i.1 + 1)) := by
+-  rw [vandermondeRoots_def, Matrix.det_vandermonde]
++      ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (ζ ^ (j.1 + 1) - ζ ^ (i.1 + 1)) :=
++  by rw [vandermondeRoots_def, det_vandermonde]
+ 
+ /-- Left multiplication $\tau_a : x \mapsto a x$ as a permutation of
+ $(\mathbb{Z}/p\mathbb{Z})^\times$. -/
+@@ -124,34 +124,31 @@
+ theorem sign_eq_neg_one_pow_inversions {p : ℕ} (σ : Equiv.Perm (Fin p)) :
+     σ.sign = (-1 : ℤˣ) ^ inversionCount σ := by
+   rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
+-  have hsigma :
+-      (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (if σ i < σ j then (1 : ℤˣ) else -1)) =
+-        ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-          (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) :=
+-    (Finset.prod_sigma Finset.univ (fun i : Fin p ↦ Finset.Ioi i)
+-      (fun x : Σ _ : Fin p, Fin p ↦ if σ x.1 < σ x.2 then (1 : ℤˣ) else -1)).symm
++  have hsigma : (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (if σ i < σ j then (1 : ℤˣ) else -1)) =
++    ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
++      (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) :=
++    (Finset.prod_sigma Finset.univ (fun i : Fin p ↦ Finset.Ioi i) (fun x : Σ _ : Fin p, Fin p ↦
++      if σ x.1 < σ x.2 then (1 : ℤˣ) else -1)).symm
+   rw [hsigma]
+-  have hprod :
++  have hprod : ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
++    (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) =
+       ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-        (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) =
+-      ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-        (if σ x.2 < σ x.1 then (-1 : ℤˣ) else 1) := by
+-    refine Finset.prod_congr rfl fun x hx ↦ ?_
+-    simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi, true_and] at hx
+-    have hne : σ x.1 ≠ σ x.2 := fun h ↦ ne_of_lt hx (σ.injective h)
+-    by_cases hlt : σ x.1 < σ x.2
+-    · have hngt : ¬ σ x.2 < σ x.1 := lt_asymm hlt
+-      simp only [hlt, ↓reduceIte, hngt]
+-    · have hgt : σ x.2 < σ x.1 := lt_of_le_of_ne (not_lt.mp hlt) hne.symm
+-      simp only [hlt, ↓reduceIte, hgt]
++        (if σ x.2 < σ x.1 then (-1 : ℤˣ) else 1) :=
++    Finset.prod_congr rfl fun x hx => by
++      simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi, true_and] at hx
++      have hne : σ x.1 ≠ σ x.2 := fun h => ne_of_lt hx (σ.injective h)
++      by_cases hlt : σ x.1 < σ x.2
++      · have hngt : ¬ σ x.2 < σ x.1 := lt_asymm hlt
++        simp only [hlt, reduceIte, hngt]
++      · have hgt : σ x.2 < σ x.1 := lt_of_le_of_ne (not_lt.mp hlt) hne.symm
++        simp only [hlt, reduceIte, hgt]
+   rw [hprod, ← Finset.prod_filter, Finset.prod_const]
+   congr 1
+   rw [inversionCount]
+   refine Finset.card_bij (fun x _ ↦ (x.1, x.2)) ?_ ?_ ?_
+   · intro x hx
+-    simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi,
+-      true_and] at hx
+-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
++    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_sigma, Finset.mem_univ,
++      Finset.mem_Ioi, true_and] at*
+     exact ⟨hx.1, hx.2⟩
+   · intro x₁ _ x₂ _ h
+     cases x₁
+@@ -179,14 +176,13 @@
+     by_cases hx : x = 0
+     · subst hx
+       simp [Equiv.Perm.extendDomain_apply_not_subtype]
+-    · have hxu : (e (Units.mk0 x hx) : ZMod p) = x := rfl
+-      calc
++    · calc
+         mulZModPerm p a x
+           = ((mulUnitsPerm p a (Units.mk0 x hx) : (ZMod p)ˣ) : ZMod p) := rfl
+-        _ = (e (mulUnitsPerm p a (Units.mk0 x hx)) : ZMod p) := rfl
++        _ = e (mulUnitsPerm p a (Units.mk0 x hx)) := rfl
+         _ = ((mulUnitsPerm p a).extendDomain e) (e (Units.mk0 x hx)) := by
+               rw [Equiv.Perm.extendDomain_apply_image]
+-        _ = ((mulUnitsPerm p a).extendDomain e) x := by rw [hxu]
++        _ = ((mulUnitsPerm p a).extendDomain e) x := rfl
+   rw [hext, Equiv.Perm.sign_extendDomain]
+ 
+ theorem sign_mulFinPerm_eq_sign_mulUnitsPerm {p : ℕ} [Fact p.Prime] (a : (ZMod p)ˣ) :
+@@ -200,11 +196,9 @@
+ 
+ private lemma pow_eq_pow_of_modEq {ζ : ℂ} {p a b : ℕ} (hp : ζ ^ p = 1) (h : a ≡ b [MOD p]) :
+     ζ ^ a = ζ ^ b := by
+-  have hmod : ∀ n : ℕ, ζ ^ n = ζ ^ (n % p) := by
+-    intro n
+-    conv_lhs => rw [← Nat.div_add_mod n p]
+-    rw [pow_add, pow_mul, hp, one_pow, one_mul]
+-  rw [hmod a, hmod b, h]
++  conv_lhs => rw [← Nat.div_add_mod a p, pow_add, pow_mul, hp, one_pow, one_mul]
++  conv_rhs => rw [← Nat.div_add_mod b p, pow_add, pow_mul, hp, one_pow, one_mul]
++  rw [h]
+ 
+ /-- Equation: Applying the $q$-th power map $\sigma : \zeta \mapsto \zeta^q$
+ (with $p \nmid q$) permutes the rows of $V$ according to $\tau_q$, multiplying $\det(V)$ by
+@@ -214,8 +208,8 @@
+     (vandermondeRoots p (ζ ^ q)).det =
+       ((mulUnitsPerm p (Units.mk0 (q : ZMod p) hq)).sign : ℂ) * (vandermondeRoots p ζ).det := by
+   let u : (ZMod p)ˣ := Units.mk0 (q : ZMod p) hq
+-  have hmat :
+-      vandermondeRoots p (ζ ^ q) = (vandermondeRoots p ζ).submatrix (mulFinPerm p u) id := by
++  have hmat : vandermondeRoots p (ζ ^ q) = (vandermondeRoots p ζ).submatrix (mulFinPerm p u) id :=
++    by
+     ext i j
+     simp only [vandermondeRoots_apply, Matrix.submatrix_apply, id_eq]
+     congr 1
+@@ -227,13 +221,7 @@
+       (ZMod.natCast_eq_natCast_iff _ _ p).mp hmod
+     rw [← pow_mul]
+     exact pow_eq_pow_of_modEq hζ.pow_eq_one hnat.symm
+-  calc
+-    (vandermondeRoots p (ζ ^ q)).det
+-      = ((vandermondeRoots p ζ).submatrix (mulFinPerm p u) id).det := by rw [hmat]
+-    _ = ((mulFinPerm p u).sign : ℂ) * (vandermondeRoots p ζ).det := by
+-          rw [Matrix.det_permute]
+-    _ = ((mulUnitsPerm p u).sign : ℂ) * (vandermondeRoots p ζ).det := by
+-          rw [sign_mulFinPerm_eq_sign_mulUnitsPerm]
++  rw [hmat, Matrix.det_permute, sign_mulFinPerm_eq_sign_mulUnitsPerm]
+ 
+ /-- Inversion-count form of Equation:
+ $\det(V(\zeta^q, \ldots, \zeta^{pq})) = (-1)^\mu \det(V)$. -/
+@@ -260,9 +248,6 @@
+     (mulUnitsPerm p g).sign = -1 := by
+   have hord : orderOf g = p - 1 := by
+     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, ZMod.card_units]
+-  have hp3 : 3 ≤ p := by
+-    have := hp.out.two_le
+-    omega
+   have hg_ne_one : g ≠ 1 := by
+     intro h1
+     rw [h1, orderOf_one] at hord
+@@ -277,11 +262,7 @@
+         (map_zpow (mulUnitsHom p) g m).symm
+       rw [hpow, mulUnitsPerm_apply, mul_one]
+   have hsupp : (mulUnitsPerm p g).support = Finset.univ := by
+-    ext x
+-    simp only [Equiv.Perm.mem_support, mulUnitsPerm_apply, Finset.mem_univ, iff_true]
+-    intro hgx
+-    have h1 : g * x = 1 * x := by simpa using hgx
+-    exact hg_ne_one (mul_right_cancel h1)
++    ext x; simp [Equiv.Perm.mem_support, mulUnitsPerm_apply, Finset.mem_univ, hg_ne_one]
+   rw [hcycle.sign, hsupp, Finset.card_univ, ZMod.card_units]
+   have heven : Even (p - 1) := Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) ⟨0, rfl⟩
+   rw [heven.neg_one_pow]
+@@ -326,7 +307,6 @@
+ $(\mathbb{Z}/p\mathbb{Z})^\times$. -/
+ theorem zolotarev_lemma {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (a : (ZMod p)ˣ) :
+     legendreSym p (a.val.val : ℤ) = ((mulUnitsPerm p a).sign : ℤ) := by
+-  have : Fact (1 < p) := ⟨hp.out.one_lt⟩
+   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (ZMod p)ˣ)
+   obtain ⟨k, hk⟩ := hg a
+   have hord_pos : 0 < orderOf g := orderOf_pos g

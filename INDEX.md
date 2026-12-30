@@ -5,6 +5,11 @@
 |---|---|---|---|---|
 | Dürer 猜想（凸多面體邊展開） | [topics/math/durer-conjecture](topics/math/durer-conjecture/) | Antigravity | 2026-11-30 | raw · 檔案已上傳、測試通過 |
 
+## cs
+| 主題 | 路徑 | 來源 | 最後更新 | 狀態 |
+|---|---|---|---|---|
+| Lean 4 GPU 證明壓縮引擎（Colab L4 MVP） | [topics/cs/lean4-gpu-compressor](topics/cs/lean4-gpu-compressor/) | Antigravity | 2026-12-30 | verified-mvp · 21/37 定理壓縮、Stage 3 全項獨立驗證通過 |
+
 ## Inbox 待整理
 
 _（尚無）_
