@@ -13,6 +13,7 @@ from metrics import (
     compute_net_accounting,
     count_lean_tokens,
     count_non_comment_lines,
+    discover_paper_files,
     passes_pareto_gate,
     route_declaration,
     split_decl_header_proof,
@@ -146,6 +147,31 @@ class TestMetricsAndEngineV2(unittest.TestCase):
         )
         self.assertTrue(len(hits) >= 1)
         self.assertEqual(hits[0][0], "legendreSym.eq_pow")
+
+    def test_discover_paper_files_topological_order(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            pdir = os.path.join(td, "Papers", "arxiv_9999_00001")
+            os.makedirs(pdir)
+            with open(os.path.join(pdir, "Main.lean"), "w", encoding="utf-8") as f:
+                f.write("import Papers.arxiv_9999_00001.Mid\n")
+            with open(os.path.join(pdir, "Mid.lean"), "w", encoding="utf-8") as f:
+                f.write("public import Papers.arxiv_9999_00001.Defs\n")
+            with open(os.path.join(pdir, "Defs.lean"), "w", encoding="utf-8") as f:
+                f.write("import Mathlib\n")
+            ordered = discover_paper_files(td)
+            self.assertEqual(
+                [m for _, m in ordered],
+                [
+                    "Papers.arxiv_9999_00001.Defs",
+                    "Papers.arxiv_9999_00001.Mid",
+                    "Papers.arxiv_9999_00001.Main",
+                ],
+            )
+
+    def test_style_gate_ignores_immutable_header_long_lines(self):
+        hdr_long = "theorem t " + ("(x : ℕ) " * 14) + ":\n    True := by\n  trivial"
+        self.assertIsNone(check_mathlib_style(hdr_long, max_line_len=100))
 
 
 if __name__ == "__main__":

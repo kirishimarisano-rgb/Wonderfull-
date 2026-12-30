@@ -11,13 +11,16 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from metrics import (
     ProofMetrics,
+    check_mathlib_style,
     compute_metrics,
     count_lean_tokens,
     count_non_comment_lines,
+    discover_paper_files,
     passes_pareto_gate,
     split_decl_header_proof,
     static_anticheat_check,
 )
+from stage3_style_wrap import wrap_decl_proof_lines
 from worker_pool import MultiFileVerifierPool
 
 FILE_SPECS_DEFAULT = [
@@ -231,76 +234,94 @@ def run_stage0(
     out_dir: str,
     workers_per_file: int = 3,
     hb_repeats: int = 3,
+    decl_cap_sec: float = 25.0,
+    max_line_len: int = 100,
 ) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     t_start = time.perf_counter()
 
-    file_specs = [(fp, mod, workers_per_file) for fp, mod in FILE_SPECS_DEFAULT]
+    discovered_files = discover_paper_files(paper_dir)
+    file_specs = [(fp, mod, workers_per_file) for fp, mod in discovered_files]
     print(f"[Stage 0] Starting persistent Lean 4.36.0 worker pool ({workers_per_file} workers x {len(file_specs)} files = {workers_per_file * len(file_specs)} workers)...")
     pool = MultiFileVerifierPool(paper_dir, worker_bin, file_specs, extract_subgoals_first=True)
     print(f"[Stage 0] Pool ready in {pool.startup_sec:.2f}s with {len(pool.declarations)} declarations.")
 
-    # Export imported Mathlib lemmas once from QuadraticReciprocity (imports Vandermonde + Zolotarev + Adjoin/Polynomial/Finite)
+    # Export imported Mathlib lemmas once from the final topologically sorted module
     lemmas_path = os.path.join(out_dir, "mathlib_lemmas.jsonl")
-    n_lemmas = pool.export_lemmas(FILE_SPECS_DEFAULT[-1][0], lemmas_path)
+    n_lemmas = pool.export_lemmas(discovered_files[-1][0], lemmas_path)
     print(f"[Stage 0] Exported {n_lemmas} Mathlib/Paper lemma signatures to {lemmas_path}")
 
     # Load exact raw source bytes for each file
     file_bytes: Dict[str, bytes] = {}
-    for fp, _ in FILE_SPECS_DEFAULT:
+    for fp, _ in discovered_files:
         with open(os.path.join(paper_dir, fp), "rb") as f:
             file_bytes[fp] = f.read()
 
-    # Step 1: Establish exact baseline metrics (median-of-3 heartbeats on persistent workers!)
+    # Step 1: Establish exact baseline metrics (parallel median-of-3 heartbeats on persistent workers!)
     records: Dict[str, Dict[str, Any]] = {}
     ordered_decls: List[str] = []
-    for fp, mod in FILE_SPECS_DEFAULT:
+    raw_by_key: Dict[str, Tuple[str, str, Dict[str, Any], str]] = {}
+    for fp, mod in discovered_files:
         for d in pool.file_startup[fp]["declarations"]:
-            uname = d["user_name"]
-            ordered_decls.append(uname)
+            dkey = d.get("decl_key", d["user_name"])
+            ordered_decls.append(dkey)
             raw_src = file_bytes[fp][d["start_byte"] : d["end_byte"]].decode("utf-8")
-            header, proof = split_decl_header_proof(raw_src)
-            vr, med_hb, med_ms = pool.measure_median_heartbeats(uname, raw_src, repeats=hb_repeats)
-            if not vr.ok:
-                raise RuntimeError(f"Baseline verification failed on {uname}: {vr.errors} {vr.warnings}")
-            base_m = compute_metrics(raw_src, heartbeats=med_hb, elapsed_ms=med_ms)
-            # Enrich InfoTree subgoals with exact source text
-            enriched_sgs = []
-            for sg in d.get("subgoals", []):
-                sg_src = file_bytes[fp][sg["start_byte"] : sg["end_byte"]].decode("utf-8", errors="replace")
-                if count_non_comment_lines(sg_src) >= 3:
-                    enriched_sgs.append({
-                        "start_byte": sg["start_byte"],
-                        "end_byte": sg["end_byte"],
-                        "rel_start": sg["start_byte"] - d["start_byte"],
-                        "rel_end": sg["end_byte"] - d["start_byte"],
-                        "kind": sg["kind"],
-                        "source": sg_src,
-                        "lines": count_non_comment_lines(sg_src),
-                        "tokens": count_lean_tokens(sg_src),
-                        "goal_before": sg.get("goal_before", ""),
-                        "goal_after": sg.get("goal_after", ""),
-                    })
-            records[uname] = {
-                "user_name": uname,
-                "full_name": d["full_name"],
-                "file_path": fp,
-                "module_name": mod,
-                "is_private": d["is_private"],
-                "start_byte": d["start_byte"],
-                "end_byte": d["end_byte"],
-                "header": header,
-                "baseline_code": raw_src,
-                "baseline_proof": proof,
-                "baseline_axioms": vr.axioms,
-                "baseline_metrics": base_m.__dict__,
-                "best_code": raw_src,
-                "best_proof": proof,
-                "best_metrics": base_m.__dict__,
-                "best_stage": "baseline",
-                "best_notes": [],
-                "subgoals": enriched_sgs,
-            }
+            raw_by_key[dkey] = (fp, mod, d, raw_src)
+
+    print(f"[Stage 0] Measuring baseline median-of-{hb_repeats} heartbeats across {len(ordered_decls)} declarations in parallel...")
+    t_base = time.perf_counter()
+    base_meds = pool.measure_median_batch(
+        [(dkey, raw_by_key[dkey][3]) for dkey in ordered_decls],
+        repeats=hb_repeats,
+        timeout=35.0,
+    )
+    print(f"[Stage 0] Baseline profiling completed in {time.perf_counter() - t_base:.2f}s.")
+
+    for dkey in ordered_decls:
+        fp, mod, d, raw_src = raw_by_key[dkey]
+        header, proof = split_decl_header_proof(raw_src)
+        vr, med_hb, med_ms = base_meds[dkey]
+        if not vr.ok:
+            raise RuntimeError(f"Baseline verification failed on {dkey}: {vr.errors} {vr.warnings}")
+        base_m = compute_metrics(raw_src, heartbeats=med_hb, elapsed_ms=med_ms)
+        # Enrich InfoTree subgoals with exact source text
+        enriched_sgs = []
+        for sg in d.get("subgoals", []):
+            sg_src = file_bytes[fp][sg["start_byte"] : sg["end_byte"]].decode("utf-8", errors="replace")
+            if count_non_comment_lines(sg_src) >= 3:
+                enriched_sgs.append({
+                    "start_byte": sg["start_byte"],
+                    "end_byte": sg["end_byte"],
+                    "rel_start": sg["start_byte"] - d["start_byte"],
+                    "rel_end": sg["end_byte"] - d["start_byte"],
+                    "kind": sg["kind"],
+                    "source": sg_src,
+                    "lines": count_non_comment_lines(sg_src),
+                    "tokens": count_lean_tokens(sg_src),
+                    "goal_before": sg.get("goal_before", ""),
+                    "goal_after": sg.get("goal_after", ""),
+                })
+        records[dkey] = {
+            "decl_key": dkey,
+            "user_name": d["user_name"],
+            "full_name": d["full_name"],
+            "file_path": fp,
+            "module_name": mod,
+            "is_private": d["is_private"],
+            "start_byte": d["start_byte"],
+            "end_byte": d["end_byte"],
+            "header": header,
+            "baseline_code": raw_src,
+            "baseline_proof": proof,
+            "baseline_axioms": vr.axioms,
+            "baseline_metrics": base_m.__dict__,
+            "best_code": raw_src,
+            "best_proof": proof,
+            "best_metrics": base_m.__dict__,
+            "best_stage": "baseline",
+            "best_notes": [],
+            "subgoals": enriched_sgs,
+        }
 
     # Save baseline snapshot
     baseline_path = os.path.join(out_dir, "stage0_baseline.json")
@@ -329,8 +350,11 @@ def run_stage0(
             continue
         header = rec["header"]
         for idx, tac in enumerate(WHOLE_PROOF_TACTICS):
-            cand_code = header + tac
-            if static_anticheat_check(tac) is not None:
+            cand_code = wrap_decl_proof_lines(header + tac, max_len=max_line_len)
+            _, cand_proof = split_decl_header_proof(cand_code)
+            if static_anticheat_check(cand_proof) is not None:
+                continue
+            if check_mathlib_style(cand_code, max_line_len=max_line_len) is not None:
                 continue
             rid = f"p0a|{uname}|{idx}"
             batch_items.append((rid, uname, cand_code))
@@ -372,7 +396,7 @@ def run_stage0(
 
     # Step 3: Pass 0b/0c/0d — Iterative local block automation, dead-code pruning, rw/calc/inline fusion
     # Run per-file concurrently (all 3 files active in parallel!) with per-theorem time cap to avoid stalls.
-    print("[Stage 0b-d] Running local block collapse, dead-have/step pruning, and rw/calc fusion (3 files in parallel)...")
+    print(f"[Stage 0b-d] Running local block collapse, dead-have/step pruning, and rw/calc fusion ({len(discovered_files)} files in parallel, cap={decl_cap_sec:.0f}s/decl)...")
     from concurrent.futures import ThreadPoolExecutor
 
     def _optimize_file_decls(file_decls: List[str]) -> None:
@@ -388,8 +412,8 @@ def run_stage0(
                 "by norm_num", "by simpa", "by rfl", "by assumption", "by push_cast; ring",
             ]
 
-            for sweep in range(12):
-                if time.perf_counter() - t_decl0 > 55.0:
+            for sweep in range(10):
+                if time.perf_counter() - t_decl0 > decl_cap_sec:
                     break
                 changed = False
                 best_m = ProofMetrics(**rec["best_metrics"])
@@ -400,7 +424,7 @@ def run_stage0(
                 # 0b: Collapse multi-line `have`/`suffices` blocks
                 blocks = find_subblocks(plines)
                 for b_idx, (s_i, e_i, h_prefix, _ind) in enumerate(blocks):
-                    if time.perf_counter() - t_decl0 > 55.0:
+                    if time.perf_counter() - t_decl0 > decl_cap_sec:
                         break
                     if e_i > len(plines):
                         continue
@@ -408,12 +432,15 @@ def run_stage0(
                     sub_meta = {}
                     for t_idx, tac in enumerate(fast_tacs):
                         new_proof = "\n".join(plines[:s_i] + [f"{h_prefix}{tac}"] + plines[e_i:])
-                        cand_code = header + new_proof
-                        if count_lean_tokens(new_proof) >= best_m.proof_tokens:
+                        cand_code = wrap_decl_proof_lines(header + new_proof, max_len=max_line_len)
+                        _, wrapped_proof = split_decl_header_proof(cand_code)
+                        if count_lean_tokens(wrapped_proof) >= best_m.proof_tokens:
+                            continue
+                        if check_mathlib_style(cand_code, max_line_len=max_line_len) is not None:
                             continue
                         rid = f"p0b|{b_idx}|{t_idx}"
                         sub_items.append((rid, uname, cand_code))
-                        sub_meta[rid] = (cand_code, new_proof, f"subblock->{tac}")
+                        sub_meta[rid] = (cand_code, wrapped_proof, f"subblock->{tac}")
                     if not sub_items:
                         continue
                     vrs = pool.verify_batch(sub_items, timeout=req_timeout)
@@ -482,10 +509,15 @@ def run_stage0(
                     f_items = []
                     f_meta = {}
                     for f_idx, (lbl, new_proof) in enumerate(fusions):
-                        cand_code = header + new_proof
+                        cand_code = wrap_decl_proof_lines(header + new_proof, max_len=max_line_len)
+                        _, wrapped_proof = split_decl_header_proof(cand_code)
+                        if check_mathlib_style(cand_code, max_line_len=max_line_len) is not None:
+                            continue
                         rid = f"p0d|{f_idx}"
                         f_items.append((rid, uname, cand_code))
-                        f_meta[rid] = (cand_code, new_proof, lbl)
+                        f_meta[rid] = (cand_code, wrapped_proof, lbl)
+                    if not f_items:
+                        break
                     vrs = pool.verify_batch(f_items, timeout=req_timeout)
                     passing = []
                     for vr in vrs:
@@ -511,6 +543,10 @@ def run_stage0(
 
             # Final median-of-3 heartbeat gate check on Stage 0 winner for this declaration
             if rec["best_stage"] == "stage0":
+                wrapped_final = wrap_decl_proof_lines(rec["best_code"], max_len=max_line_len)
+                if check_mathlib_style(wrapped_final, max_line_len=max_line_len) is None:
+                    rec["best_code"] = wrapped_final
+                    rec["best_proof"] = split_decl_header_proof(wrapped_final)[1]
                 vr_m, med_hb, med_ms = pool.measure_median_heartbeats(uname, rec["best_code"], repeats=hb_repeats, timeout=req_timeout)
                 cm_final = compute_metrics(rec["best_code"], med_hb, med_ms)
                 ok_final, reason = passes_pareto_gate(cm_final, base_m, base_m)
@@ -585,6 +621,8 @@ def main() -> None:
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--workers-per-file", type=int, default=3)
     ap.add_argument("--hb-repeats", type=int, default=3)
+    ap.add_argument("--decl-cap-sec", type=float, default=25.0)
+    ap.add_argument("--max-line-len", type=int, default=100)
     args = ap.parse_args()
     run_stage0(
         paper_dir=args.paper_dir,
@@ -592,6 +630,8 @@ def main() -> None:
         out_dir=args.out_dir,
         workers_per_file=args.workers_per_file,
         hb_repeats=args.hb_repeats,
+        decl_cap_sec=args.decl_cap_sec,
+        max_line_len=args.max_line_len,
     )
 
 

@@ -17,15 +17,16 @@ from metrics import (
     compute_metrics,
     count_lean_tokens,
     count_non_comment_lines,
+    discover_paper_files,
     passes_pareto_gate,
     route_declaration,
     split_decl_header_proof,
     static_anticheat_check,
 )
 from retriever import LocalLemmaRetriever
-from stage0_deterministic import FILE_SPECS_DEFAULT
 from stage1_2_gpu_prover import (
     build_file_context,
+    count_retrieved_lemma_hits,
     extract_proof_body,
     extract_subblock_replacement,
     extract_subblocks_for_slicing,
@@ -33,6 +34,7 @@ from stage1_2_gpu_prover import (
     make_feedback_prompt,
     make_subgoal_prompt,
     quick_deterministic_polish,
+    short_decl_name,
     try_early_stop_trim,
 )
 from stage3_style_wrap import wrap_decl_proof_lines
@@ -113,15 +115,19 @@ def run_pass2(
     records: Dict[str, Dict[str, Any]] = in_data["records"]
     prev_summary = in_data.get("summary", {})
 
-    file_bytes = {fp: open(os.path.join(paper_dir, fp), "rb").read() for fp, _ in FILE_SPECS_DEFAULT}
+    discovered_files = discover_paper_files(paper_dir)
+    file_bytes = {fp: open(os.path.join(paper_dir, fp), "rb").read() for fp, _ in discovered_files}
     retriever = LocalLemmaRetriever()
-    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
-    n_total = retriever.index_paper_modules(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in discovered_files])
+    n_total = retriever.index_paper_modules(paper_dir, [fp for fp, _ in discovered_files])
     print(f"[Pass 2 v2] Indexed {n_mathlib} Mathlib + {n_total - n_mathlib} paper-local Lean 4.36.0 lemmas.")
 
-    file_specs = [(fp, mod, workers_per_file) for fp, mod in FILE_SPECS_DEFAULT]
+    file_specs = [(fp, mod, workers_per_file) for fp, mod in discovered_files]
     pool = MultiFileVerifierPool(paper_dir, worker_bin, file_specs, extract_subgoals_first=False)
     print(f"[Pass 2] Pool ready in {pool.startup_sec:.2f}s ({len(pool.all_workers)} persistent workers).")
+
+    start_tokens_total = sum(records[u]["best_metrics"]["proof_tokens"] for u in ordered_decls)
+    start_lines_total = sum(records[u]["best_metrics"]["proof_lines"] for u in ordered_decls)
 
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -148,12 +154,27 @@ def run_pass2(
     ctx_cache = {u: build_file_context(paper_dir, records[u]["file_path"], records[u]["start_byte"], file_bytes) for u in ordered_decls}
     ret_cache = {u: retriever.query(records[u]["header"] + "\n" + records[u]["best_proof"], top_k=12) for u in ordered_decls}
 
+    v2_tel: Dict[str, Any] = {
+        "short_line_threshold": short_line_threshold,
+        "indexed_mathlib_lemmas": n_mathlib,
+        "indexed_paper_lemmas": n_total - n_mathlib,
+        "style_gate_checked": 0,
+        "style_gate_wrapped": 0,
+        "style_gate_rejected": 0,
+        "retriever_queries": len(ret_cache),
+        "retriever_hits": sum(1 for v in ret_cache.values() if v),
+        "retriever_lemmas_injected": sum(len(v) for v in ret_cache.values()),
+        "retriever_valid_with_new_lemma": 0,
+        "subgoal_blocks_sliced": 0,
+        "subgoal_fb_prompts": 0,
+    }
+
     # =========================================================================
     # STEP A (Engine v2): Retrieval-Augmented Subgoal Slicing + Multi-Round Localized Feedback
     # =========================================================================
     print(f"\n=== PASS 2A (v2): Retrieval-Augmented Subgoal Slicing on {len(long_decls)} proofs ===")
     sg_prompts: List[str] = []
-    sg_meta: List[Tuple[str, Dict[str, Any]]] = []
+    sg_meta: List[Tuple[str, Dict[str, Any], List[Tuple[str, str]]]] = []
     sg_lemma_cache: Dict[Tuple[str, int, int], List[Tuple[str, str]]] = {}
     for uname in long_decls:
         rec = records[uname]
@@ -164,8 +185,13 @@ def run_pass2(
                 blk["goal_before"],
                 blk["source"],
                 top_k=8,
-                exclude_names={uname, uname.split(".")[-1]},
+                exclude_names={uname, short_decl_name(uname)},
             )
+            v2_tel["retriever_queries"] += 1
+            if sg_lemmas:
+                v2_tel["retriever_hits"] += 1
+                v2_tel["retriever_lemmas_injected"] += len(sg_lemmas)
+            v2_tel["subgoal_blocks_sliced"] += 1
             sg_lemma_cache[bkey] = sg_lemmas
             pr = make_subgoal_prompt(
                 rec["header"],
@@ -177,11 +203,11 @@ def run_pass2(
                 retrieved_lemmas=sg_lemmas,
             )
             sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
-            sg_meta.append((uname, blk))
+            sg_meta.append((uname, blk, sg_lemmas))
 
     print(f"[Pass 2A] Generating 12x compressions for {len(sg_prompts)} sub-blocks...")
     t_g = time.perf_counter()
-    outs_sg = llm.generate(sg_prompts, SamplingParams(n=12, temperature=0.72, top_p=0.95, max_tokens=384))
+    outs_sg = llm.generate(sg_prompts, SamplingParams(n=12, temperature=0.72, top_p=0.95, max_tokens=384)) if sg_prompts else []
     dt_g = time.perf_counter() - t_g
     toks_g = sum(len(o.token_ids) for r in outs_sg for o in r.outputs)
     gpu_gen_tokens += toks_g
@@ -189,9 +215,9 @@ def run_pass2(
     print(f"[Pass 2A] Generated {sum(len(r.outputs) for r in outs_sg)} subgoals ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
 
     splice_items: List[Tuple[str, str, str]] = []
-    splice_meta: Dict[str, Tuple[str, Dict[str, Any], str, int]] = {}
+    splice_meta: Dict[str, Tuple[str, Dict[str, Any], str, int, List[Tuple[str, str]]]] = {}
     seen_splices = set()
-    for req, (uname, blk) in zip(outs_sg, sg_meta):
+    for req, (uname, blk, sg_lemmas) in zip(outs_sg, sg_meta):
         rec = records[uname]
         plines = rec["best_proof"].splitlines()
         s_i, e_i = blk["start_line"], blk["end_line"]
@@ -207,12 +233,17 @@ def run_pass2(
                 continue
             seen_splices.add(key)
             spliced = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-            full_code = wrap_decl_proof_lines(rec["header"] + spliced, max_len=max_line_len)
+            raw_full = rec["header"] + spliced
+            full_code = wrap_decl_proof_lines(raw_full, max_len=max_line_len)
+            v2_tel["style_gate_checked"] += 1
+            if full_code != raw_full:
+                v2_tel["style_gate_wrapped"] += 1
             if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                v2_tel["style_gate_rejected"] += 1
                 continue
             rid = f"p2sg|{len(splice_items)}"
             splice_items.append((rid, uname, full_code))
-            splice_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks)
+            splice_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks, sg_lemmas)
 
     best_per_block: Dict[Tuple[str, int, int], Tuple[int, int, Dict[str, Any], str, str]] = {}
     subgoal_near_misses: Dict[Tuple[str, int, int], List[Tuple[int, str, List[str], List[str], Dict[str, Any]]]] = {}
@@ -224,9 +255,11 @@ def run_pass2(
         n_ok = sum(1 for v in vrs if v.ok)
         print(f"  [Pass 2A] Verified {len(vrs)} spliced subgoals in {dt_v:.2f}s ({len(vrs)/max(dt_v,1e-6):.1f} checks/s), {n_ok} kernel-valid.")
         for vr in vrs:
-            uname, blk, repl, saved = splice_meta[vr.req_id]
+            uname, blk, repl, saved, sg_lemmas = splice_meta[vr.req_id]
             bkey = (uname, blk["start_line"], blk["end_line"])
             if vr.ok:
+                if count_retrieved_lemma_hits(repl, blk["source"], sg_lemmas) > 0:
+                    v2_tel["retriever_valid_with_new_lemma"] += 1
                 prev = best_per_block.get(bkey)
                 if prev is None or saved > prev[0] or (saved == prev[0] and vr.heartbeats < prev[1]):
                     best_per_block[bkey] = (saved, vr.heartbeats, blk, repl, "stage1_qwen3_subgoal")
@@ -240,7 +273,7 @@ def run_pass2(
     # =========================================================================
     for sfb_round in range(1, max(1, subgoal_fb_rounds) + 1):
         fb_sg_prompts: List[str] = []
-        fb_sg_meta: List[Tuple[str, Dict[str, Any]]] = []
+        fb_sg_meta: List[Tuple[str, Dict[str, Any], List[Tuple[str, str]]]] = []
         for bkey, nms in subgoal_near_misses.items():
             if bkey in best_per_block:
                 continue  # Already won!
@@ -254,8 +287,13 @@ def run_pass2(
                     blk["goal_before"] + "\n" + "\n".join(errs[:2]),
                     repl,
                     top_k=8,
-                    exclude_names={uname, uname.split(".")[-1]},
+                    exclude_names={uname, short_decl_name(uname)},
                 ) or sg_lemma_cache.get(bkey, [])
+                v2_tel["retriever_queries"] += 1
+                if err_lemmas:
+                    v2_tel["retriever_hits"] += 1
+                    v2_tel["retriever_lemmas_injected"] += len(err_lemmas)
+                v2_tel["subgoal_fb_prompts"] += 1
                 pr = make_subgoal_feedback_prompt(
                     rec["header"],
                     blk["source"],
@@ -265,7 +303,7 @@ def run_pass2(
                     retrieved_lemmas=err_lemmas,
                 )
                 fb_sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
-                fb_sg_meta.append((uname, blk))
+                fb_sg_meta.append((uname, blk, err_lemmas))
 
         if not fb_sg_prompts:
             break
@@ -280,8 +318,8 @@ def run_pass2(
         print(f"[Pass 2B R{sfb_round}] Generated {sum(len(r.outputs) for r in outs_sfb)} repaired subgoals ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
 
         sfb_items: List[Tuple[str, str, str]] = []
-        sfb_meta: Dict[str, Tuple[str, Dict[str, Any], str, int]] = {}
-        for req, (uname, blk) in zip(outs_sfb, fb_sg_meta):
+        sfb_meta: Dict[str, Tuple[str, Dict[str, Any], str, int, List[Tuple[str, str]]]] = {}
+        for req, (uname, blk, err_lemmas) in zip(outs_sfb, fb_sg_meta):
             rec = records[uname]
             plines = rec["best_proof"].splitlines()
             s_i, e_i = blk["start_line"], blk["end_line"]
@@ -297,12 +335,17 @@ def run_pass2(
                     continue
                 seen_splices.add(key)
                 spliced = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-                full_code = wrap_decl_proof_lines(rec["header"] + spliced, max_len=max_line_len)
+                raw_full = rec["header"] + spliced
+                full_code = wrap_decl_proof_lines(raw_full, max_len=max_line_len)
+                v2_tel["style_gate_checked"] += 1
+                if full_code != raw_full:
+                    v2_tel["style_gate_wrapped"] += 1
                 if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                    v2_tel["style_gate_rejected"] += 1
                     continue
                 rid = f"p2sfb{sfb_round}|{len(sfb_items)}"
                 sfb_items.append((rid, uname, full_code))
-                sfb_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks)
+                sfb_meta[rid] = (uname, blk, repl, blk["tokens"] - rtoks, err_lemmas)
 
         if sfb_items:
             t_v = time.perf_counter()
@@ -311,9 +354,11 @@ def run_pass2(
             n_ok = sum(1 for v in vrs_sfb if v.ok)
             print(f"  [Pass 2B R{sfb_round}] Verified {len(vrs_sfb)} repaired subgoals in {dt_v:.2f}s ({len(vrs_sfb)/max(dt_v,1e-6):.1f} checks/s), {n_ok} kernel-valid!")
             for vr in vrs_sfb:
-                uname, blk, repl, saved = sfb_meta[vr.req_id]
+                uname, blk, repl, saved, err_lemmas = sfb_meta[vr.req_id]
                 bkey = (uname, blk["start_line"], blk["end_line"])
                 if vr.ok:
+                    if count_retrieved_lemma_hits(repl, blk["source"], err_lemmas) > 0:
+                        v2_tel["retriever_valid_with_new_lemma"] += 1
                     prev = best_per_block.get(bkey)
                     if prev is None or saved > prev[0] or (saved == prev[0] and vr.heartbeats < prev[1]):
                         best_per_block[bkey] = (saved, vr.heartbeats, blk, repl, "stage2_subgoal_fb")
@@ -416,15 +461,22 @@ def run_pass2(
     seen_w: Dict[str, set[str]] = {u: {records[u]["best_proof"].strip()} for u in whole_targets}
     for req, (uname, tag) in zip(outs_w, w_meta):
         rec = records[uname]
-        short = uname.split(".")[-1]
+        short = short_decl_name(uname)
         best_m = ProofMetrics(**rec["best_metrics"])
         for o in req.outputs:
             pb = extract_proof_body(o.text, short)
             if not pb:
                 continue
-            fc = wrap_decl_proof_lines(rec["header"] + pb, max_len=max_line_len)
+            raw_fc = rec["header"] + pb
+            fc = wrap_decl_proof_lines(raw_fc, max_len=max_line_len)
+            v2_tel["style_gate_checked"] += 1
+            if fc != raw_fc:
+                v2_tel["style_gate_wrapped"] += 1
             _, pb = split_decl_header_proof(fc)
-            if static_anticheat_check(pb) is not None or check_mathlib_style(fc, max_line_len=max_line_len) is not None:
+            if static_anticheat_check(pb) is not None:
+                continue
+            if check_mathlib_style(fc, max_line_len=max_line_len) is not None:
+                v2_tel["style_gate_rejected"] += 1
                 continue
             if pb.strip() in seen_w[uname]:
                 continue
@@ -528,18 +580,28 @@ def run_pass2(
         fb_item_meta = {}
         for req, (uname, tag) in zip(outs_fb, fb_meta):
             rec = records[uname]
-            short = uname.split(".")[-1]
+            short = short_decl_name(uname)
             best_m = ProofMetrics(**rec["best_metrics"])
             for o in req.outputs:
                 pb = extract_proof_body(o.text, short)
-                if not pb or static_anticheat_check(pb) is not None or pb.strip() in seen_w[uname]:
+                if not pb:
+                    continue
+                raw_fc = rec["header"] + pb
+                fc = wrap_decl_proof_lines(raw_fc, max_len=max_line_len)
+                v2_tel["style_gate_checked"] += 1
+                if fc != raw_fc:
+                    v2_tel["style_gate_wrapped"] += 1
+                _, pb = split_decl_header_proof(fc)
+                if static_anticheat_check(pb) is not None or pb.strip() in seen_w[uname]:
+                    continue
+                if check_mathlib_style(fc, max_line_len=max_line_len) is not None:
+                    v2_tel["style_gate_rejected"] += 1
                     continue
                 seen_w[uname].add(pb.strip())
                 ctok = count_lean_tokens(pb)
                 cln = count_non_comment_lines(pb)
                 if not (ctok < best_m.proof_tokens or (cln < best_m.proof_lines and ctok <= best_m.proof_tokens)):
                     continue
-                fc = rec["header"] + pb
                 rid = f"p2fb|{len(fb_items)}"
                 fb_items.append((rid, uname, fc))
                 fb_item_meta[rid] = (uname, fc, pb, tag)
@@ -630,10 +692,53 @@ def run_pass2(
         saved = records[u]["baseline_metrics"]["proof_tokens"] - records[u]["best_metrics"]["proof_tokens"]
         stage_tok_saved[st] = stage_tok_saved.get(st, 0) + saved
 
+    pass2_elapsed = time.perf_counter() - t_all
+    prev_v2 = prev_summary.get("v2_telemetry", {})
+    prev_elapsed = float(prev_summary.get("pass_elapsed_sec", 0.0))
+    total_v2_elapsed = pass2_elapsed + prev_elapsed
+    pass2_toks_saved = start_tokens_total - tot_final_toks
+    pass2_lines_saved = start_lines_total - tot_final_lines
+    cum_v2_toks_saved = pass2_toks_saved + int(prev_v2.get("tokens_saved_this_pass", 0))
+    cum_v2_lines_saved = pass2_lines_saved + int(prev_v2.get("lines_saved_this_pass", 0))
+
+    combined_v2_tel = {
+        "short_line_threshold": short_line_threshold,
+        "trivial_skipped_decls": int(prev_v2.get("trivial_skipped_decls", 0)),
+        "short_routed_decls": int(prev_v2.get("short_routed_decls", len(whole_targets))),
+        "long_routed_decls": int(prev_v2.get("long_routed_decls", len(long_decls))),
+        "indexed_mathlib_lemmas": n_mathlib,
+        "indexed_paper_lemmas": n_total - n_mathlib,
+        "style_gate_checked": v2_tel["style_gate_checked"] + int(prev_v2.get("style_gate_checked", 0)),
+        "style_gate_wrapped": v2_tel["style_gate_wrapped"] + int(prev_v2.get("style_gate_wrapped", 0)),
+        "style_gate_rejected": v2_tel["style_gate_rejected"] + int(prev_v2.get("style_gate_rejected", 0)),
+        "retriever_queries": v2_tel["retriever_queries"] + int(prev_v2.get("retriever_queries", 0)),
+        "retriever_hits": v2_tel["retriever_hits"] + int(prev_v2.get("retriever_hits", 0)),
+        "retriever_lemmas_injected": v2_tel["retriever_lemmas_injected"] + int(prev_v2.get("retriever_lemmas_injected", 0)),
+        "retriever_valid_with_new_lemma": v2_tel["retriever_valid_with_new_lemma"] + int(prev_v2.get("retriever_valid_with_new_lemma", 0)),
+        "subgoal_blocks_sliced": v2_tel["subgoal_blocks_sliced"] + int(prev_v2.get("subgoal_blocks_sliced", 0)),
+        "subgoal_fb_prompts": v2_tel["subgoal_fb_prompts"],
+        "pass2_tokens_saved": pass2_toks_saved,
+        "pass2_lines_saved": pass2_lines_saved,
+        "cumulative_v2_tokens_saved": cum_v2_toks_saved,
+        "cumulative_v2_lines_saved": cum_v2_lines_saved,
+        "cumulative_v2_elapsed_sec": round(total_v2_elapsed, 2),
+        "valid_tokens_saved_per_hour": round(cum_v2_toks_saved * 3600.0 / max(total_v2_elapsed, 1e-6), 1),
+        "valid_lines_saved_per_hour": round(cum_v2_lines_saved * 3600.0 / max(total_v2_elapsed, 1e-6), 1),
+    }
+    combined_v2_tel["retriever_hit_rate_pct"] = round(
+        100.0 * combined_v2_tel["retriever_hits"] / max(1, combined_v2_tel["retriever_queries"]), 2
+    )
+    combined_v2_tel["style_gate_reject_rate_pct"] = round(
+        100.0 * combined_v2_tel["style_gate_rejected"] / max(1, combined_v2_tel["style_gate_checked"]), 2
+    )
+
     summary = {
+        "engine_version": "v2",
         "model": f"{prev_summary.get('model', '')} + {model_id}".strip(" +"),
         "quantization": quantization,
-        "pass2_elapsed_sec": round(time.perf_counter() - t_all, 2),
+        "pass1_elapsed_sec": round(prev_elapsed, 2),
+        "pass2_elapsed_sec": round(pass2_elapsed, 2),
+        "total_gpu_pipeline_sec": round(total_v2_elapsed, 2),
         "gpu_gen_tokens_total": cum_gpu_toks,
         "gpu_gen_sec_total": round(cum_gpu_sec, 2),
         "gpu_decode_tok_per_sec": round(cum_gpu_toks / max(cum_gpu_sec, 1e-6), 1),
@@ -647,6 +752,7 @@ def run_pass2(
         "token_reduction_pct": round(100.0 * (1.0 - tot_final_toks / max(1, tot_base_toks)), 2),
         "stage_win_counts": stage_counts,
         "stage_tokens_saved": stage_tok_saved,
+        "v2_telemetry": combined_v2_tel,
         "pool_stats": {
             "num_workers": pstats["num_workers"],
             "total_verifications": tot_ver,
