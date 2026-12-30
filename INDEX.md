@@ -6,6 +6,11 @@
 | Dürer 猜想（凸多面體邊展開） | [topics/math/durer-conjecture](topics/math/durer-conjecture/) | Antigravity | 2026-11-30 | raw · 檔案已上傳、測試通過 |
 | 橫截細胞層多代理放大與最優重啟理論 | [topics/math/orthogonal-sheaf-agents](topics/math/orthogonal-sheaf-agents/) | Antigravity | 2026-12-13 | raw · 檔案已上傳、測試與全軌道重現通過 |
 
+## cs
+| 主題 | 路徑 | 來源 | 最後更新 | 狀態 |
+|---|---|---|---|---|
+| Lean 4 GPU 證明壓縮引擎（Colab L4 + Stage 4 v2） | [topics/cs/lean4-gpu-compressor](topics/cs/lean4-gpu-compressor/) | Antigravity | 2026-12-30 | verified-v2 · 22/37 壓縮 (−29.07% tok, −31.80% HB)、獨立驗收通過 |
+
 ## Inbox 待整理
 
 _（尚無）_

@@ -1,0 +1,46 @@
+{
+  "upstream_repository": "https://github.com/google-deepmind/formal-papers-2026",
+  "pinned_commit_sha": "f9d1bd914e884d4f49573abc7aa3f2ba82fec413",
+  "sparse_checkout_path": "arxiv/2610.35990",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "paperlib_dependency": {
+    "repository": "https://github.com/google-deepmind/formal-papers",
+    "pinned_commit_sha": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+    "input_rev": "v4.36.0"
+  },
+  "mathlib_dependency": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "pinned_commit_sha": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "input_rev": "v4.36.0"
+  },
+  "formalization_license": "Apache-2.0",
+  "formalization_authors": [
+    "Google DeepMind"
+  ],
+  "source_paper": {
+    "title": "Quadratic Reciprocity via Vandermonde Matrix",
+    "authors": [
+      "Hongshen Chua"
+    ],
+    "arxiv_id": "2610.35990",
+    "arxiv_version": "v1",
+    "url": "https://arxiv.org/abs/2610.35990",
+    "doi": "10.1080/00029890.2025.2600902",
+    "venue": "The American Mathematical Monthly, 133(4), 2026",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "copyright": "Copyright (c) 2026 Hongshen Chua"
+  },
+  "modules": [
+    "Papers.arxiv_2610_35990.Vandermonde",
+    "Papers.arxiv_2610_35990.Zolotarev",
+    "Papers.arxiv_2610_35990.QuadraticReciprocity"
+  ],
+  "baseline_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "baseline_sorry_count": 0,
+  "adaptation_notice": "Proof bodies compressed using an automated Lean 4 proof compression pipeline (Stage 0 deterministic + Stage 1-2 L4 GPU neural re-proving / InfoTree subgoal slicing / compiler-feedback self-correction). All theorem/lemma declarations, types, definitions, and foundational axioms remain strictly identical to upstream. No endorsement by the original paper authors or Google DeepMind is implied."
+}

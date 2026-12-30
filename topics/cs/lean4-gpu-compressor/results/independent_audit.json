@@ -1,0 +1,56 @@
+{
+  "apply": {
+    "files_patched": [
+      "Papers/arxiv_2610_35990/Vandermonde.lean",
+      "Papers/arxiv_2610_35990/Zolotarev.lean",
+      "Papers/arxiv_2610_35990/QuadraticReciprocity.lean"
+    ],
+    "declarations_checked": 37,
+    "declarations_modified": 22,
+    "all_headers_byte_identical": true,
+    "combined_patch": "/content/compressor/patches/arxiv_2610_35990_compressed.patch"
+  },
+  "commands": {
+    "lake_build": {
+      "cmd": "lake build",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 11.34,
+      "stdout": "✔ [5706/5712] Built Papers.arxiv_2610_35990.Vandermonde (2.4s)\n✔ [5708/5712] Built Papers.arxiv_2610_35990.Zolotarev (2.2s)\n✔ [5710/5712] Built Papers.arxiv_2610_35990.QuadraticReciprocity (4.1s)\nBuild completed successfully (5712 jobs).",
+      "stderr": ""
+    },
+    "lake_axioms": {
+      "cmd": "lake exe axioms --root Papers",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 4.3,
+      "stdout": "duplicate-declarations: checked 3 local modules and 4566 dependency modules; no duplicate declarations.\naxioms: audited 111 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).\naxioms-used: [\"propext\",\"Classical.choice\",\"Quot.sound\"]",
+      "stderr": ""
+    },
+    "lake_module_system": {
+      "cmd": "lake exe module-system Papers.arxiv_2610_35990.Vandermonde Papers.arxiv_2610_35990.Zolotarev Papers.arxiv_2610_35990.QuadraticReciprocity",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 1.59,
+      "stdout": "module-system: all 3 module(s) under [Papers.arxiv_2610_35990.Vandermonde, Papers.arxiv_2610_35990.Zolotarev, Papers.arxiv_2610_35990.QuadraticReciprocity] opt into the module system.",
+      "stderr": ""
+    },
+    "lake_runLinter": {
+      "cmd": "lake exe runLinter --no-build Papers.arxiv_2610_35990.Vandermonde Papers.arxiv_2610_35990.Zolotarev Papers.arxiv_2610_35990.QuadraticReciprocity",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.63,
+      "stdout": "[Papers.arxiv_2610_35990.Zolotarev, Papers.arxiv_2610_35990.Vandermonde, Papers.arxiv_2610_35990.QuadraticReciprocity] Axiom audit: 111 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]\n-- Linting passed for Papers.arxiv_2610_35990.Zolotarev, Papers.arxiv_2610_35990.Vandermonde, Papers.arxiv_2610_35990.QuadraticReciprocity.",
+      "stderr": ""
+    },
+    "print_axioms": {
+      "cmd": "lake env lean <print_axioms_probe>",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.28,
+      "stdout": "'Papers.arxiv_2610_35990.det_vandermondeRoots_sq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.det_vandermondeRoots_sq_eq_prod_ne' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.zolotarev_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.int_cast_mem_ideal_span_iff_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.legendreSym_congr_detV_pow' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.detV_pow_congr_legendreSym' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2610_35990.law_of_quadratic_reciprocity' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "stderr": ""
+    }
+  },
+  "all_passed": true
+}

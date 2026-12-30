@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ",
+  "quantization": "awq_marlin",
+  "load_sec": 202.0,
+  "gen_sec": 50.5,
+  "gen_tokens": 16247,
+  "decode_tok_per_sec": 321.8,
+  "total_samples": 48,
+  "unique_shorter": 43,
+  "kernel_valid": 2,
+  "pareto_valid": 2,
+  "decls_compressed": 2,
+  "total_tokens_saved": 88,
+  "per_decl_saved": {
+    "det_vandermondeRoots_pow": 82,
+    "coe_detVPowInAdjoin": 6
+  },
+  "verify_sec": 1.47,
+  "sample_errors": [
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:10:13: error: typeclass instance problem is stuck\n  AddCommMonoid ?m.111\n\nNote: Lean will not try t",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:11:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  \u2211 x \u2208 ?m.117, (?",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:11:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  \u2211 x \u2208 ?m.117, (?",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:22:32: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?n + ?m - ?m\nin ",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:10:72: error: No goals to be solved"
+  ]
+}

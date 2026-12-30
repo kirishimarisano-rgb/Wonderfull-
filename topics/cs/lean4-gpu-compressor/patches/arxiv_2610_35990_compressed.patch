@@ -1,0 +1,894 @@
+--- a/Papers/arxiv_2610_35990/Vandermonde.lean
++++ b/Papers/arxiv_2610_35990/Vandermonde.lean
+@@ -81,8 +81,7 @@
+ 
+ @[simp]
+ lemma vandermondeRoots_apply (p : ℕ) (ζ : ℂ) (i j : Fin p) :
+-    vandermondeRoots p ζ i j = (ζ ^ (i.1 + 1)) ^ j.1 := by
+-  simp [vandermondeRoots, Matrix.vandermonde_apply]
++    vandermondeRoots p ζ i j = (ζ ^ (i.1 + 1)) ^ j.1 := rfl
+ 
+ private lemma sum_range_pow_succ_eq {w : ℂ} {p : ℕ} (hw : w ^ p = 1) :
+     ∑ k ∈ Finset.range p, w ^ (k + 1) = ∑ k ∈ Finset.range p, w ^ k := by
+@@ -97,29 +96,26 @@
+ theorem transpose_mul_vandermondeRoots_apply {p : ℕ} {ζ : ℂ}
+     (hζ : IsPrimitiveRoot ζ p) (i j : Fin p) :
+     ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
+-      if p ∣ i.1 + j.1 then (p : ℂ) else 0 := by
+-  set w : ℂ := ζ ^ (i.1 + j.1)
+-  have hwp : w ^ p = 1 := by
+-    dsimp [w]
+-    rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+-  have hsum :
+-      ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
+-        ∑ k ∈ Finset.range p, w ^ k := by
+-    rw [Matrix.mul_apply, ← sum_range_pow_succ_eq hwp, ← Fin.sum_univ_eq_sum_range]
+-    refine Finset.sum_congr rfl fun k _ ↦ ?_
+-    simp only [Matrix.transpose_apply, vandermondeRoots_apply]
+-    dsimp [w]
+-    rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_mul]
+-    congr 1
+-    ring
+-  rw [hsum]
+-  split_ifs with hdvd
+-  · have hw1 : w = 1 := (hζ.pow_eq_one_iff_dvd (i.1 + j.1)).2 hdvd
+-    simp [hw1]
+-  · have hw1 : w ≠ 1 := fun h ↦ hdvd ((hζ.pow_eq_one_iff_dvd (i.1 + j.1)).1 h)
+-    have hgeom : (∑ k ∈ Finset.range p, w ^ k) * (w - 1) = 0 := by
+-      rw [geom_sum_mul, hwp, sub_self]
+-    exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hw1)
++      if p ∣ i.1 + j.1 then (p : ℂ) else 0 :=
++  by
++    let w := ζ ^ (i.1 + j.1)
++    have hwp : w ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
++    have hsum : ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ) i j =
++      ∑ k ∈ Finset.range p, w ^ k :=
++      by
++        rw [Matrix.mul_apply, ← sum_range_pow_succ_eq hwp, ← Fin.sum_univ_eq_sum_range]
++        refine Finset.sum_congr rfl fun k _ ↦ by
++          simp only [Matrix.transpose_apply, vandermondeRoots_apply]
++          rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_mul]
++          ring
++    rw [hsum]
++    split_ifs with hdvd
++    · have hw1 : w = 1 := (hζ.pow_eq_one_iff_dvd (i.1 + j.1)).2 hdvd
++      simp [hw1]
++    · have hw1 : w ≠ 1 := fun h ↦ hdvd ((hζ.pow_eq_one_iff_dvd (i.1 + j.1)).1 h)
++      have hgeom : (∑ k ∈ Finset.range p, w ^ k) * (w - 1) = 0 := by
++        rw [geom_sum_mul, hwp, sub_self]
++      exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hw1)
+ 
+ /-- The permutation of $\mathrm{Fin} p$ fixing $0$ and sending $i \neq 0$ to $p - i$, which
+ permutes the rows of $\mathrm{diag}(p, \ldots, p)$ to produce $V^T V$. -/
+@@ -153,12 +149,10 @@
+       simp only [h1, ↓reduceDIte, hne, Fin.ext_iff]
+       omega
+ 
+-lemma antiDiagReflect_apply_zero {p : ℕ} [NeZero p] : antiDiagReflect p 0 = 0 := by
+-  simp [antiDiagReflect]
++lemma antiDiagReflect_apply_zero {p : ℕ} [NeZero p] : antiDiagReflect p 0 = 0 := rfl
+ 
+ lemma antiDiagReflect_apply_of_ne_zero {p : ℕ} [NeZero p] {i : Fin p} (hi : i ≠ 0) :
+-    (antiDiagReflect p i : ℕ) = p - i.1 := by
+-  simp [antiDiagReflect, hi]
++    (antiDiagReflect p i : ℕ) = p - i.1 := by simp [antiDiagReflect, hi]
+ 
+ private lemma sum_Ico_one_sub (p : ℕ) :
+     ∑ i ∈ Finset.Ico 1 p, (p - 1 - i) = (p - 1) * (p - 2) / 2 := by
+@@ -168,13 +162,10 @@
+     cases n with
+     | zero => simp
+     | succ m =>
+-      rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ m + 1)]
+-      have hrewrite :
+-          ∑ x ∈ Finset.Ico 1 (m + 1), (m + 1 - x) =
+-            ∑ x ∈ Finset.Ico 1 (m + 1), (m - x + 1) := by
+-        refine Finset.sum_congr rfl fun x hx ↦ ?_
+-        rw [Finset.mem_Ico] at hx
+-        omega
++      rw [Finset.sum_Ico_succ_top (by omega)]
++      have hrewrite : ∑ x ∈ Finset.Ico 1 (m + 1), (m + 1 - x) =
++        ∑ x ∈ Finset.Ico 1 (m + 1), (m - x + 1) :=
++        Finset.sum_congr rfl fun x hx => by rw [Finset.mem_Ico] at hx; omega
+       simp only [Nat.add_sub_cancel] at ih ⊢
+       rw [hrewrite, Finset.sum_add_distrib, Finset.sum_const, Nat.card_Ico, smul_eq_mul, mul_one,
+         ih]
+@@ -194,77 +185,18 @@
+ theorem sign_antiDiagReflect {p : ℕ} (hp : Odd p) :
+     (@antiDiagReflect p ⟨hp.pos.ne'⟩).sign = (-1 : ℤˣ) ^ ((p - 1) / 2) := by
+   have : NeZero p := ⟨hp.pos.ne'⟩
+-  rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
+-  have hzero :
+-      ∏ j ∈ Finset.Ioi (0 : Fin p),
+-        (if antiDiagReflect p 0 < antiDiagReflect p j then (1 : ℤˣ) else -1) = 1 := by
+-    refine Finset.prod_eq_one fun j hj ↦ ?_
+-    rw [Finset.mem_Ioi] at hj
+-    have hj0 : j ≠ 0 := ne_of_gt hj
+-    split_ifs with hlt
+-    · rfl
+-    · exfalso
+-      apply hlt
+-      rw [Fin.lt_def, antiDiagReflect_apply_zero, antiDiagReflect_apply_of_ne_zero hj0]
+-      simp only [Fin.val_zero]
+-      omega
+-  have hpos :
+-      ∀ i ∈ Finset.univ.erase (0 : Fin p),
+-        ∏ j ∈ Finset.Ioi i,
+-          (if antiDiagReflect p i < antiDiagReflect p j then (1 : ℤˣ) else -1) =
+-            (-1 : ℤˣ) ^ (Finset.Ioi i).card := by
+-    intro i hi
+-    have hi0 : i ≠ 0 := Finset.ne_of_mem_erase hi
+-    rw [← Finset.prod_const]
+-    refine Finset.prod_congr rfl fun j hj ↦ ?_
+-    rw [Finset.mem_Ioi] at hj
+-    have hj0 : j ≠ 0 := ne_of_gt (lt_trans (Fin.pos_iff_ne_zero.mpr hi0) hj)
+-    split_ifs with hlt
+-    · exfalso
+-      rw [Fin.lt_def, antiDiagReflect_apply_of_ne_zero hi0,
+-        antiDiagReflect_apply_of_ne_zero hj0] at hlt
+-      have hij : i.1 < j.1 := hj
+-      omega
+-    · rfl
+-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (0 : Fin p)), hzero, one_mul,
+-    Finset.prod_congr rfl hpos, Finset.prod_pow_eq_pow_sum]
+-  have hsum_cards :
+-      ∑ i ∈ Finset.univ.erase (0 : Fin p), (Finset.Ioi i).card = (p - 1) * (p - 2) / 2 := by
+-    have hcard_eq :
+-        ∑ i ∈ Finset.univ.erase (0 : Fin p), (Finset.Ioi i).card =
+-          ∑ i ∈ Finset.Ico 1 p, (p - 1 - i) := by
+-      refine Finset.sum_bij (fun i _ ↦ i.1) ?_ ?_ ?_ ?_
+-      · intro i hi
+-        have hi0 : i ≠ 0 := Finset.ne_of_mem_erase hi
+-        rw [Finset.mem_Ico]
+-        exact ⟨Fin.pos_iff_ne_zero.mpr hi0, i.2⟩
+-      · intro i₁ _ i₂ _ h
+-        exact Fin.ext h
+-      · intro b hb
+-        rw [Finset.mem_Ico] at hb
+-        refine ⟨⟨b, hb.2⟩, Finset.mem_erase.mpr ⟨fun h ↦ by simp [Fin.ext_iff] at h; omega,
+-          Finset.mem_univ _⟩, rfl⟩
+-      · intro i _
+-        rw [Fin.card_Ioi]
+-    rw [hcard_eq, sum_Ico_one_sub]
+-  rw [hsum_cards]
+-  obtain ⟨k, rfl⟩ := hp
+-  have h1 : (2 * k + 1 - 1) * (2 * k + 1 - 2) / 2 = (2 * k - 1) * k := by
+-    cases k with
+-    | zero => simp
+-    | succ m =>
+-      have ha : 2 * (m + 1) + 1 - 1 = 2 * (m + 1) := by omega
+-      have hb : 2 * (m + 1) + 1 - 2 = 2 * (m + 1) - 1 := by omega
+-      rw [ha, hb]
+-      have hcomm : 2 * (m + 1) * (2 * (m + 1) - 1) = (2 * (m + 1) - 1) * (m + 1) * 2 := by ring
+-      rw [hcomm, Nat.mul_div_cancel _ (by omega)]
+-  have h2 : (2 * k + 1 - 1) / 2 = k := by omega
+-  rw [h1, h2, pow_mul]
+-  cases k with
+-  | zero => simp
+-  | succ m =>
+-    have hodd : Odd (2 * (m + 1) - 1) := ⟨m, by omega⟩
+-    rw [hodd.neg_one_pow]
++  let σ := antiDiagReflect p
++  have hsq : σ ^ 2 = 1 := Equiv.Perm.ext fun i ↦ σ.left_inv i
++  have hcard : Fintype.card (Function.fixedPoints σ) = 1 := by
++    refine Fintype.card_eq_one_iff.mpr
++      ⟨⟨0, antiDiagReflect_apply_zero⟩, fun ⟨i, hi⟩ ↦ Subtype.ext ?_⟩
++    dsimp only
++    by_contra hi0
++    have hv : (σ i : ℕ) = i.1 := congrArg Fin.val hi
++    rw [antiDiagReflect_apply_of_ne_zero hi0] at hv
++    obtain ⟨k, rfl⟩ := hp
++    omega
++  rw [Equiv.Perm.sign_of_pow_two_eq_one hsq, Fintype.card_fin, hcard]
+ 
+ /-- Lemma: For an odd natural number $p$ and any primitive $p$-th
+ root of unity $\zeta \in \mathbb{C}$, the Vandermonde matrix $V = V(\zeta^1, \ldots, \zeta^p)$
+@@ -273,52 +205,30 @@
+     (hζ : IsPrimitiveRoot ζ p) :
+     (vandermondeRoots p ζ).det ^ 2 = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
+   have : NeZero p := ⟨hp.pos.ne'⟩
+-  have hmat :
+-      (vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ =
+-        (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
++  have hmat : (vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ =
++      (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id := by
+     ext i j
+     rw [transpose_mul_vandermondeRoots_apply hζ, Matrix.submatrix_apply, id_eq,
+       Matrix.diagonal_apply]
+-    have hiff : p ∣ i.1 + j.1 ↔ antiDiagReflect p i = j := by
+-      by_cases hi : i = 0
+-      · subst hi
+-        rw [antiDiagReflect_apply_zero]
+-        simp only [Fin.val_zero, zero_add]
+-        constructor
+-        · intro hdvd
+-          exact (Fin.ext (Nat.eq_zero_of_dvd_of_lt hdvd j.2)).symm
+-        · intro hj
+-          subst hj
+-          exact dvd_zero p
+-      · have hval : (antiDiagReflect p i : ℕ) = p - i.1 := antiDiagReflect_apply_of_ne_zero hi
+-        have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
+-        constructor
+-        · intro hdvd
+-          ext
+-          rw [hval]
+-          obtain ⟨c, hc⟩ := hdvd
+-          have hc1 : c = 1 := by nlinarith [i.2, j.2]
+-          subst hc1
+-          omega
+-        · intro hj
+-          rw [← hj, hval]
+-          refine ⟨1, ?_⟩
+-          omega
+-    by_cases h : p ∣ i.1 + j.1
+-    · simp only [h, ↓reduceIte, hiff.mp h]
+-    · have h2 : antiDiagReflect p i ≠ j := fun heq ↦ h (hiff.mpr heq)
+-      simp only [h, ↓reduceIte, h2]
+-  calc
+-    (vandermondeRoots p ζ).det ^ 2
+-      = ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
+-          rw [sq, Matrix.det_mul, Matrix.det_transpose]
+-    _ = ((Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).submatrix (antiDiagReflect p) id).det := by
+-          rw [hmat]
+-    _ = ((antiDiagReflect p).sign : ℂ) * (Matrix.diagonal fun _ : Fin p ↦ (p : ℂ)).det := by
+-          rw [Matrix.det_permute]
+-    _ = (-1 : ℂ) ^ ((p - 1) / 2) * (p : ℂ) ^ p := by
+-          rw [sign_antiDiagReflect hp, Matrix.det_diagonal]
+-          simp
++    refine if_congr ?_ rfl rfl
++    by_cases hi : i = 0
++    · subst hi
++      simp only [Fin.val_zero, zero_add, antiDiagReflect_apply_zero, Fin.ext_iff]
++      exact ⟨fun h ↦ (Nat.eq_zero_of_dvd_of_lt h j.2).symm, fun h ↦ h ▸ dvd_zero p⟩
++    · rw [Fin.ext_iff, antiDiagReflect_apply_of_ne_zero hi]
++      have hi0 : 0 < i.1 := Fin.pos_iff_ne_zero.mpr hi
++      constructor
++      · rintro ⟨c, hc⟩
++        have hc1 : c = 1 := by nlinarith [i.2, j.2]
++        subst hc1
++        omega
++      · intro hj
++        exact ⟨1, by omega⟩
++  have hsq : (vandermondeRoots p ζ).det ^ 2 =
++      ((vandermondeRoots p ζ)ᵀ * vandermondeRoots p ζ).det := by
++    rw [sq, Matrix.det_mul, Matrix.det_transpose]
++  rw [hsq, hmat, Matrix.det_permute, sign_antiDiagReflect hp, Matrix.det_diagonal]
++  simp
+ 
+ /-- Specialization of `det_vandermondeRoots_sq` to an odd prime $p$ and the principal $p$-th root
+ of unity $\zeta = e^{2\pi i / p}$. -/
+@@ -349,11 +259,9 @@
+         Finset.mem_Ioi, Finset.mem_Iio]
+       exact ne_iff_gt_or_lt
+     have hdisj : Disjoint (Finset.Ioi i) (Finset.Iio i) := by
+-      rw [Finset.disjoint_left]
+-      intro j hj1 hj2
+-      rw [Finset.mem_Ioi] at hj1
+-      rw [Finset.mem_Iio] at hj2
+-      exact lt_asymm hj1 hj2
++          rw [Finset.disjoint_left]
++          intro j hj1 hj2
++          exact lt_asymm (Finset.mem_Ioi.1 hj1) (Finset.mem_Iio.1 hj2)
+     rw [hunion, Finset.prod_union hdisj]
+   have hswap :
+       ∏ i : Fin p, ∏ j ∈ Finset.Iio i, (v j - v i) =
+@@ -366,9 +274,7 @@
+     simp only [Finset.prod_mul_distrib, Finset.prod_const]
+     rw [Finset.prod_pow_eq_pow_sum]
+     have hcards : ∑ i : Fin p, (Finset.Iio i).card = p * (p - 1) / 2 := by
+-      simp only [Fin.card_Iio]
+-      rw [Fin.sum_univ_eq_sum_range (fun x : ℕ ↦ x)]
+-      exact Finset.sum_range_id p
++      simp only [Fin.card_Iio, Fin.sum_univ_eq_sum_range (fun x : ℕ ↦ x), Finset.sum_range_id p]
+     rw [hcards]
+     congr 1
+     rw [Finset.prod_sigma', Finset.prod_sigma']
+@@ -392,17 +298,6 @@
+   have hneg_sq : (-1 : ℂ) ^ (p * (p - 1) / 2) * (-1 : ℂ) ^ (p * (p - 1) / 2) = 1 := by
+     rw [← pow_add, ← two_mul, pow_mul]
+     norm_num
+-  calc
+-    (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) ^ 2
+-      = (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-          (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) := sq _
+-    _ = ((-1 : ℂ) ^ (p * (p - 1) / 2) * (-1 : ℂ) ^ (p * (p - 1) / 2)) *
+-          ((∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-            (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i))) := by
+-          rw [hneg_sq, one_mul]
+-    _ = (-1 : ℂ) ^ (p * (p - 1) / 2) *
+-          ((∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i)) *
+-            ((-1 : ℂ) ^ (p * (p - 1) / 2) *
+-              ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (v j - v i))) := by ring
++  grind
+ 
+ end Papers.arxiv_2610_35990
+--- a/Papers/arxiv_2610_35990/Zolotarev.lean
++++ b/Papers/arxiv_2610_35990/Zolotarev.lean
+@@ -64,8 +64,8 @@
+ /-- Vandermonde product expansion of $\det(V(\zeta^1, \ldots, \zeta^p))$. -/
+ theorem det_vandermondeRoots_eq_prod (p : ℕ) (ζ : ℂ) :
+     (vandermondeRoots p ζ).det =
+-      ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (ζ ^ (j.1 + 1) - ζ ^ (i.1 + 1)) := by
+-  rw [vandermondeRoots_def, Matrix.det_vandermonde]
++      ∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (ζ ^ (j.1 + 1) - ζ ^ (i.1 + 1)) :=
++  by rw [vandermondeRoots_def, det_vandermonde]
+ 
+ /-- Left multiplication $\tau_a : x \mapsto a x$ as a permutation of
+ $(\mathbb{Z}/p\mathbb{Z})^\times$. -/
+@@ -124,34 +124,31 @@
+ theorem sign_eq_neg_one_pow_inversions {p : ℕ} (σ : Equiv.Perm (Fin p)) :
+     σ.sign = (-1 : ℤˣ) ^ inversionCount σ := by
+   rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
+-  have hsigma :
+-      (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (if σ i < σ j then (1 : ℤˣ) else -1)) =
+-        ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-          (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) :=
+-    (Finset.prod_sigma Finset.univ (fun i : Fin p ↦ Finset.Ioi i)
+-      (fun x : Σ _ : Fin p, Fin p ↦ if σ x.1 < σ x.2 then (1 : ℤˣ) else -1)).symm
++  have hsigma : (∏ i : Fin p, ∏ j ∈ Finset.Ioi i, (if σ i < σ j then (1 : ℤˣ) else -1)) =
++    ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
++      (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) :=
++    (Finset.prod_sigma Finset.univ (fun i : Fin p ↦ Finset.Ioi i) (fun x : Σ _ : Fin p, Fin p ↦
++      if σ x.1 < σ x.2 then (1 : ℤˣ) else -1)).symm
+   rw [hsigma]
+-  have hprod :
++  have hprod : ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
++    (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) =
+       ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-        (if σ x.1 < σ x.2 then (1 : ℤˣ) else -1) =
+-      ∏ x ∈ Finset.univ.sigma fun i : Fin p ↦ Finset.Ioi i,
+-        (if σ x.2 < σ x.1 then (-1 : ℤˣ) else 1) := by
+-    refine Finset.prod_congr rfl fun x hx ↦ ?_
+-    simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi, true_and] at hx
+-    have hne : σ x.1 ≠ σ x.2 := fun h ↦ ne_of_lt hx (σ.injective h)
+-    by_cases hlt : σ x.1 < σ x.2
+-    · have hngt : ¬ σ x.2 < σ x.1 := lt_asymm hlt
+-      simp only [hlt, ↓reduceIte, hngt]
+-    · have hgt : σ x.2 < σ x.1 := lt_of_le_of_ne (not_lt.mp hlt) hne.symm
+-      simp only [hlt, ↓reduceIte, hgt]
++        (if σ x.2 < σ x.1 then (-1 : ℤˣ) else 1) :=
++    Finset.prod_congr rfl fun x hx => by
++      simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi, true_and] at hx
++      have hne : σ x.1 ≠ σ x.2 := fun h => ne_of_lt hx (σ.injective h)
++      by_cases hlt : σ x.1 < σ x.2
++      · have hngt : ¬ σ x.2 < σ x.1 := lt_asymm hlt
++        simp only [hlt, reduceIte, hngt]
++      · have hgt : σ x.2 < σ x.1 := lt_of_le_of_ne (not_lt.mp hlt) hne.symm
++        simp only [hlt, reduceIte, hgt]
+   rw [hprod, ← Finset.prod_filter, Finset.prod_const]
+   congr 1
+   rw [inversionCount]
+   refine Finset.card_bij (fun x _ ↦ (x.1, x.2)) ?_ ?_ ?_
+   · intro x hx
+-    simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_univ, Finset.mem_Ioi,
+-      true_and] at hx
+-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
++    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_sigma, Finset.mem_univ,
++      Finset.mem_Ioi, true_and] at*
+     exact ⟨hx.1, hx.2⟩
+   · intro x₁ _ x₂ _ h
+     cases x₁
+@@ -179,14 +176,13 @@
+     by_cases hx : x = 0
+     · subst hx
+       simp [Equiv.Perm.extendDomain_apply_not_subtype]
+-    · have hxu : (e (Units.mk0 x hx) : ZMod p) = x := rfl
+-      calc
++    · calc
+         mulZModPerm p a x
+           = ((mulUnitsPerm p a (Units.mk0 x hx) : (ZMod p)ˣ) : ZMod p) := rfl
+-        _ = (e (mulUnitsPerm p a (Units.mk0 x hx)) : ZMod p) := rfl
++        _ = e (mulUnitsPerm p a (Units.mk0 x hx)) := rfl
+         _ = ((mulUnitsPerm p a).extendDomain e) (e (Units.mk0 x hx)) := by
+               rw [Equiv.Perm.extendDomain_apply_image]
+-        _ = ((mulUnitsPerm p a).extendDomain e) x := by rw [hxu]
++        _ = ((mulUnitsPerm p a).extendDomain e) x := rfl
+   rw [hext, Equiv.Perm.sign_extendDomain]
+ 
+ theorem sign_mulFinPerm_eq_sign_mulUnitsPerm {p : ℕ} [Fact p.Prime] (a : (ZMod p)ˣ) :
+@@ -200,11 +196,9 @@
+ 
+ private lemma pow_eq_pow_of_modEq {ζ : ℂ} {p a b : ℕ} (hp : ζ ^ p = 1) (h : a ≡ b [MOD p]) :
+     ζ ^ a = ζ ^ b := by
+-  have hmod : ∀ n : ℕ, ζ ^ n = ζ ^ (n % p) := by
+-    intro n
+-    conv_lhs => rw [← Nat.div_add_mod n p]
+-    rw [pow_add, pow_mul, hp, one_pow, one_mul]
+-  rw [hmod a, hmod b, h]
++  conv_lhs => rw [← Nat.div_add_mod a p, pow_add, pow_mul, hp, one_pow, one_mul]
++  conv_rhs => rw [← Nat.div_add_mod b p, pow_add, pow_mul, hp, one_pow, one_mul]
++  rw [h]
+ 
+ /-- Equation: Applying the $q$-th power map $\sigma : \zeta \mapsto \zeta^q$
+ (with $p \nmid q$) permutes the rows of $V$ according to $\tau_q$, multiplying $\det(V)$ by
+@@ -214,8 +208,8 @@
+     (vandermondeRoots p (ζ ^ q)).det =
+       ((mulUnitsPerm p (Units.mk0 (q : ZMod p) hq)).sign : ℂ) * (vandermondeRoots p ζ).det := by
+   let u : (ZMod p)ˣ := Units.mk0 (q : ZMod p) hq
+-  have hmat :
+-      vandermondeRoots p (ζ ^ q) = (vandermondeRoots p ζ).submatrix (mulFinPerm p u) id := by
++  have hmat : vandermondeRoots p (ζ ^ q) = (vandermondeRoots p ζ).submatrix (mulFinPerm p u) id :=
++    by
+     ext i j
+     simp only [vandermondeRoots_apply, Matrix.submatrix_apply, id_eq]
+     congr 1
+@@ -227,13 +221,7 @@
+       (ZMod.natCast_eq_natCast_iff _ _ p).mp hmod
+     rw [← pow_mul]
+     exact pow_eq_pow_of_modEq hζ.pow_eq_one hnat.symm
+-  calc
+-    (vandermondeRoots p (ζ ^ q)).det
+-      = ((vandermondeRoots p ζ).submatrix (mulFinPerm p u) id).det := by rw [hmat]
+-    _ = ((mulFinPerm p u).sign : ℂ) * (vandermondeRoots p ζ).det := by
+-          rw [Matrix.det_permute]
+-    _ = ((mulUnitsPerm p u).sign : ℂ) * (vandermondeRoots p ζ).det := by
+-          rw [sign_mulFinPerm_eq_sign_mulUnitsPerm]
++  rw [hmat, Matrix.det_permute, sign_mulFinPerm_eq_sign_mulUnitsPerm]
+ 
+ /-- Inversion-count form of Equation:
+ $\det(V(\zeta^q, \ldots, \zeta^{pq})) = (-1)^\mu \det(V)$. -/
+@@ -260,9 +248,6 @@
+     (mulUnitsPerm p g).sign = -1 := by
+   have hord : orderOf g = p - 1 := by
+     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, ZMod.card_units]
+-  have hp3 : 3 ≤ p := by
+-    have := hp.out.two_le
+-    omega
+   have hg_ne_one : g ≠ 1 := by
+     intro h1
+     rw [h1, orderOf_one] at hord
+@@ -277,11 +262,7 @@
+         (map_zpow (mulUnitsHom p) g m).symm
+       rw [hpow, mulUnitsPerm_apply, mul_one]
+   have hsupp : (mulUnitsPerm p g).support = Finset.univ := by
+-    ext x
+-    simp only [Equiv.Perm.mem_support, mulUnitsPerm_apply, Finset.mem_univ, iff_true]
+-    intro hgx
+-    have h1 : g * x = 1 * x := by simpa using hgx
+-    exact hg_ne_one (mul_right_cancel h1)
++    ext x; simp [Equiv.Perm.mem_support, mulUnitsPerm_apply, Finset.mem_univ, hg_ne_one]
+   rw [hcycle.sign, hsupp, Finset.card_univ, ZMod.card_units]
+   have heven : Even (p - 1) := Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) ⟨0, rfl⟩
+   rw [heven.neg_one_pow]
+@@ -291,33 +272,21 @@
+     legendreSym p (g.val.val : ℤ) = -1 := by
+   have hord : orderOf g = p - 1 := by
+     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, ZMod.card_units]
+-  have hp3 : 3 ≤ p := by
+-    have := hp.out.two_le
+-    omega
+   have hg0 : ((g.val.val : ℤ) : ZMod p) ≠ 0 := by
+-    simp
++    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
++    exact g.ne_zero
+   rcases legendreSym.eq_one_or_neg_one (p := p) hg0 with h1 | hm1
+   · exfalso
+-    rw [legendreSym.eq_one_iff (p := p) hg0] at h1
+-    simp only [Int.cast_natCast, ZMod.natCast_zmod_val] at h1
+-    obtain ⟨r, hr⟩ := h1
+-    have hr0 : r ≠ 0 := by
+-      intro h0
+-      rw [h0, mul_zero] at hr
+-      exact g.ne_zero hr
+-    let u : (ZMod p)ˣ := Units.mk0 r hr0
+-    have hu2 : u ^ 2 = g := by
++    have hpow : g ^ (p / 2) = 1 := by
+       ext
+-      simp [u, sq, hr]
+-    have heven : Even (p - 1) := Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2) ⟨0, rfl⟩
+-    obtain ⟨m, hm⟩ := heven
+-    have hpow : g ^ m = 1 := by
+-      rw [← hu2, ← pow_mul, two_mul, ← hm, ZMod.units_pow_card_sub_one_eq_one]
+-    have hdvd : orderOf g ∣ m := orderOf_dvd_of_pow_eq_one hpow
+-    rw [hord] at hdvd
+-    have hm_pos : 0 < m := by omega
+-    have hm_lt : m < p - 1 := by omega
+-    exact absurd (Nat.le_of_dvd hm_pos hdvd) (not_le_of_gt hm_lt)
++      have he := legendreSym.eq_pow p (g.val.val : ℤ)
++      rw [h1, Int.cast_one, Int.cast_natCast, ZMod.natCast_zmod_val] at he
++      rw [Units.val_pow_eq_pow_val, Units.val_one]
++      exact he.symm
++    have hdvd : p - 1 ∣ p / 2 := hord ▸ orderOf_dvd_of_pow_eq_one hpow
++    have := hp.out.two_le
++    have := Nat.le_of_dvd (by omega) hdvd
++    omega
+   · exact hm1
+ 
+ /-- Zolotarev's lemma: For an odd prime $p$ and any unit
+@@ -326,7 +295,6 @@
+ $(\mathbb{Z}/p\mathbb{Z})^\times$. -/
+ theorem zolotarev_lemma {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (a : (ZMod p)ˣ) :
+     legendreSym p (a.val.val : ℤ) = ((mulUnitsPerm p a).sign : ℤ) := by
+-  have : Fact (1 < p) := ⟨hp.out.one_lt⟩
+   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (ZMod p)ˣ)
+   obtain ⟨k, hk⟩ := hg a
+   have hord_pos : 0 < orderOf g := orderOf_pos g
+--- a/Papers/arxiv_2610_35990/QuadraticReciprocity.lean
++++ b/Papers/arxiv_2610_35990/QuadraticReciprocity.lean
+@@ -104,8 +104,7 @@
+   congr 1
+   ext i j
+   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, map_pow,
+-    vandermondeRoots_apply]
+-  rw [← pow_mul, ← pow_mul, mul_assoc]
++    vandermondeRoots_apply, pow_mul, mul_assoc]
+   rfl
+ 
+ /-- Intersection $\mathbb{Z} \cap q\mathbb{Z}[\zeta] = q\mathbb{Z}$: since the cyclotomic
+@@ -119,61 +118,35 @@
+       Ideal.span {((q : ℤ) : Algebra.adjoin ℤ ({ζ} : Set ℂ))}) ↔ (q : ℤ) ∣ n := by
+   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
+   rw [Ideal.mem_span_singleton]
+-  constructor
+-  · rintro ⟨y, hy⟩
+-    rcases eq_or_ne q 0 with rfl | hq0
+-    · have hy0 : (n : ℂ) = 0 := by simpa using congrArg Subtype.val hy
+-      exact zero_dvd_iff.mpr (Int.cast_eq_zero.mp hy0)
+-    · rcases eq_or_ne q 1 with rfl | hq1
+-      · simp
+-      · have : NeZero q := ⟨hq0⟩
+-        have : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr hq1
+-        have hy_mem : (y : ℂ) ∈ (Polynomial.aeval (R := ℤ) ζ).range := by
+-          rw [← Algebra.adjoin_singleton_eq_range_aeval ℤ ζ]
+-          exact y.2
+-        obtain ⟨f, hf⟩ := hy_mem
+-        have hf' : Polynomial.aeval ζ f = (y : ℂ) := hf
+-        have hy_coe : (n : ℂ) = (q : ℤ) * (y : ℂ) := congrArg Subtype.val hy
+-        have haeval : Polynomial.aeval ζ (Polynomial.C n - Polynomial.C (q : ℤ) * f) = 0 := by
+-          simp [hf', hy_coe]
+-        have hmonic : (Polynomial.cyclotomic p ℤ).Monic := Polynomial.cyclotomic.monic p ℤ
+-        have hirr : Irreducible (Polynomial.cyclotomic p ℚ) :=
+-          Polynomial.cyclotomic.irreducible_rat hp.pos
+-        have hroot : Polynomial.aeval ζ (Polynomial.cyclotomic p ℚ) = 0 := by
+-          rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, Polynomial.map_cyclotomic]
+-          exact hζ.isRoot_cyclotomic hp.pos
+-        have hmin_rat : minpoly ℚ ζ = Polynomial.cyclotomic p ℚ :=
+-          (minpoly.eq_of_irreducible_of_monic hirr hroot (Polynomial.cyclotomic.monic p ℚ)).symm
+-        have hdvd_rat :
+-            (Polynomial.cyclotomic p ℤ).map (algebraMap ℤ ℚ) ∣
+-              (Polynomial.C n - Polynomial.C (q : ℤ) * f).map (algebraMap ℤ ℚ) := by
+-          rw [Polynomial.map_cyclotomic, ← hmin_rat]
+-          refine minpoly.dvd ℚ ζ ?_
+-          rw [Polynomial.aeval_map_algebraMap]
+-          exact haeval
+-        have hdvd_int : Polynomial.cyclotomic p ℤ ∣ Polynomial.C n - Polynomial.C (q : ℤ) * f :=
+-          ((hmonic.isPrimitive).dvd_iff_fraction_map_dvd_fraction_map (K := ℚ)).mpr hdvd_rat
+-        obtain ⟨g, hg⟩ := hdvd_int
+-        let φ : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
+-        have hmap := congrArg (Polynomial.map φ) hg
+-        have hq_phi : φ (q : ℤ) = 0 := by simp [φ]
+-        simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, hq_phi,
+-          Polynomial.C_0, zero_mul, sub_zero] at hmap
+-        let Φ : (ZMod q)[X] := (Polynomial.cyclotomic p ℤ).map φ
+-        have hΦ_monic : Φ.Monic := hmonic.map φ
+-        have hΦ_deg : Φ.natDegree = p - 1 := by
+-          rw [hmonic.natDegree_map, Polynomial.natDegree_cyclotomic, Nat.totient_prime hp]
+-        have hg_zero : g.map φ = 0 := by
+-          by_contra hg_ne
+-          have hdeg : (Φ * g.map φ).natDegree = Φ.natDegree + (g.map φ).natDegree :=
+-            hΦ_monic.natDegree_mul' hg_ne
+-          rw [← hmap, Polynomial.natDegree_C, hΦ_deg] at hdeg
+-          have hp2 := hp.two_le
+-          omega
+-        rw [hg_zero, mul_zero, Polynomial.C_eq_zero] at hmap
+-        exact (ZMod.intCast_zmod_eq_zero_iff_dvd n q).mp hmap
+-  · rintro ⟨k, rfl⟩
+-    exact ⟨(k : R), by push_cast; rfl⟩
++  refine ⟨?_, fun ⟨k, hk⟩ ↦ ⟨(k : R), by rw [hk]; push_cast; rfl⟩⟩
++  rintro ⟨y, hy⟩
++  rcases eq_or_ne q 1 with rfl | hq1
++  · simp
++  have : Nontrivial (ZMod q) := ZMod.nontrivial_iff.mpr hq1
++  obtain ⟨f, hf⟩ : (y : ℂ) ∈ (aeval (R := ℤ) ζ).range :=
++    Algebra.adjoin_singleton_eq_range_aeval ℤ ζ ▸ y.2
++  have haeval : aeval ζ (C n - C (q : ℤ) * f) = 0 := by
++    have hy_coe : (n : ℂ) = (q : ℤ) * (y : ℂ) := congrArg Subtype.val hy
++    change aeval ζ f = (y : ℂ) at hf
++    simp [hf, hy_coe]
++  obtain ⟨g, hg⟩ : cyclotomic p ℤ ∣ C n - C (q : ℤ) * f := by
++    rw [cyclotomic_eq_minpoly hζ hp.pos]
++    exact minpoly.isIntegrallyClosed_dvd (hζ.isIntegral hp.pos) haeval
++  let φ : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
++  have hmap := congrArg (Polynomial.map φ) hg
++  have hq_phi : φ (q : ℤ) = 0 := by simp [φ]
++  simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, hq_phi,
++    C_0, zero_mul, sub_zero] at hmap
++  have hmonic : (cyclotomic p ℤ).Monic := cyclotomic.monic p ℤ
++  have hg_zero : g.map φ = 0 := by
++    by_contra hg_ne
++    have hdeg := (hmonic.map φ).natDegree_mul' hg_ne
++    rw [← hmap, natDegree_C, hmonic.natDegree_map, natDegree_cyclotomic, Nat.totient_prime hp]
++      at hdeg
++    have := hp.two_le
++    omega
++  rw [hg_zero, mul_zero, C_eq_zero] at hmap
++  exact (ZMod.intCast_zmod_eq_zero_iff_dvd n q).mp hmap
+ 
+ /-- Frobenius congruence in $\mathbb{Z}[\zeta]$: for prime $q$,
+ $\det(\sigma(V)) \equiv \det(V)^q \pmod{q\mathbb{Z}[\zeta]}$. -/
+@@ -184,43 +157,32 @@
+   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
+   let I : Ideal R := Ideal.span {((q : ℤ) : R)}
+   have hchar : CharP (R ⧸ I) q := by
+-    constructor
+-    intro m
+-    have hm : (m : R) = ((m : ℤ) : R) := (Int.cast_natCast m).symm
+-    rw [← map_natCast (Ideal.Quotient.mk I), Ideal.Quotient.eq_zero_iff_mem]
+-    change (m : R) ∈ Ideal.span {((q : ℤ) : R)} ↔ q ∣ m
+-    rw [hm, int_cast_mem_ideal_span_iff_dvd hp hζ (m : ℤ), Int.ofNat_dvd]
++      constructor
++      intro m
++      rw [← map_natCast (Ideal.Quotient.mk I), Ideal.Quotient.eq_zero_iff_mem, ← Int.cast_natCast m,
++        int_cast_mem_ideal_span_iff_dvd hp hζ (m : ℤ), Int.ofNat_dvd]
+   rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, sub_eq_zero]
+   let mk : R →+* R ⧸ I := Ideal.Quotient.mk I
+   let fr : R →+* R ⧸ I := (frobenius (R ⧸ I) q).comp mk
+   have hfr_apply : ∀ x : R, fr x = mk x ^ q := fun x ↦ frobenius_def q (mk x)
+-  have hmat :
+-      mk.mapMatrix
+-          (Matrix.of fun i j : Fin p ↦
+-            (⟨ζ, Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ (q * (i.1 + 1) * j.1)) =
+-        fr.mapMatrix
+-          (Matrix.of fun i j : Fin p ↦
+-            (⟨ζ, Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ ((i.1 + 1) * j.1)) := by
++  have hmat : mk.mapMatrix (Matrix.of fun i j : Fin p ↦ (⟨ζ,
++    Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ (q * (i.1 + 1) * j.1)) =
++      fr.mapMatrix (Matrix.of fun i j : Fin p ↦ (⟨ζ,
++        Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ ((i.1 + 1) * j.1)) := by
+     ext i j
+-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, map_pow, hfr_apply]
+-    rw [← pow_mul]
+-    congr 1
++    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, map_pow, hfr_apply,
++      pow_mul]
+     ring
+   calc
+     mk (detVPowInAdjoin p q ζ)
+-      = Matrix.det
+-          (mk.mapMatrix
+-            (Matrix.of fun i j : Fin p ↦
+-              (⟨ζ, Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ (q * (i.1 + 1) * j.1))) :=
+-          RingHom.map_det mk _
+-    _ = Matrix.det
+-          (fr.mapMatrix
+-            (Matrix.of fun i j : Fin p ↦
+-              (⟨ζ, Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ ((i.1 + 1) * j.1))) := by
+-          rw [hmat]
++      = Matrix.det (mk.mapMatrix (Matrix.of fun i j : Fin p ↦ (⟨ζ,
++          Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ (q * (i.1 + 1) * j.1))) :=
++            RingHom.map_det mk _
++    _ = Matrix.det (fr.mapMatrix (Matrix.of fun i j : Fin p ↦ (⟨ζ,
++        Algebra.self_mem_adjoin_singleton ℤ ζ⟩ : R) ^ ((i.1 + 1) * j.1))) := by
++      rw [hmat]
+     _ = fr (detVInAdjoin p ζ) := (RingHom.map_det fr _).symm
+-    _ = mk (detVInAdjoin p ζ ^ q) := by
+-          rw [hfr_apply, map_pow]
++    _ = mk (detVInAdjoin p ζ ^ q) := by rw [hfr_apply, map_pow]
+ 
+ /-- Equation: for distinct odd primes $p$ and $q$,
+ $\left(\frac{q}{p}\right) \equiv \det(V)^{q - 1} \pmod{q\mathbb{Z}[\zeta]}$. -/
+@@ -230,81 +192,42 @@
+       Ideal.span {((q : ℤ) : Algebra.adjoin ℤ ({ζ} : Set ℂ))} := by
+   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
+   let I : Ideal R := Ideal.span {((q : ℤ) : R)}
+-  have hq_mod : (q : ZMod p) ≠ 0 := by
+-    intro h0
+-    have hdvd : p ∣ q := (ZMod.natCast_eq_zero_iff q p).mp h0
+-    exact hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp hdvd)
+-  have hq_mod' : ((q : ℤ) : ZMod p) ≠ 0 := by
+-    simpa using hq_mod
+-  have hdet_eq :
+-      detVPowInAdjoin p q ζ = ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ := by
++  let d : R := detVInAdjoin p ζ
++  let s : R := ((legendreSym p q : ℤ) : R)
++  let lhs : R := s - d ^ (q - 1)
++  let c : ℤ := (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ) ^ p
++  have hq_mod : (q : ZMod p) ≠ 0 :=
++    (ZMod.natCast_eq_zero_iff q p).not.mpr fun h ↦
++      hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp h)
++  have hq_mod' : ((q : ℤ) : ZMod p) ≠ 0 := by simpa using hq_mod
++  have hdet_eq : detVPowInAdjoin p q ζ = s * d := by
+     apply Subtype.val_injective
+-    push_cast
++    push_cast [s, d]
+     rw [coe_detVPowInAdjoin, coe_detVInAdjoin, det_vandermondeRoots_pow hζ q hq_mod,
+       zolotarev_lemma_int hp2 hq_mod']
+     simp
+-  let c : ℤ := (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ) ^ p
+-  have hdet_sq : detVInAdjoin p ζ ^ 2 = ((c : ℤ) : R) := by
++  have hdet_sq : d ^ 2 = (c : R) := by
+     apply Subtype.val_injective
+-    push_cast
+-    rw [coe_detVInAdjoin, det_vandermondeRoots_sq (hp.out.odd_of_ne_two hp2) hζ]
+-    simp [c]
+-  have hfrob :
+-      ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q ∈ I := by
+-    rw [← hdet_eq]
+-    exact detVPowInAdjoin_sub_detV_pow_mem_span hp.out hζ
+-  have hq1 : 1 ≤ q := hq.out.one_lt.le
+-  have hmul_det :
+-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R) ∈ I := by
+-    have hpow_eq :
+-        detVInAdjoin p ζ ^ (q - 1) * detVInAdjoin p ζ ^ 2 =
+-          detVInAdjoin p ζ ^ q * detVInAdjoin p ζ := by
+-      rw [← pow_add, ← pow_succ]
+-      congr 1
+-      omega
+-    have heq :
+-        (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R) =
+-          (((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q) *
+-            detVInAdjoin p ζ := by
+-      calc
+-        (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) * ((c : ℤ) : R)
+-          = (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
+-              detVInAdjoin p ζ ^ 2 := by rw [hdet_sq]
+-        _ = ((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ ^ 2 -
+-              detVInAdjoin p ζ ^ (q - 1) * detVInAdjoin p ζ ^ 2 := sub_mul _ _ _
+-        _ = ((legendreSym p q : ℤ) : R) * (detVInAdjoin p ζ * detVInAdjoin p ζ) -
+-              detVInAdjoin p ζ ^ q * detVInAdjoin p ζ := by rw [hpow_eq, sq]
+-        _ = (((legendreSym p q : ℤ) : R) * detVInAdjoin p ζ - detVInAdjoin p ζ ^ q) *
+-              detVInAdjoin p ζ := by ring
+-    rw [heq]
+-    exact Ideal.mul_mem_right _ I hfrob
++    simp [d, c, coe_detVInAdjoin, det_vandermondeRoots_sq (hp.out.odd_of_ne_two hp2) hζ]
++  have hmul_c : lhs * (c : R) ∈ I := by
++    have hfrob : s * d - d ^ q ∈ I := hdet_eq ▸ detVPowInAdjoin_sub_detV_pow_mem_span hp.out hζ
++    have hpow : d ^ (q - 1) * d = d ^ q := by
++      rw [← pow_succ, Nat.sub_add_cancel hq.out.pos]
++    have heq : lhs * (c : R) = (s * d - d ^ q) * d := by
++      rw [← hdet_sq, sq, ← mul_assoc, sub_mul, hpow]
++    exact heq ▸ I.mul_mem_right d hfrob
+   have hcop : IsCoprime c (q : ℤ) := by
+     have hpq_cop : IsCoprime (p : ℤ) (q : ℤ) :=
+       Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp.out hq.out).mpr hpq)
+     have hneg1 : IsCoprime (-1 : ℤ) (q : ℤ) := ⟨-1, 0, by ring⟩
+-    exact IsCoprime.mul_left (hneg1.pow_left) (hpq_cop.pow_left)
++    exact IsCoprime.mul_left hneg1.pow_left hpq_cop.pow_left
+   obtain ⟨u, v, huv⟩ := hcop
+-  have hbezout : ((u : ℤ) : R) * ((c : ℤ) : R) = 1 - ((v : ℤ) : R) * ((q : ℤ) : R) := by
+-    have huvR : ((u * c + v * (q : ℤ) : ℤ) : R) = (1 : R) := by
+-      rw [huv, Int.cast_one]
+-    push_cast at huvR
+-    linear_combination huvR
+-  have hq_mem : ((q : ℤ) : R) ∈ I := Ideal.subset_span rfl
+-  have h1 :
+-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
+-        (((u : ℤ) : R) * ((c : ℤ) : R)) ∈ I := by
+-    rw [← mul_assoc, mul_comm (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)),
+-      mul_assoc]
+-    exact Ideal.mul_mem_left I _ hmul_det
+-  rw [hbezout, mul_sub, mul_one] at h1
+-  have h2 :
+-      (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) *
+-        (((v : ℤ) : R) * ((q : ℤ) : R)) ∈ I := by
+-    rw [← mul_assoc]
+-    exact Ideal.mul_mem_left I _ hq_mem
+-  have hsub : ((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1) ∈ I := by
+-    simpa using I.add_mem h1 h2
+-  exact hsub
++  have huvR : (u : R) * (c : R) + (v : R) * ((q : ℤ) : R) = 1 := by exact_mod_cast huv
++  have heq : lhs = (u : R) * (lhs * (c : R)) + (lhs * (v : R)) * ((q : ℤ) : R) := by
++    linear_combination -lhs * huvR
++  change lhs ∈ I
++  rw [heq]
++  exact I.add_mem (I.mul_mem_left _ hmul_c) (I.mul_mem_left _ (Ideal.subset_span rfl))
+ 
+ /-- Equation: for distinct odd primes $p$ and $q$,
+ $\det(V)^{q - 1} \equiv (-1)^{(p - 1)(q - 1)/4}\left(\frac{p}{q}\right)
+@@ -336,7 +259,6 @@
+     rw [hk, Int.cast_mul]
+     exact Ideal.mul_mem_right _ I (Ideal.subset_span rfl)
+   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+-  push_cast
+   dsimp [c]
+   push_cast
+   have hexp_eq : ((p - 1) / 2) * ((q - 1) / 2) = (p - 1) * (q - 1) / 4 := by
+@@ -345,32 +267,24 @@
+     have ha' : (p - 1) / 2 = a := by omega
+     have hb' : (q - 1) / 2 = b := by omega
+     have hab : (p - 1) * (q - 1) = (a * b) * 4 := by
+-      have hp1 : p - 1 = 2 * a := by omega
+-      have hq1 : q - 1 = 2 * b := by omega
+-      rw [hp1, hq1]
+-      ring
++      rw [show p - 1 = 2 * a by omega, show q - 1 = 2 * b by omega] ; ring
+     rw [ha', hb', hab, Nat.mul_div_cancel _ (by omega)]
+-  have hq_half : (q - 1) / 2 = q / 2 := by
+-    obtain ⟨b, hb⟩ := hq.out.odd_of_ne_two hq2
+-    omega
++  have hq_half : (q - 1) / 2 = q / 2 := by omega
+   have hp_zmod : ((p : ℤ) : ZMod q) = (p : ZMod q) := Int.cast_natCast p
+   rw [mul_pow, ← pow_mul, ← pow_mul, hexp_eq, mul_comm p ((q - 1) / 2), pow_mul, hq_half,
+     ← hp_zmod, ← legendreSym.eq_pow (p := q) (p : ℤ)]
+   have hp_odd : Odd p := hp.out.odd_of_ne_two hp2
+-  have hleg_pow : (legendreSym q (p : ℤ)) ^ p = legendreSym q (p : ℤ) := by
++  have hleg_pow : legendreSym q p ^ p = legendreSym q p := by
+     by_cases hpq : p = q
+     · subst hpq
+-      rw [legendreSym.mod p (p : ℤ), Int.emod_self, legendreSym.at_zero,
+-        zero_pow hp.out.ne_zero]
++      rw [legendreSym.mod p p, Int.emod_self, legendreSym.at_zero, zero_pow hp.out.ne_zero]
+     · have hp_mod : ((p : ℤ) : ZMod q) ≠ 0 := by
+-        intro h0
+-        have hdvd : q ∣ p := (ZMod.natCast_eq_zero_iff p q).mp (by simpa using h0)
++        intro h0; have hdvd : q ∣ p := (ZMod.natCast_eq_zero_iff p q).mp (by simpa using h0)
+         exact hpq ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp hdvd).symm
+-      rcases legendreSym.eq_one_or_neg_one (p := q) hp_mod with h1 | hm1
++      rcases legendreSym.eq_one_or_neg_one q hp_mod with h1 | hm1
+       · rw [h1, one_pow]
+       · rw [hm1, hp_odd.neg_one_pow]
+-  have hleg_pow_zmod :
+-      ((legendreSym q (p : ℤ) : ZMod q)) ^ p = (legendreSym q (p : ℤ) : ZMod q) := by
++  have hleg_pow_zmod : ((legendreSym q p : ZMod q)) ^ p = (legendreSym q p : ZMod q) := by
+     rw [← Int.cast_pow, hleg_pow]
+   rw [hleg_pow_zmod, sub_self]
+ 
+@@ -384,47 +298,29 @@
+   have hζ : IsPrimitiveRoot ζ p := isPrimitiveRoot_zeta hp.out.ne_zero
+   let R := Algebra.adjoin ℤ ({ζ} : Set ℂ)
+   let I : Ideal R := Ideal.span {((q : ℤ) : R)}
+-  have h2 : ((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1) ∈ I :=
+-    legendreSym_congr_detV_pow hp2 hpq hζ
+-  have h3 :
+-      detVInAdjoin p ζ ^ (q - 1) -
+-        (((-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ) : R) ∈ I :=
+-    detV_pow_congr_legendreSym hp2 hq2 hζ
+-  have hsum :
+-      (((legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ)) : R) ∈ I := by
+-    have heq :
+-        (((legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ)) : R) =
+-          (((legendreSym p q : ℤ) : R) - detVInAdjoin p ζ ^ (q - 1)) +
+-            (detVInAdjoin p ζ ^ (q - 1) -
+-              (((-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p : ℤ) : R)) := by
+-      push_cast
+-      ring
+-    rw [heq]
+-    exact I.add_mem h2 h3
+-  have hdvd : (q : ℤ) ∣ legendreSym p q - (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) * legendreSym q p :=
+-    (int_cast_mem_ideal_span_iff_dvd hp.out hζ _).mp hsum
++  let a : ℤ := legendreSym p q
++  let s : ℤ := (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4)
++  let b : ℤ := s * legendreSym q p
++  have hsum : ((a - b : ℤ) : R) ∈ I := by
++    have hadd := I.add_mem (legendreSym_congr_detV_pow hp2 hpq hζ)
++      (detV_pow_congr_legendreSym hp2 hq2 hζ)
++    simpa [a, b, s, sub_add_sub_cancel] using hadd
++  have hdvd : (q : ℤ) ∣ a - b := (int_cast_mem_ideal_span_iff_dvd hp.out hζ _).mp hsum
+   have hq_mod : ((q : ℤ) : ZMod p) ≠ 0 := by
+-    intro h0
+-    have hdvd_pq : p ∣ q := (ZMod.natCast_eq_zero_iff q p).mp (by simpa using h0)
+-    exact hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp hdvd_pq)
++    simpa [ZMod.natCast_eq_zero_iff] using
++      fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp h)
+   have hp_mod : ((p : ℤ) : ZMod q) ≠ 0 := by
+-    intro h0
+-    have hdvd_qp : q ∣ p := (ZMod.natCast_eq_zero_iff p q).mp (by simpa using h0)
+-    exact hpq ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp hdvd_qp).symm
+-  have hleg_qp : legendreSym p q = 1 ∨ legendreSym p q = -1 :=
+-    legendreSym.eq_one_or_neg_one (p := p) hq_mod
+-  have hleg_pq : legendreSym q p = 1 ∨ legendreSym q p = -1 :=
+-    legendreSym.eq_one_or_neg_one (p := q) hp_mod
+-  have hsign : (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) = 1 ∨ (-1 : ℤ) ^ ((p - 1) * (q - 1) / 4) = -1 :=
+-    neg_one_pow_eq_or ℤ ((p - 1) * (q - 1) / 4)
+-  have hq3 : (3 : ℤ) ≤ q := by
+-    have := hq.out.two_le
++    simpa [ZMod.natCast_eq_zero_iff] using
++      fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp h).symm
++  have ha1 : |a| = 1 := by
++    rcases legendreSym.eq_one_or_neg_one (p := p) hq_mod with h | h <;> simp [a, h]
++  have hb1 : |b| = 1 := by
++    rcases legendreSym.eq_one_or_neg_one (p := q) hp_mod with h | h <;>
++      simp [b, s, h]
++  have hq3 : (3 : ℤ) ≤ q := by have := hq.out.two_le; omega
++  have habs : |a - b| < (q : ℤ) := by
++    have htri := abs_sub a b
+     omega
+-  obtain ⟨k, hk⟩ := hdvd
+-  rcases hleg_qp with hqp | hqp <;>
+-    rcases hleg_pq with hpq' | hpq' <;>
+-    rcases hsign with hs | hs <;>
+-    rw [hqp, hpq', hs] at hk ⊢ <;>
+-    (rcases lt_trichotomy k 0 with hkneg | rfl | hkpos <;> nlinarith)
++  exact sub_eq_zero.mp (Int.eq_zero_of_abs_lt_dvd hdvd habs)
+ 
+ end Papers.arxiv_2610_35990

@@ -14,3 +14,10 @@ build/
 *.fls
 .DS_Store
 Thumbs.db
+.lake/
+*.olean
+*.olean.*
+*.ilean
+hf_cache/
+*.safetensors
+*.gguf

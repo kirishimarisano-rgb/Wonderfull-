@@ -1,0 +1,23 @@
+{
+  "model": "Goedel-LM/Goedel-Prover-V2-8B",
+  "quantization": "fp8",
+  "load_sec": 142.1,
+  "gen_sec": 50.0,
+  "gen_tokens": 24623,
+  "decode_tok_per_sec": 492.8,
+  "total_samples": 48,
+  "unique_shorter": 11,
+  "kernel_valid": 0,
+  "pareto_valid": 0,
+  "decls_compressed": 0,
+  "total_tokens_saved": 0,
+  "per_decl_saved": {},
+  "verify_sec": 0.8,
+  "sample_errors": [
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:23:16: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints",
+    "sum_Ico_one_sub: Papers/arxiv_2610_35990/Vandermonde.lean:20:16: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints",
+    "sign_mulZModPerm_eq_sign_mulUnitsPerm: Papers/arxiv_2610_35990/Zolotarev.lean:6:81: error(lean.invalidField): Invalid field `subtype`: The environment does not contain `Equiv.subt",
+    "sign_mulZModPerm_eq_sign_mulUnitsPerm: Papers/arxiv_2610_35990/Zolotarev.lean:5:97: error: Insufficient number of fields for `\u27e8...\u27e9` constructor: Constructor `Eq.refl` does not ha",
+    "sign_mulZModPerm_eq_sign_mulUnitsPerm: Papers/arxiv_2610_35990/Zolotarev.lean:5:65: error(lean.unknownIdentifier): Unknown constant `Equiv.subtypeUnits`"
+  ]
+}
