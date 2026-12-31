@@ -24,13 +24,13 @@ namespace CyclicUnfolding
 /-- Rolle's theorem on an interval of any kind. -/
 theorem rolle {I : Set ℝ} (hI : I.OrdConnected) {φ φ' : ℝ → ℝ}
     (h : ∀ x ∈ I, HasDerivWithinAt φ (φ' x) I x) {x y : ℝ} (hx : x ∈ I) (hy : y ∈ I) (hxy : x < y)
-    (e : φ x = φ y) : ∃ z ∈ I, x < z ∧ z < y ∧ φ' z = 0 := by
+    (e : φ x = φ y) : ∃ z ∈ interior I, x < z ∧ z < y ∧ φ' z = 0 := by
   have sub : Icc x y ⊆ I := hI.out hx hy
   obtain ⟨z, hz, h0⟩ := exists_hasDerivAt_eq_zero (f' := φ') hxy
     (fun z hz => ((h z (sub hz)).continuousWithinAt).mono sub) e
     (fun z hz => (h z (sub (Ioo_subset_Icc_self hz))).hasDerivAt
       (Filter.mem_of_superset (Icc_mem_nhds hz.1 hz.2) sub))
-  exact ⟨z, sub (Ioo_subset_Icc_self hz), hz.1, hz.2, h0⟩
+  exact ⟨z, interior_maximal (Ioo_subset_Icc_self.trans sub) isOpen_Ioo hz, hz.1, hz.2, h0⟩
 
 /-- The hypotheses of Theorem 2, with the derivatives as explicit functions. No continuity of the
 third derivatives is needed. -/
@@ -48,6 +48,19 @@ structure MonotoneECT (I : Set ℝ) (f f₁ f₂ f₃ g g₁ g₂ g₃ : ℝ →
   g₂_ne : ∀ x ∈ I, g₂ x ≠ 0
   wronskian_ne : ∀ x ∈ I, f₂ x * g₃ x - f₃ x * g₂ x ≠ 0
 
+/-- The part of the hypotheses that gives all ordered quadruples the same orientation. The two
+nonvanishing conditions are needed only in the interior of the interval. -/
+structure ChebyshevCurve (I : Set ℝ) (f f₁ f₂ f₃ g g₁ g₂ g₃ : ℝ → ℝ) : Prop where
+  conn : I.OrdConnected
+  df : ∀ x ∈ I, HasDerivWithinAt f (f₁ x) I x
+  df₁ : ∀ x ∈ I, HasDerivWithinAt f₁ (f₂ x) I x
+  df₂ : ∀ x ∈ I, HasDerivWithinAt f₂ (f₃ x) I x
+  dg : ∀ x ∈ I, HasDerivWithinAt g (g₁ x) I x
+  dg₁ : ∀ x ∈ I, HasDerivWithinAt g₁ (g₂ x) I x
+  dg₂ : ∀ x ∈ I, HasDerivWithinAt g₂ (g₃ x) I x
+  f₂_ne : ∀ x ∈ interior I, f₂ x ≠ 0
+  wronskian_ne : ∀ x ∈ interior I, f₂ x * g₃ x - f₃ x * g₂ x ≠ 0
+
 /-- The point `(α x, β f x, γ g x)` of the scaled curve. -/
 noncomputable def crv (α β γ : ℝ) (f g : ℝ → ℝ) (x : ℝ) : E3 := !₂[α * x, β * f x, γ * g x]
 
@@ -60,11 +73,16 @@ theorem vol_crv (α β γ : ℝ) (f g : ℝ → ℝ) (x y z u : ℝ) :
 
 variable {I : Set ℝ} {f f₁ f₂ f₃ g g₁ g₂ g₃ : ℝ → ℝ}
 
+theorem MonotoneECT.chebyshevCurve (H : MonotoneECT I f f₁ f₂ f₃ g g₁ g₂ g₃) :
+    ChebyshevCurve I f f₁ f₂ f₃ g g₁ g₂ g₃ :=
+  ⟨H.conn, H.df, H.df₁, H.df₂, H.dg, H.dg₁, H.dg₂, fun x hx => H.f₂_ne x (interior_subset hx),
+    fun x hx => H.wronskian_ne x (interior_subset hx)⟩
+
 /-- Three points of the graph of a function with nonvanishing second derivative are not
 collinear. -/
 theorem planar_ne_zero (hI : I.OrdConnected) (df : ∀ x ∈ I, HasDerivWithinAt f (f₁ x) I x)
-    (df₁ : ∀ x ∈ I, HasDerivWithinAt f₁ (f₂ x) I x) (h2 : ∀ x ∈ I, f₂ x ≠ 0) {x y z : ℝ}
-    (hx : x ∈ I) (hy : y ∈ I) (hz : z ∈ I) (hxy : x < y) (hyz : y < z) :
+    (df₁ : ∀ x ∈ I, HasDerivWithinAt f₁ (f₂ x) I x) (h2 : ∀ x ∈ interior I, f₂ x ≠ 0)
+    {x y z : ℝ} (hx : x ∈ I) (hy : y ∈ I) (hz : z ∈ I) (hxy : x < y) (hyz : y < z) :
     (y - x) * (f z - f x) - (f y - f x) * (z - x) ≠ 0 := by
   intro h
   have d (s : ℝ) (hs : s ∈ I) : HasDerivWithinAt
@@ -78,13 +96,14 @@ theorem planar_ne_zero (hI : I.OrdConnected) (df : ∀ x ∈ I, HasDerivWithinAt
     ((df₁ s hs).const_mul (y - x)).sub_const _
   obtain ⟨p, hp, _, p2, p0⟩ := rolle hI d hx hy hxy (by ring)
   obtain ⟨q, hq, q1, _, q0⟩ := rolle hI d hy hz hyz (by rw [h]; ring)
-  obtain ⟨r, hr, _, _, r0⟩ := rolle hI d1 hp hq (p2.trans q1) (by rw [p0, q0])
+  obtain ⟨r, hr, _, _, r0⟩ := rolle hI d1 (interior_subset hp) (interior_subset hq)
+    (p2.trans q1) (by rw [p0, q0])
   exact h2 r hr ((mul_eq_zero.1 r0).resolve_left (by linarith : (0 : ℝ) < y - x).ne')
 
 /-- Four points of the curve are never coplanar. -/
-theorem MonotoneECT.vol_ne_zero (H : MonotoneECT I f f₁ f₂ f₃ g g₁ g₂ g₃) {α β γ : ℝ} (hα : α ≠ 0)
-    (hβ : β ≠ 0) (hγ : γ ≠ 0) {x y z u : ℝ} (hx : x ∈ I) (hy : y ∈ I) (hz : z ∈ I) (hu : u ∈ I)
-    (hxy : x < y) (hyz : y < z) (hzu : z < u) :
+theorem ChebyshevCurve.vol_ne_zero (H : ChebyshevCurve I f f₁ f₂ f₃ g g₁ g₂ g₃) {α β γ : ℝ}
+    (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0) {x y z u : ℝ} (hx : x ∈ I) (hy : y ∈ I) (hz : z ∈ I)
+    (hu : u ∈ I) (hxy : x < y) (hyz : y < z) (hzu : z < u) :
     vol (crv α β γ f g x) (crv α β γ f g y) (crv α β γ f g z) (crv α β γ f g u) ≠ 0 := by
   rw [vol_crv]
   refine mul_ne_zero (mul_ne_zero (mul_ne_zero hα hβ) hγ) fun h => ?_
@@ -106,15 +125,21 @@ theorem MonotoneECT.vol_ne_zero (H : MonotoneECT I f f₁ f₂ f₃ g g₁ g₂ 
   obtain ⟨q, hq, q1, q2, q0⟩ := rolle H.conn d hy hz hyz (by simp only [hk1, hk2, hk3]; ring)
   obtain ⟨r, hr, r1, _, r0⟩ := rolle H.conn d hz hu hzu
     (by rw [h]; simp only [hk1, hk2, hk3]; ring)
-  obtain ⟨a, ha, _, a2, a0⟩ := rolle H.conn d1 hp hq (p2.trans q1) (by rw [p0, q0])
-  obtain ⟨b, hb, b1, _, b0⟩ := rolle H.conn d1 hq hr (q2.trans r1) (by rw [q0, r0])
+  obtain ⟨a, ha, _, a2, a0⟩ := rolle H.conn d1 (interior_subset hp) (interior_subset hq)
+    (p2.trans q1) (by rw [p0, q0])
+  obtain ⟨b, hb, b1, _, b0⟩ := rolle H.conn d1 (interior_subset hq) (interior_subset hr)
+    (q2.trans r1) (by rw [q0, r0])
   -- the quotient `g'' / f''` takes the same value at `a` and `b`
-  have d2 (s : ℝ) (hs : s ∈ I) : HasDerivWithinAt (fun s => g₂ s / f₂ s)
-      ((g₃ s * f₂ s - g₂ s * f₃ s) / f₂ s ^ 2) I s := (H.dg₂ s hs).div (H.df₂ s hs) (H.f₂_ne s hs)
-  have quot {s : ℝ} (hs : s ∈ I) (h0 : f₂ s * k2 + g₂ s * k3 = 0) : g₂ s / f₂ s = -k2 / k3 := by
+  have d2 (s : ℝ) (hs : s ∈ interior I) : HasDerivWithinAt (fun s => g₂ s / f₂ s)
+      ((g₃ s * f₂ s - g₂ s * f₃ s) / f₂ s ^ 2) (interior I) s :=
+    ((H.dg₂ s (interior_subset hs)).mono interior_subset).div
+      ((H.df₂ s (interior_subset hs)).mono interior_subset) (H.f₂_ne s hs)
+  have quot {s : ℝ} (hs : s ∈ interior I) (h0 : f₂ s * k2 + g₂ s * k3 = 0) :
+      g₂ s / f₂ s = -k2 / k3 := by
     rw [div_eq_div_iff (H.f₂_ne s hs) k3_ne]; linarith
-  obtain ⟨c, hc, _, _, c0⟩ := rolle H.conn d2 ha hb (a2.trans b1)
-    (by rw [quot ha a0, quot hb b0])
+  have hc : (interior I).OrdConnected := (Convex.interior H.conn.convex).ordConnected
+  obtain ⟨c, hc, _, _, c0⟩ := rolle hc d2 ha hb (a2.trans b1) (by rw [quot ha a0, quot hb b0])
+  rw [interior_interior] at hc
   refine H.wronskian_ne c hc ?_
   have := (div_eq_zero_iff.1 c0).resolve_right (pow_ne_zero 2 (H.f₂_ne c hc))
   linarith
@@ -136,7 +161,7 @@ theorem exists_sign {X : Type*} [TopologicalSpace X] {S : Set X} (hS : IsPreconn
   exact h0 r hr hr0
 
 /-- All ordered quadruples of points of the curve have the same orientation. -/
-theorem MonotoneECT.exists_orientation (H : MonotoneECT I f f₁ f₂ f₃ g g₁ g₂ g₃) {α β γ : ℝ}
+theorem ChebyshevCurve.exists_orientation (H : ChebyshevCurve I f f₁ f₂ f₃ g g₁ g₂ g₃) {α β γ : ℝ}
     (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0) : ∃ ε : ℝ, ε ≠ 0 ∧ ∀ x ∈ I, ∀ y ∈ I, ∀ z ∈ I, ∀ u ∈ I,
       x < y → y < z → z < u → 0 < ε * vol (crv α β γ f g x) (crv α β γ f g y) (crv α β γ f g z)
         (crv α β γ f g u) := by

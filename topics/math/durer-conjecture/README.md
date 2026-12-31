@@ -15,7 +15,7 @@ files_uploaded: true
 >
 > **這個猜想已在 2026-11-27 被 Barish 推翻**（276 個頂點的反例，Lean 4 形式化）。本專案的定理談的是特定多面體族，不受影響。出處見 [`docs/LITERATURE_CHECK_2026-12-31.md`](docs/LITERATURE_CHECK_2026-12-31.md)。
 
-## 主要成果（定理 1、2 有 Lean 驗證；其餘 AI 複查過，尚未人工審查）
+## 主要成果（定理 1、2 和半圈螺旋線有 Lean 驗證；其餘 AI 複查過，尚未人工審查）
 論文的貢獻是「雙漢米爾頓展開」（沿一條路徑剪開，面也排成一條鏈）。這些多面體有無重疊展開這件事本身是已知結果的推論。
 
 2026-12-31 複查時更正了 9 處錯誤，見 [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md)。
@@ -23,7 +23,7 @@ files_uploaded: true
 - **定理 1**：三維循環多胞體的展開定理。**已由 Lean 4 完整驗證**（2026-12-31，見 [`lean/`](lean/README.md)），另有區間算術驗證和 2,000 個例子的檢驗
 - **定理 2**：ECT 曲線族的展開。**已由 Lean 4 完整驗證**，包含推論的五個曲線族（2026-12-31，見 [`lean/`](lean/README.md)），另有 1,500 個例子的檢驗
 - **定理 3**：同一種剪法在仿射變換下會失敗，整數反例 n=4（最小）和 n=5（另寫了一支不共用程式碼的獨立驗證器）
-- 半圈螺旋線：20 區間 Lipschitz 解析證明，加上 1,000 個例子的檢驗
+- **半圈螺旋線**（論文的定理 3）：**已由 Lean 4 完整驗證**，包含扇角上界 π/2 + arctan(cπ/2R)（2026-12-31，見 [`lean/`](lean/README.md)），另有 1,000 個例子的檢驗
 - **凸角錐、V=4、V=5**：必有無重疊展開（附證明，都是文獻已知結果）
 - 已整理出一般性證明的四大障礙（[`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md)）
 - 有可直接編譯的 LaTeX 論文手稿
@@ -46,7 +46,7 @@ files_uploaded: true
 | `src/verify_all_paper_claims.mjs`, `certify_cyclic_theorem.mjs`, `certify_ect_and_affine.mjs`, `certify_affine_counterexample.mjs` | [`src/`](src/) | 定理認證與獨立驗證器 |
 | `src/experiments.mjs`, `proof_attack.mjs`, `discovery_hunt.mjs`, `hunt_isolated.mjs`, `hunt_discoveries_v2.mjs` | [`src/`](src/) | 實驗與探索腳本 |
 | `tests/verify_engine.mjs` | [`tests/`](tests/) | 引擎單元測試；`verify_proofs.mjs`（2026-12-31 新增）檢查證明和程式一致 |
-| （2026-12-31 新增） | [`lean/`](lean/README.md) | 定理 1、2 的 Lean 4 形式化驗證；`tests/sanity_lean_statement.py` 和 `tests/sanity_lean_theorem2.py` 另外檢查 Lean 的定義 |
+| （2026-12-31 新增） | [`lean/`](lean/README.md) | 定理 1、2 和半圈螺旋線的 Lean 4 形式化驗證；`tests/sanity_lean_*.py` 另外檢查 Lean 的定義 |
 | `results/*.json`（7 個） | [`results/`](results/) | 認證與實驗數據 |
 | `results/*.svg`（10 個） | [`results/`](results/) | 展開圖 |
 
@@ -69,7 +69,8 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 ## 矛盾 / 待驗證
 - 定理 1 的論文證明已換成 Lean 驗證過的新證明（2026-12-31）。原本的證明（Crofton 單調性＋區間算術）移到 [`paper/archive/`](paper/archive/theorem1_original_proof.tex)，它本身沒有被 Lean 檢查。
 - 定理 2 的論文證明也換成 Lean 驗證過的新證明（2026-12-31，Rolle 定理＋凸鏈收縮）。原本的證明（Pólya 定理＋Crofton 單調性）移到 [`paper/archive/`](paper/archive/theorem2_original_proof.tex)，它本身沒有被 Lean 檢查。
-- 論文的定理 3（半圈螺旋線）仍使用 Crofton 單調性（論文的引理 3），沒有形式化。
+- 論文的定理 3（半圈螺旋線）已由 Lean 驗證，但用的是另一種證明（凸鏈收縮，論文的引理 5）。**論文裡定理 3 的證明（Crofton 單調性，引理 3）還沒換掉，本身沒有被 Lean 檢查**；論文裡「定理 3 沒有形式化」那句也還沒更新。
+- 「推論」數值上半圈螺旋線的扇角上確界是 90°，比論文的上界小，還沒有證明。
 - 其餘「定理」經過一次 AI 複查，還沒有人工審查。文獻查過一次，沒找到定理 1 到 3 的更早證明，但不能保證沒有。
 - 定理編號不一致：本 README 和 `ECT_AND_AFFINE_THEOREMS.md` 的定理 3 是仿射反例，論文裡是定理 4（論文的定理 3 是半圈螺旋線）。
 - 仿射反例只否定「沿曲線剪開」這一種剪法，和 Barish 推翻 Dürer 猜想的反例無關。
@@ -85,5 +86,6 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 - [x] 把新證明寫進論文，取代數值認證（2026-12-31）
 - [x] 用 Lean 4 驗證定理 2 和它的推論（2026-12-31）
 - [x] 把定理 2 的新證明寫進論文（2026-12-31）
-- [ ] 用 Lean 4 驗證論文的定理 3（半圈螺旋線）
+- [x] 用 Lean 4 驗證論文的定理 3（半圈螺旋線）（2026-12-31）
+- [ ] 把定理 3 的新證明寫進論文
 - [ ] 請人審查
