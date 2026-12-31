@@ -1,6 +1,8 @@
 # 三維循環多胞體之動差曲線漢米爾頓路徑沿邊展開定理
 **The Moment-Curve Hamiltonian-Path Edge-Unfolding Theorem for 3D Cyclic Polytopes**
 
+> **2026-12-31 更正**：本檔有內容經複查後修改，原本的說法和修改原因見 [ERRATA_2026-12-31.md](ERRATA_2026-12-31.md)。
+
 > **原創數學發現**：我們發現並嚴格證明了一類在離散幾何與組合拓撲中極具代表性的無窮多面體家族——**所有三維循環多胞體（3D Cyclic Polytopes）**——皆可透過沿著動差曲線本身的漢米爾頓路徑剪開，恆得一棵無重疊、且對偶樹為單一路徑 $P_{2n-4}$ 的嚴格簡單展開圖，並同時以符號推導、向外捨入區間算術（1,000 個子區間）與 2,000 個極端樣本完成 100% 驗證。
 
 ---
@@ -14,8 +16,10 @@ $$T_{\text{curve}} = \{(v_1, v_2), (v_2, v_3), \dots, (v_{n-1}, v_n)\}$$
 剪開 $C(t_1, \dots, t_n)$，**恆**產生一個嚴格簡單（無任何內部重疊、亦無非相鄰邊界接觸）的平面展開圖（net），其對偶樹為一條包含 $2n - 4$ 個三角形的單一路徑 $P_{2n-4}$。
 
 更進一步地，通過脊線邊 $(v_1, v_n)$ 的直線在二維展開平面上嚴格分離兩個三角扇（fans）：
-- 下扇 $L_2, \dots, L_{n-1}$ 的總扇角 $\Theta_L < \Theta_{\max} \approx 146.3314^\circ < \pi$；
-- 上扇 $U_1, \dots, U_{n-2}$ 的總扇角 $\Theta_U < \Theta_{\max} \approx 146.3314^\circ < \pi$。
+- 下扇 $L_2, \dots, L_{n-1}$ 的總扇角 $\Theta_L < \pi$；
+- 上扇 $U_1, \dots, U_{n-2}$ 的總扇角 $\Theta_U < \pi$。
+
+數值上，扇角的上確界約為 $146.33^\circ$（在 $t_1\approx-0.52$ 附近，網格搜尋所得）。這個較精確的數字沒有證明。
 
 ---
 
@@ -55,24 +59,24 @@ $$\mathbf{w}(s) = \frac{\gamma(s) - \gamma(t_1)}{s - t_1} = (1,\; s + t_1,\; s^2
    $$L(-c) \le (\pi - 2\phi_{\min}) + \pi\cos\phi_{\min}$$
    當 $c = 2$ 時，上式為 $2.700367\text{ rad} \approx 154.7196^\circ < 180^\circ$，且對 $c > 2$ 嚴格遞減。
 3. **區間三（$t_1 \in [-2, 0)$，即 $c \in (0, 2]$，向外捨入區間算術證明）**：
-   取三切點 $a_0 = -2c,\; a_1 = -c/2,\; a_2 = 1$ 構成外切球面四邊形鏈，其嚴格上界 $B(c)$ 經 [certify_cyclic_theorem.mjs](../src/certify_cyclic_theorem.mjs) 以 `1 ± 1e-13` 向外捨入區間算術將 $[0, 2]$ 切分為 **1,000 個子區間**逐一認證：
-   $$\sup_{c \in [0, 2]} B(c) \le 2.900520\text{ rad} \approx 166.1876^\circ < 180^\circ$$
+   拋物線減去它在 $a$ 處的切線等於 $(y-a)^2\ge0$，所以切線鏈必在曲線外側。取三切點 $a_0 = -2c,\; a_1 = -c/2,\; a_2 = 1$。$a_1$ 是拋物線的頂點，該處切線水平，故交點為 $Q_{01}=(1,-\frac54c,\frac34c^2)$、$Q_{12}=(1,\frac12-\frac c4,\frac34c^2)$。其嚴格上界 $B(c)$ 經 [certify_cyclic_theorem.mjs](../src/certify_cyclic_theorem.mjs) 以 `1 ± 1e-13` 向外捨入區間算術將 $[0, 2]$ 切分為 **1,000 個子區間**逐一認證：
+   $$\sup_{c \in [0, 2]} B(c) \le 2.998606\text{ rad} \approx 171.8075^\circ < 180^\circ$$
 
-綜上所述，對一切 $t_1 < \dots < t_n \in \mathbb{R}$，皆有 $\Theta_L, \Theta_U < \Theta_{\max} \approx 146.3314^\circ < \pi$，定理證畢。$\blacksquare$
+綜上所述，對一切 $t_1 < \dots < t_n \in \mathbb{R}$，皆有 $\Theta_L, \Theta_U < \pi$，定理證畢。$\blacksquare$
 
 ---
 
 ## 3. 度量本質與相變閾值（Metric Phase Transition）
 為確認此定理並非單純的組合拓撲現象，我們將動差曲線推廣為單參數度量族 $\gamma_\beta(t) = (t, \beta t^2, t^3)$（保持所有 $C_\beta$ 組合結構完全同構）：
 - 當 $\beta = 1$（標準動差曲線）時，$\sup_{t_1} L_1(t_1) \approx 146.3314^\circ < 180^\circ$；
-- 隨著 $\beta$ 增大，在臨界閾值 **$\beta^* \approx 1.8856$** 處，最大扇角 $\sup_{t_1} L_\beta(t_1)$ 跨越 $180^\circ$。
+- 隨著 $\beta$ 增大，數值上在臨界閾值 **$\beta^* \approx 1.8856$** 處，最大扇角 $\sup_{t_1} L_\beta(t_1)$ 跨越 $180^\circ$。
 這證明本定理是一條真正的**幾何度量定理（metric theorem）**，精確依賴於標準動差曲線的曲率比例。
 
 ---
 
 ## 4. 計算驗證與視覺化圖檔
 執行 `node src/certify_cyclic_theorem.mjs` 完成以下全數驗證：
-- **區間算術認證**：`1000/1000` 子區間嚴格 $< \pi$（最大上界 `166.1876°`）。
+- **區間算術認證**：`1000/1000` 子區間嚴格 $< \pi$（最大上界 `171.8075°`）。
 - **極端循環多胞體實測**：**`2,000 / 2,000`** 個涵蓋各種尺度、聚集與極端長寬比的 3D 循環多胞體（$n \in [4, 40]$）100% 嚴格無重疊展開。
 - 認證數據：[cyclic_theorem_certificate.json](../results/cyclic_theorem_certificate.json)
 - 展開視覺化（青色為下扇 $L$、琥珀色為上扇 $U$）：

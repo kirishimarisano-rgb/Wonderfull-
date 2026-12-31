@@ -5,14 +5,14 @@
 \usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
 \theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
+\newtheorem{definition}{Definition}
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remark}{Remark}
 
 \title{Double-Hamiltonian Edge Unfoldings of 3D Cyclic,\\ Chebyshev, and Helical Polytopes}
 \author{Computational \& Geometric Discovery Workspace}
@@ -23,10 +23,10 @@
 
 \begin{abstract}
 D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asks whether every 3-dimensional convex polyhedron can be cut along a spanning tree of its edges and unfolded flat into a single non-overlapping planar polygon. We establish four new results for 3D cyclic polytopes and their curved generalizations:
-(1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{double-Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles bounded by $\Theta_{\max}\approx 146.33^\circ < \pi$—proved completely analytically with zero computer dependence.
+(1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{double-Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles strictly less than $\pi$; one parameter range is closed by a finite numerical certificate, and numerically the supremum of the fan angle is about $146.33^\circ$.
 (2) By P{\'o}lya's Wronskian theorem and an elementary spherical monotonicity lemma, the same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings.
 (3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches.
-(4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit an independently certified exact-integer affine cyclic counterexample of minimal size $n=5$ ($V=5,F=6$), and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
+(4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit exact-integer affine cyclic counterexamples, checked by an independent verifier, already for tetrahedra ($n=4$, the minimal size) and for $n=5$ ($V=5,F=6$), and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
 \end{abstract}
 
 \section{Introduction}
@@ -49,57 +49,69 @@ The complement of the curve Hamiltonian path $T_{\mathrm{curve}}=\{(v_1,v_2),\do
 Let $\Theta_L=\sum_{i=2}^{n-1}\angle(v_i v_1 v_{i+1})$ and $\Theta_U=\sum_{i=1}^{n-2}\angle(v_i v_n v_{i+1})$. If $\Theta_L<\pi$ and $\Theta_U<\pi$, then unfolding $P$ along $G^*\setminus T_{\mathrm{curve}}$ with $(v_1,v_n)$ placed on $[0,D]\times\{0\}$ places $L_2,\dots,L_{n-1}$ strictly in $\{y\ge 0\}$ and $U_1,\dots,U_{n-2}$ strictly in $\{y\le 0\}$, touching $y=0$ only along $[0,D]\times\{0\}$. Thus the net is a strictly simple polygon.
 \end{lemma}
 
-\begin{lemma}[Elementary Spherical Convex-Arc Monotonicity]
-Let $\Gamma$ be a smooth convex curve in a plane $H\subset\mathbb{R}^3$ ($0\notin H$) with radial projection $\hat{\Gamma}\subset S^2$. If $\Pi\subset H$ is any convex polygonal chain enclosing $\Gamma$ between its endpoints, then for any partition $s_0<\dots<s_m$ along $\Gamma$,
+\begin{lemma}[Spherical Convex-Arc Monotonicity]
+Let $H\subset\mathbb{R}^3$ be a plane with $0\notin H$, and identify $H$ with an open hemisphere of $S^2$ by radial projection, so that directions of $H$ become points of the boundary great circle. Let $\Gamma$ be a strictly convex arc in $H$ from $A$ to $B$, where $B$ may be a direction at infinity, and let $\Pi$ be a polygonal chain from $A$ to $B$ (vertices at infinity allowed) such that $\Pi$ and the chord $AB$ bound a convex region containing $\Gamma$. Then for any partition $s_0<\dots<s_m$ along $\Gamma$,
 \[
 \sum_{j=1}^m d_{S^2}(\hat{\Gamma}(s_{j-1}),\hat{\Gamma}(s_j)) < \operatorname{len}_{S^2}(\hat{\Pi}).
 \]
 \end{lemma}
 \begin{proof}
-Each chord on $S^2$ is strictly shorter than the spherical polygonal arc of $\hat{\Pi}$ projecting from the enclosing tangent wedge, by repeated application of the spherical triangle inequality.
+Radial projection maps lines to great circles, hence convex sets of $H$ to convex subsets of a closed hemisphere. Let $K$ be the convex hull of the points $\hat{\Gamma}(s_j)$ together with $\hat{A},\hat{B}$, and let $K'\supset K$ be the region bounded by $\hat{\Pi}$ and the chord. By the Cauchy--Crofton formula on $S^2$~\cite{santalo1976}, the length of a curve is a constant multiple of the integral, over all great circles, of the number of intersection points. Almost every great circle meets $\partial K$, respectively $\partial K'$, in $0$ or $2$ points, and every great circle that meets $K$ also meets $K'$; since $\Gamma$ is strictly convex, $K\ne K'$ and an open set of great circles meets $K'$ but not $K$. Hence $\operatorname{len}\partial K<\operatorname{len}\partial K'$. Subtracting the common chord $\hat{A}\hat{B}$ bounds the inscribed chain through $\hat{A},\hat{\Gamma}(s_0),\dots,\hat{\Gamma}(s_m),\hat{B}$, which is at least as long as the sum on the left.
 \end{proof}
 
 \section{Theorem 1: Universal Unfolding of 3D Cyclic Polytopes}
 
 \begin{theorem}[Moment-Curve Hamiltonian-Path Unfolding]
-For every $n\ge 4$ and every $t_1<\dots<t_n\in\mathbb{R}$, cutting $C(t_1,\dots,t_n)=\operatorname{conv}\{\gamma(t_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple double-Hamiltonian unfolding, with $\Theta_L,\Theta_U<\Theta_{\max}\approx 146.3314^\circ<\pi$.
+For every $n\ge 4$ and every $t_1<\dots<t_n\in\mathbb{R}$, cutting $C(t_1,\dots,t_n)=\operatorname{conv}\{\gamma(t_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple double-Hamiltonian unfolding, with $\Theta_L,\Theta_U<\pi$.
 \end{theorem}
 
 \begin{proof}
 The rigid rotation $\Phi(x,y,z)=(-x,y,-z)\in SO(3)$ satisfies $\Phi(\gamma(t))=\gamma(-t)$, reversing $t_1<\dots<t_n$ to $-t_n<\dots<-t_1$ and mapping Fan $U$ isometrically to Fan $L'$. Hence $\Theta_U(t_1,\dots,t_n)=\Theta_L(-t_n,\dots,-t_1)$, so it suffices to bound $\Theta_L$ for all $t_1\in\mathbb{R}$.
 
-For $s>t_1$, the secant direction $\mathbf{w}(s)=(\gamma(s)-\gamma(t_1))/(s-t_1)=(1,s+t_1,s^2+st_1+t_1^2)$ lies in the plane $x=1$ on the strictly convex parabola $z(y)=y^2-t_1y+t_1^2$ ($y\ge 2t_1$). By Lemma~3, $\Theta_L$ is strictly bounded by the spherical length $L(t_1)$ of $\hat{\mathbf{w}}(s)$ on $S^2$.
+For $s>t_1$, the secant direction $\mathbf{w}(s)=(\gamma(s)-\gamma(t_1))/(s-t_1)=(1,s+t_1,s^2+st_1+t_1^2)$ lies in the plane $x=1$ on the strictly convex parabola $z(y)=y^2-t_1y+t_1^2$ ($y\ge 2t_1$). The arc runs from $U_0=\mathbf{w}(t_1)=(1,2t_1,3t_1^2)$ to the direction $C=(0,0,1)$. The sum $\Theta_L$ of the angles between consecutive $\mathbf{w}(t_i)$ is at most the spherical length $L(t_1)$ of $\hat{\mathbf{w}}(s)$, and by Lemma~3 it is strictly less than the length of any enclosing chain from $U_0$ to $C$.
 
-\textbf{Regime 1 ($t_1\ge 0$).} Since $y\ge 2t_1\ge 0$, the single-tangent triangle with vertices $U_0=(1,2t_1,3t_1^2)$, $V_\infty=(0,1,3t_1)$, and $C=(0,0,1)$ encloses the curve in $x=1$. Since $U_0\cdot V_\infty\ge 0$ and $V_\infty\cdot C\ge 0$, Lemma~3 gives $L(t_1)<\frac{\pi}{2}+\frac{\pi}{2}=\pi$.
+\textbf{Regime 1 ($t_1\ge 0$).} Since $y\ge 2t_1\ge 0$, the tangent at $U_0$ has direction $V_\infty=(0,1,3t_1)$, and the triangle with vertices $U_0$, $V_\infty$, $C$ encloses the curve in $x=1$. Since $U_0\cdot V_\infty\ge 0$ and $V_\infty\cdot C\ge 0$, both sides have length at most $\frac{\pi}{2}$ and Lemma~3 gives $\Theta_L<\pi$.
 
 \textbf{Regime 2 ($t_1\le -2$, i.e.\ $c=-t_1\ge 2$).} On $z(y)=y^2+cy+c^2$, we have $z(y)\ge c|y|$ and $z(y)\ge \frac{3}{4}c^2$. Combining these gives
 \[
 z(y)^2 \ge \frac{9c^4}{16+9c^2}(1+y^2),
 \]
-so the entire curve lies in the spherical cap of latitude $\phi\ge\phi_{\min}=\arctan\!\left(\frac{3c^2}{\sqrt{16+9c^2}}\right)$. Its convex spherical arc length satisfies $L(-c)\le(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$, which at $c=2$ equals $2.700367\text{ rad}\approx 154.72^\circ<\pi$ and is strictly decreasing for $c>2$.
+so the entire curve lies in the spherical cap of latitude $\phi\ge\phi_{\min}=\arctan\!\left(\frac{3c^2}{\sqrt{16+9c^2}}\right)$ around the pole $C$. It also lies on one side of the meridian through $\hat{U}_0$, so it is a convex arc inside the half-cap cut off by that meridian, whose perimeter is $(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$. By the comparison in Lemma~3, $L(-c)\le(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$, which at $c=2$ equals $2.700367\text{ rad}\approx 154.72^\circ<\pi$ and is strictly decreasing for $c>2$.
 
-\textbf{Regime 3 ($t_1\in[-2,0)$, i.e.\ $c=-t_1\in(0,2]$).} Using the 3-tangent enclosing chain with $a_0=-2c$, $a_1=-c/2$, $a_2=1$, the vertices are $U_0=(1,-2c,3c^2)$, $Q_{01}=(1,-\frac{5}{4}c,\frac{3}{4}c^2)$, $Q_{12}=(1,\frac{1}{2}-\frac{c}{4},\frac{c}{2}+\frac{c^2}{4})$, $V_2=(0,1,2+c)$, and $C=(0,0,1)$. Using $\|\hat{\mathbf{w}}'(c)\|=\|\mathbf{w}\times\mathbf{w}'\|/\|\mathbf{w}\|^2$ on $[0,2]$, elementary bounds give $\|\hat{U}_0'\|\le 2.25$, $\|\hat{Q}_{01}'\|\le 1.25$, $\|\hat{Q}_{12}'\|\le 0.80$, and $\|\hat{V}_2'\|\le 0.20$, so the total spherical polygon length $B(c)$ has Lipschitz constant $M=6.75$. Partitioning $[0,2]$ into $20$ rational intervals $[a_k,b_k]$ with midpoint $m_k$ and half-width $h_k=(b_k-a_k)/2$ (Table~\ref{tab:lipschitz}), we obtain $B(c)\le B(m_k)+6.75\,h_k\le 3.1021\text{ rad}<\pi$ everywhere. By Lemma~2, the unfolding is strictly simple.
+\textbf{Regime 3 ($t_1\in[-2,0)$, i.e.\ $c=-t_1\in(0,2]$).} The curve is $z(y)=y^2+cy+c^2$, $y\ge-2c$. For every $a$, $z(y)$ minus its tangent line at $a$ equals $(y-a)^2\ge 0$, so any chain of tangent lines encloses the curve. We use the tangents at $a_0=-2c$, $a_1=-c/2$, $a_2=1$. The tangents at $a$ and $b$ meet at $y=\frac{a+b}{2}$, $z=ab+\frac{c(a+b)}{2}+c^2$, and $a_1=-c/2$ is the vertex of the parabola, where the tangent is horizontal; hence
+\[
+U_0=(1,-2c,3c^2),\;\; Q_{01}=\left(1,-\tfrac{5}{4}c,\tfrac{3}{4}c^2\right),\;\; Q_{12}=\left(1,\tfrac{1}{2}-\tfrac{c}{4},\tfrac{3}{4}c^2\right),\;\; V_2=(0,1,2+c),\;\; C=(0,0,1),
+\]
+where $V_2$ is the direction of the last tangent. Let $B(c)$ be the spherical length of this chain. For a vertex $\mathbf{w}(c)$ we have $\|\hat{\mathbf{w}}'(c)\|=\|\mathbf{w}\times\mathbf{w}'\|/\|\mathbf{w}\|^2$, and on $[0,2]$
+\[
+\|\hat{U}_0'\|\le 2.13,\qquad \|\hat{Q}_{01}'\|\le 1.25,\qquad \|\hat{Q}_{12}'\|\le 1.02,\qquad \|\hat{V}_2'\|\le 0.20 .
+\]
+After squaring, each bound is a polynomial inequality with rational coefficients on $[0,2]$; the accompanying script proves all four in exact integer arithmetic (nonnegative Bernstein coefficients). Since $U_0$ is an endpoint of one side of the chain, $Q_{01},Q_{12},V_2$ are endpoints of two sides each, and $C$ is fixed, $B$ has Lipschitz constant $M=2.13+2(1.25+1.02+0.20)=7.07$. Partitioning $[0,2]$ into $20$ intervals $[a_k,b_k]$ with midpoint $m_k$ and half-width $h_k=(b_k-a_k)/2$ (Table~\ref{tab:lipschitz}), we obtain $B(c)\le B(m_k)+7.07\,h_k\le 3.126<\pi$ everywhere. Independently, outward-rounded interval arithmetic on $1{,}000$ subintervals gives $B(c)\le 2.9987\text{ rad}\approx 171.81^\circ$. By Lemma~3, $\Theta_L<\pi$ in all three regimes, and by Lemma~2 the unfolding is strictly simple.
 \end{proof}
+
+\begin{remark}
+The bound $\pi$ is what the proof gives. Numerically, a grid search over $t_1$ gives $\sup L(t_1)\approx 2.5540\text{ rad}\approx 146.33^\circ$ near $t_1\approx-0.52$; we do not prove this sharper value.
+\end{remark}
 
 \begin{table}[h]
 \centering
-\caption{Hand-checkable $20$-interval Lipschitz certificate ($M=6.75$) for Regime~3, $c\in[0,2]$.}
+\caption{The $20$-interval Lipschitz certificate ($M=7.07$) for Regime~3, $c\in[0,2]$. The values $B(m_k)$ and $\mathrm{UB}_k=B(m_k)+7.07\,h_k$ are rounded up.}
 \label{tab:lipschitz}
 \small
 \begin{tabular}{@{}cccccc|cccccc@{}}
 \toprule
 $[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ & $[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ \\
 \midrule
-$[0.00,0.16]$ & $0.08$ & $0.08$ & $2.199$ & $2.739$ & $\checkmark$ & $[0.78,0.85]$ & $0.815$ & $0.035$ & $2.851$ & $3.087$ & $\checkmark$ \\
-$[0.16,0.28]$ & $0.22$ & $0.06$ & $2.467$ & $2.872$ & $\checkmark$ & $[0.85,0.94]$ & $0.895$ & $0.045$ & $2.798$ & $3.102$ & $\checkmark$ \\
-$[0.28,0.36]$ & $0.32$ & $0.04$ & $2.633$ & $2.903$ & $\checkmark$ & $[0.94,1.00]$ & $0.970$ & $0.030$ & $2.741$ & $2.944$ & $\checkmark$ \\
-$[0.36,0.42]$ & $0.39$ & $0.03$ & $2.730$ & $2.932$ & $\checkmark$ & $[1.00,1.08]$ & $1.040$ & $0.040$ & $2.683$ & $2.953$ & $\checkmark$ \\
-$[0.42,0.48]$ & $0.45$ & $0.03$ & $2.798$ & $3.001$ & $\checkmark$ & $[1.08,1.22]$ & $1.150$ & $0.070$ & $2.587$ & $3.060$ & $\checkmark$ \\
-$[0.48,0.54]$ & $0.51$ & $0.03$ & $2.849$ & $3.052$ & $\checkmark$ & $[1.22,1.33]$ & $1.275$ & $0.055$ & $2.473$ & $2.844$ & $\checkmark$ \\
-$[0.54,0.60]$ & $0.57$ & $0.03$ & $2.882$ & $3.085$ & $\checkmark$ & $[1.33,1.44]$ & $1.385$ & $0.055$ & $2.371$ & $2.742$ & $\checkmark$ \\
-$[0.60,0.66]$ & $0.63$ & $0.03$ & $2.898$ & $3.101$ & $\checkmark$ & $[1.44,1.58]$ & $1.510$ & $0.070$ & $2.256$ & $2.729$ & $\checkmark$ \\
-$[0.66,0.72]$ & $0.69$ & $0.03$ & $2.897$ & $3.100$ & $\checkmark$ & $[1.58,1.72]$ & $1.650$ & $0.070$ & $2.130$ & $2.602$ & $\checkmark$ \\
-$[0.72,0.78]$ & $0.75$ & $0.03$ & $2.881$ & $3.084$ & $\checkmark$ & $[1.72,2.00]$ & $1.860$ & $0.140$ & $1.951$ & $2.896$ & $\checkmark$ \\
+$[0.00,0.18]$ & $0.090$ & $0.090$ & $2.451$ & $3.088$ & $\checkmark$ & $[0.69,0.73]$ & $0.710$ & $0.020$ & $2.964$ & $3.106$ & $\checkmark$ \\
+$[0.18,0.30]$ & $0.240$ & $0.060$ & $2.687$ & $3.112$ & $\checkmark$ & $[0.73,0.78]$ & $0.755$ & $0.025$ & $2.942$ & $3.119$ & $\checkmark$ \\
+$[0.30,0.38]$ & $0.340$ & $0.040$ & $2.819$ & $3.102$ & $\checkmark$ & $[0.78,0.84]$ & $0.810$ & $0.030$ & $2.906$ & $3.119$ & $\checkmark$ \\
+$[0.38,0.44]$ & $0.410$ & $0.030$ & $2.892$ & $3.105$ & $\checkmark$ & $[0.84,0.91]$ & $0.875$ & $0.035$ & $2.852$ & $3.100$ & $\checkmark$ \\
+$[0.44,0.49]$ & $0.465$ & $0.025$ & $2.935$ & $3.112$ & $\checkmark$ & $[0.91,1.01]$ & $0.960$ & $0.050$ & $2.768$ & $3.122$ & $\checkmark$ \\
+$[0.49,0.53]$ & $0.510$ & $0.020$ & $2.961$ & $3.103$ & $\checkmark$ & $[1.01,1.15]$ & $1.080$ & $0.070$ & $2.631$ & $3.126$ & $\checkmark$ \\
+$[0.53,0.57]$ & $0.550$ & $0.020$ & $2.975$ & $3.117$ & $\checkmark$ & $[1.15,1.34]$ & $1.245$ & $0.095$ & $2.432$ & $3.104$ & $\checkmark$ \\
+$[0.57,0.61]$ & $0.590$ & $0.020$ & $2.983$ & $3.125$ & $\checkmark$ & $[1.34,1.61]$ & $1.475$ & $0.135$ & $2.171$ & $3.126$ & $\checkmark$ \\
+$[0.61,0.65]$ & $0.630$ & $0.020$ & $2.983$ & $3.125$ & $\checkmark$ & $[1.61,1.80]$ & $1.705$ & $0.095$ & $1.950$ & $2.622$ & $\checkmark$ \\
+$[0.65,0.69]$ & $0.670$ & $0.020$ & $2.977$ & $3.119$ & $\checkmark$ & $[1.80,2.00]$ & $1.900$ & $0.100$ & $1.793$ & $2.500$ & $\checkmark$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -111,7 +123,9 @@ Let $\gamma:I\to\mathbb{R}^3$ be a $C^3$ curve which, in some orthogonal coordin
 \end{theorem}
 
 \begin{proof}
-By P{\'o}lya's Wronskian theorem~\cite{polya1922,karlin1966}, $\{1,x,f(x),g(x)\}$ is an Extended Complete Chebyshev (ECT) system on $I$, so Lemma~1 applies. Up to coordinate reflections, $f',g'>0$ and $f'',g''>0$, so all secant vectors $\mathbf{w}(s)=(\gamma(s)-\gamma(x_1))/(s-x_1)$ ($s>x_1$) lie in the positive octant $\mathbb{R}_+^3$ and project to a convex curve in $X=1$ enclosed by the positive-quadrant axes. By Lemma~3, $\Theta_L<\frac{\pi}{2}+\frac{\pi}{2}=\pi$. Reversing $x\mapsto -x$ preserves the hypotheses, giving $\Theta_U<\pi$. Lemma~2 completes the proof.
+By P{\'o}lya's Wronskian theorem~\cite{polya1922,karlin1966}, $\{1,x,f(x),g(x)\}$ is an Extended Complete Chebyshev (ECT) system on $I$, so Lemma~1 applies. The hypotheses are invariant under diagonal scaling, and after reflecting the last two coordinates if necessary we may assume that $f$ and $g$ are increasing. For $s>x_1$ the secant vectors are $\mathbf{w}(s)=(\gamma(s)-\gamma(x_1))/(s-x_1)=(1,F(s),G(s))$ with $F,G>0$. Since $f''$ and $g''$ do not vanish, each of the divided differences $F$ and $G$ is strictly monotone in $s$ (one may increase while the other decreases, as for $(x,\ln x,x^2)$). Three points $(F(s_i),G(s_i))$ on a line would give four coplanar points of $\gamma$, so no three are collinear, and the arc $s\mapsto(F(s),G(s))$ is the graph of a strictly convex or strictly concave monotone function.
+
+Let $(F_0,G_0)$ and $(F_1,G_1)$ be its endpoints, $s\to x_1$ and $s=x_n$. The arc lies in the axis-parallel rectangle they span and on one side of its chord, so it is enclosed by the two rectangle sides through one of the corners $P=(1,F_1,G_0)$ or $P=(1,F_0,G_1)$. The three vectors $(1,F_0,G_0)$, $P$, $(1,F_1,G_1)$ lie in the closed positive octant and have first coordinate $1$, so their pairwise inner products are positive and each side has spherical length less than $\frac{\pi}{2}$. By Lemma~3, $\Theta_L<\pi$. The reflection $x\mapsto-x$ preserves the hypotheses ($f',g'$ and $W_3$ change sign, $f'',g''$ do not) and exchanges the two fans, giving $\Theta_U<\pi$. Lemma~2 completes the proof.
 \end{proof}
 
 \begin{corollary}
@@ -128,16 +142,34 @@ For every $n\ge 4$, every $R,c>0$, and every $\theta_1<\dots<\theta_n$ with $\th
 \end{theorem}
 
 \begin{proof}
-By rotational symmetry set $\theta_1=0$, so $\theta_i\in[0,\pi]$. All secant vectors $\mathbf{w}(\theta)=(\cos\theta-1,\sin\theta,\frac{c}{R}\theta)$ satisfy $x\le 0,y\ge 0,z>0$. Projecting to $z=1$ and enclosing the arc by the $x\le 0,y\ge 0$ quadrant boundary gives $\Theta_L<\frac{\pi}{2}+\arctan(\frac{c\pi}{2R})<\pi$. The screw-reversal isometry $\Psi(x,y,z)=(x,-y,-z)$ maps $\theta\mapsto-\theta$, yielding the same bound for $\Theta_U$.
+By rotational symmetry set $\theta_1=0$, so $\theta_i\in[0,\pi]$. Dividing the secant vectors $(\cos\theta-1,\sin\theta,\frac{c}{R}\theta)$ by their positive last coordinate gives the arc
+\[
+p(\theta)=\frac{R}{c}\left(\frac{\cos\theta-1}{\theta},\frac{\sin\theta}{\theta}\right)
+\]
+in the plane $z=1$, from $A=\frac{R}{c}(0,1)$ (as $\theta\to 0$) to $B=\frac{R}{c}(-\frac{2}{\pi},0)$ at $\theta=\pi$. Its second coordinate is strictly decreasing, and no three of its points are collinear because $\{1,\theta,\cos\theta,\sin\theta\}$ is a Chebyshev system on a half turn, so the arc is strictly convex. It lies in the strip $0\le y\le\frac{R}{c}$ and on the side $x\to-\infty$ of the chord $AB$ (check $\theta=\frac{\pi}{2}$). It is therefore enclosed by the chain $A\to D\to B$, where $D=(-1,0,0)$ is the direction at infinity common to the two boundary lines of the strip. Since $A\perp D$, the first side has length $\frac{\pi}{2}$; the second has length $\arctan(\frac{c\pi}{2R})$. For $\theta_n<\pi$ only a part of the arc is used. By Lemma~3, $\Theta_L<\frac{\pi}{2}+\arctan(\frac{c\pi}{2R})<\pi$. The screw-reversal isometry $\Psi(x,y,z)=(x,-y,-z)$ maps $\theta\mapsto-\theta$, yielding the same bound for $\Theta_U$.
 \end{proof}
 
-\section{Theorem 4: Metric Sharpness and Minimal $n=5$ Affine Counterexample}
+\section{Theorem 4: Metric Sharpness and Affine Counterexamples}
 
 \begin{theorem}[Affine Breakdown of $T_{\mathrm{curve}}$]
-The validity of $T_{\mathrm{curve}}$ is not affine-invariant: there exists an exact-integer convex polyhedron $P=A\cdot C(t_1,\dots,t_5)$ with minimal vertex count $n=5$ ($V=5,E=9,F=6$) for which $T_{\mathrm{curve}}$ strictly self-overlaps, while a Bistar-Bridge cut across an interior curve edge unfolds $P$ without overlap.
+The validity of $T_{\mathrm{curve}}$ is not affine-invariant. For $n=4$, the minimal size, and for $n=5$ there are exact-integer convex polyhedra $P=A\cdot C(t_1,\dots,t_n)$ with $\det A>0$ for which $T_{\mathrm{curve}}$ strictly self-overlaps, while a Bistar-Bridge cut across an interior curve edge unfolds $P$ without overlap.
 \end{theorem}
 
-On the generalized moment curve $(t,\beta t^2,t^3)$, $\sup_{t_1}L_\beta(t_1)$ crosses $\pi$ at $\beta^*\approx 1.8856$. Using general $A\in GL_3^+(\mathbb{R})$, our independent zero-shared-code verifier certifies strict interior overlap at $n=5$ (penetration $9.5724$ at integer scale $S=100$).
+\begin{proof}
+For $n=4$ take $(t_1,\dots,t_4)=(0,1,2,3)$ and
+\[
+A=\frac16\begin{pmatrix}91&-69&14\\ 80&-63&13\\ 18&-15&3\end{pmatrix},\qquad \det A=\tfrac16,
+\]
+so that the vertices are $v_1=(0,0,0)$, $v_2=(6,5,1)$, $v_3=(3,2,0)$, $v_4=(5,4,0)$. The squared edge lengths at $v_4$ are $|v_1v_4|^2=41$, $|v_2v_4|^2=3$, $|v_3v_4|^2=8$, and with $|v_1v_2|^2=62$, $|v_2v_3|^2=19$ the law of cosines gives
+\[
+\Theta_U=\arccos\frac{-18}{2\sqrt{123}}+\arccos\frac{-8}{2\sqrt{24}}\approx 144.2^\circ+144.7^\circ>\pi ,
+\]
+so Lemma~2 does not apply: Fan $U$ turns back across the line $v_1v_4$ and its last triangle meets the first triangle of Fan $L$ in an interior point (separating-axis penetration $0.596$). For $n=5$ the example has $V=5$, $E=9$, $F=6$ and penetration $9.5724$ at integer scale $S=100$. Both overlaps, and the absence of overlap for the Bistar-Bridge cuts, are confirmed by a second verifier that shares no code with the search.
+\end{proof}
+
+Every tetrahedron is an affine image of $C(0,1,2,3)$, so the case $n=4$ says that some tetrahedra have overlapping edge unfoldings. This does not contradict D{\"u}rer's conjecture: cutting the three edges at any one vertex of a tetrahedron always gives a non-overlapping net.
+
+On the generalized moment curve $(t,\beta t^2,t^3)$, $\sup_{t_1}L_\beta(t_1)$ crosses $\pi$ numerically at $\beta^*\approx 1.8856$.
 
 \section{Bistar-Bridge Zipper Unfoldings and Open Problems}
 
@@ -145,7 +177,7 @@ On the generalized moment curve $(t,\beta t^2,t^3)$, $\sup_{t_1}L_\beta(t_1)$ cr
 If an edge $e$ of the Hamiltonian cycle $C_n$ lies on the 2D convex hull boundary of both unfolded fans $S_L$ and $S_U$, then hinging $S_L$ and $S_U$ across $e$ (and cutting the remaining $n-1$ edges of $C_n$) yields a non-overlapping zipper unfolding.
 \end{proposition}
 
-Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in **$2{,}996/2{,}996$ ($100\%$)** cases, leading us to conjecture:
+Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in all $2{,}996$ cases. The same holds for $20{,}000$ random tetrahedra ($n=4$). This leads us to conjecture:
 
 \begin{conjecture}[Bistar-Bridge Zipper Conjecture]
 Every 3D affine cyclic polytope (and more generally, every convex simplicial bistar polyhedron) admits a non-overlapping double-Hamiltonian edge unfolding across at least one edge of its Hamiltonian cycle $C_n$.

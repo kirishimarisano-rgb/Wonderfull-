@@ -13,11 +13,14 @@ files_uploaded: true
 
 > 研究「每個凸多面體都能沿邊剪開、攤平成不重疊的平面展開圖」這個猜想，在特定多面體族上的證明與反例搜尋。
 
-## 主要成果（依原專案自述，尚未驗證）
+## 主要成果（AI 複查過，尚未人工審查）
+2026-12-31 複查時更正了 7 處錯誤，見 [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md)。
+
 - **定理 1**：三維循環多胞體的展開定理（用區間算術驗證，並以 2,000 個例子檢驗）
 - **定理 2**：ECT 曲線族的展開（1,500 個例子）
-- **定理 3**：仿射變換下的最小反例，n=5（另寫了一支不共用程式碼的獨立驗證器）
+- **定理 3**：同一種剪法在仿射變換下會失敗，整數反例 n=4（最小）和 n=5（另寫了一支不共用程式碼的獨立驗證器）
 - 半圈螺旋線：20 區間 Lipschitz 解析證明，加上 1,000 個例子的檢驗
+- **凸角錐**：剪開全部側稜的花瓣展開必無重疊（有完整證明）。V=5 只剩三角雙錐未證
 - 已整理出一般性證明的四大障礙（[`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md)）
 - 有可直接編譯的 LaTeX 論文手稿
 
@@ -29,16 +32,17 @@ files_uploaded: true
 | `paper/durer_cyclic_unfolding.tex`, `paper/references.bib` | [`paper/`](paper/) | LaTeX 論文手稿與參考文獻 |
 | `PAPER_SUMMARY_ZH.md` | [`docs/PAPER_SUMMARY_ZH.md`](docs/PAPER_SUMMARY_ZH.md) | 論文中文總結與編譯指南（**從這裡開始讀**） |
 | `CYCLIC_POLYTOPE_THEOREM.md` | [`docs/CYCLIC_POLYTOPE_THEOREM.md`](docs/CYCLIC_POLYTOPE_THEOREM.md) | 定理 1：三維循環多胞體展開 |
-| `ECT_AND_AFFINE_THEOREMS.md` | [`docs/ECT_AND_AFFINE_THEOREMS.md`](docs/ECT_AND_AFFINE_THEOREMS.md) | 定理 2（ECT 曲線）、定理 3（仿射最小反例） |
+| `ECT_AND_AFFINE_THEOREMS.md` | [`docs/ECT_AND_AFFINE_THEOREMS.md`](docs/ECT_AND_AFFINE_THEOREMS.md) | 定理 2（ECT 曲線）、定理 3（仿射反例） |
+| （2026-12-31 新增） | [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md) | 勘誤：原本的說法、問題、修正 |
 | `PROOF_ATTEMPT.md` | [`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md) | 基礎證明與一般性證明的四大障礙 |
 | `RESEARCH_REPORT.md` | [`docs/RESEARCH_REPORT.md`](docs/RESEARCH_REPORT.md) | 初期計算實驗報告 |
 | `package.json` | [`package.json`](package.json) | Node.js 專案設定（無外部相依套件） |
 | `src/convex_hull_3d.mjs`, `unfold.mjs`, `families.mjs`, `heuristics.mjs`, `exact_solver.mjs` | [`src/`](src/) | 核心引擎：3D 凸包、2D 展開與 SAT 重疊檢測、多面體生成器、9 種展開演算法、Branch-and-Bound 精確求解 |
 | `src/verify_all_paper_claims.mjs`, `certify_cyclic_theorem.mjs`, `certify_ect_and_affine.mjs`, `certify_affine_counterexample.mjs` | [`src/`](src/) | 定理認證與獨立驗證器 |
 | `src/experiments.mjs`, `proof_attack.mjs`, `discovery_hunt.mjs`, `hunt_isolated.mjs`, `hunt_discoveries_v2.mjs` | [`src/`](src/) | 實驗與探索腳本 |
-| `tests/verify_engine.mjs` | [`tests/`](tests/) | 引擎單元測試 |
-| `results/*.json`（6 個） | [`results/`](results/) | 認證與實驗數據 |
-| `results/*.svg`（9 個） | [`results/`](results/) | 展開圖 |
+| `tests/verify_engine.mjs` | [`tests/`](tests/) | 引擎單元測試；`verify_proofs.mjs`（2026-12-31 新增）檢查證明和程式一致 |
+| `results/*.json`（7 個） | [`results/`](results/) | 認證與實驗數據 |
+| `results/*.svg`（10 個） | [`results/`](results/) | 展開圖 |
 
 docs 裡原本指向 `file:///d:/Antigravity/...` 的連結已改成 repo 內相對路徑。
 
@@ -47,21 +51,25 @@ docs 裡原本指向 `file:///d:/Antigravity/...` 的連結已改成 repo 內相
 
 ```bash
 cd topics/math/durer-conjecture
-npm test                                   # 引擎單元測試，預期結尾 "ALL VERIFICATION TESTS PASSED."
+npm test                                   # 單元測試＋證明檢查，預期結尾 "ALL PROOF CHECKS PASSED."
 node src/verify_all_paper_claims.mjs       # 論文數值 → results/paper_verified_numbers.json
 node src/certify_cyclic_theorem.mjs        # 定理 1 → results/cyclic_theorem_certificate.json
 node src/certify_ect_and_affine.mjs        # 定理 2、3 → results/ect_and_affine_discoveries.json
-node src/certify_affine_counterexample.mjs # 獨立驗證定理 3 的反例
+node src/certify_affine_counterexample.mjs # 獨立驗證定理 3 的反例（n=5 和 n=4）
+node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → results/proof_attack_summary.json
 ```
-2026-11-30 上傳時已在雲端環境跑過 `npm test`，通過；其他 certify 腳本尚未重跑。
+2026-12-31 在雲端環境（Node 22）全部重跑，通過。論文用 TeX Live 編譯通過。
 
 ## 矛盾 / 待驗證
-- 「定理」目前都是 AI 自己宣稱的成果，還沒有人工或其他 AI 獨立審查。
-- `docs/PROOF_ATTEMPT.md` 提到 `results/test1_pyramid_petal_counterexample.svg`，但原資料夾裡沒有這個檔案。
-- 定理 3 的「反例」只是在特定設定下的反例，要確認它沒有推翻原本的 Dürer 猜想（原猜想至今仍未解決）。
+- 「定理」經過一次 AI 複查，還沒有人工審查。參考文獻和新穎性都還沒查證。
+- 定理編號不一致：本 README 和 `ECT_AND_AFFINE_THEOREMS.md` 的定理 3 是仿射反例，論文裡是定理 4（論文的定理 3 是半圈螺旋線）。
+- 仿射反例只否定「沿曲線剪開」這一種剪法，沒有推翻 Dürer 猜想（原猜想至今仍未解決）。
 
 ## 下一步
 - [x] 上傳原始檔案到各子資料夾（2026-11-30）
 - [x] 執行 `tests/`（通過）
-- [ ] 執行各個 `certify_*.mjs`，確認結果能重現
-- [ ] 請另一個 AI 審查論文的證明
+- [x] 執行各個 `certify_*.mjs`，確認結果能重現（2026-12-31）
+- [x] 請另一個 AI 審查論文的證明（2026-12-31，見勘誤）
+- [ ] 查證參考文獻和新穎性
+- [ ] 證明三角雙錐，補完 V=5
+- [ ] 請人審查

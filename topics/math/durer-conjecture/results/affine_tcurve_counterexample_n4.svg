@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.6213 -2.3060 9.0083 5.1169" width="900" height="700" style="background:#0f172a;font-family:sans-serif">
+<title>Tetrahedron T_curve Counterexample (n=4)</title>
+<polygon points="0.00000,0.00000 3.60555,0.00000 7.76580,1.30089" fill="rgba(239, 68, 68, 0.38)" stroke="#f87171" stroke-width="0.02702" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 6.37905,-0.55470 3.60555,0.00000" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02702" stroke-linejoin="round"/>
+<polygon points="0.00000,0.00000 7.69165,-1.68478 6.37905,-0.55470" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="0.02702" stroke-linejoin="round"/>
+<polygon points="7.69165,-1.68478 5.69437,2.18960 6.37905,-0.55470" fill="rgba(239, 68, 68, 0.38)" stroke="#f87171" stroke-width="0.02702" stroke-linejoin="round"/>
+</svg>

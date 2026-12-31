@@ -7,6 +7,7 @@ import { mulberry32 } from './families.mjs';
 
 const RESULTS_DIR = path.resolve('results');
 fs.mkdirSync(RESULTS_DIR, { recursive: true });
+const TETRA_POINTS = [[0, 0, 0], [6, 5, 1], [3, 2, 0], [5, 4, 0]];
 const rng = mulberry32(2026113033);
 
 function buildGaleCurve(pts) {
@@ -152,9 +153,10 @@ console.table(ectStats);
 }
 
 // ============================================================================
-// MODULE 2: Minimal-n Exact-Integer Affine Counterexample to T_curve
+// MODULE 2: Exact-Integer Affine Counterexample to T_curve, smallest non-tetrahedral size n = 5
+// (the search starts at n = 5; the minimal size is n = 4, see MODULE 3)
 // ============================================================================
-console.log('\n=== MODULE 2: Minimal-n Exact-Integer Affine Counterexample to T_curve ===');
+console.log('\n=== MODULE 2: Exact-Integer Affine Counterexample to T_curve with n >= 5 ===');
 let minNFound = null;
 let rescuedCount = 0, totalOverlapTested = 0;
 
@@ -209,7 +211,7 @@ for (const n of [5, 6, 7, 8, 9, 10, 11]) {
   }
   if (foundAtN && !minNFound) {
     minNFound = foundAtN;
-    console.log(`   Found minimal-n overlap at n=${n}! maxPen=${foundAtN.res.maxPenetration.toFixed(4)}`);
+    console.log(`   Found overlap at n=${n}! maxPen=${foundAtN.res.maxPenetration.toFixed(4)}`);
     break;
   }
 }
@@ -284,3 +286,53 @@ fs.writeFileSync(
   JSON.stringify({ timestamp: new Date().toISOString(), ectStats, intDiscovery }, null, 2)
 );
 console.log('Saved results/ect_and_affine_discoveries.json and SVG visualizations.');
+
+// ============================================================================
+// MODULE 3: The minimal size is n = 4 (every tetrahedron is an affine cyclic polytope)
+// ============================================================================
+console.log('\n=== MODULE 3: Minimal Affine Counterexample to T_curve, n = 4 ===');
+{
+  // Rows of 6A, with A gamma(0) = v1, ..., A gamma(3) = v4 and det A = 1/6 > 0.
+  const A6 = [[91, -69, 14], [80, -63, 13], [18, -15, 3]];
+  const pts = [0, 1, 2, 3].map((t) => A6.map((r) => (r[0] * t + r[1] * t * t + r[2] * t * t * t) / 6));
+  assert.deepEqual(pts, TETRA_POINTS);
+  const g = buildGaleCurve(pts);
+  assert.ok(validatePolyhedron(g.poly).ok);
+  const placedBad = unfoldTree(g.poly, g.tree, 0);
+  const res = checkUnfolding(placedBad, 1e-6);
+  assert.ok(!res.valid && res.maxPenetration > 0.5, 'n=4 example must overlap');
+  const key = (a, b) => `${Math.min(a, b)},${Math.max(a, b)}`;
+  const rescues = [];
+  for (let k = 0; k < 3; k++) {
+    const cut = new Set([key(g.map[0], g.map[3])]);
+    for (let j = 0; j < 3; j++) if (j !== k) cut.add(key(g.map[j], g.map[j + 1]));
+    const tree = g.poly.edges.map((_, e) => e).filter((e) => !cut.has(key(g.poly.edges[e].u, g.poly.edges[e].v)));
+    if (checkUnfolding(unfoldTree(g.poly, tree, 0), 1e-9).valid) rescues.push(tree);
+  }
+  assert.ok(rescues.length > 0, 'n=4 example must be rescued by a Bistar-Bridge cut');
+  fs.writeFileSync(
+    path.join(RESULTS_DIR, 'affine_tcurve_counterexample_n4.json'),
+    JSON.stringify({
+      type: 'AFFINE_CYCLIC_TCURVE_COUNTEREXAMPLE',
+      scale: 1,
+      n: 4,
+      V: g.poly.V,
+      E: g.poly.E,
+      F: g.poly.F,
+      parameters: [0, 1, 2, 3],
+      affineMatrixTimes6: A6,
+      vertices: g.poly.vertices,
+      faces: g.poly.faces,
+      edges: g.poly.edges.map((e) => [e.u, e.v, e.f1, e.f2]),
+      tCurveDualTree: g.tree,
+      bistarBridgeRescuedTree: rescues[0],
+      maxPenetration: res.maxPenetration,
+      overlapPairs: res.overlapPairs,
+    }, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(RESULTS_DIR, 'affine_tcurve_counterexample_n4.svg'),
+    renderNetSVG(placedBad, g.tree, g.poly, { overlapPairs: res.overlapPairs, title: 'Tetrahedron T_curve Counterexample (n=4)' })
+  );
+  console.log(`   Tetrahedron ${JSON.stringify(TETRA_POINTS)}: maxPen=${res.maxPenetration.toFixed(4)}, rescued by ${rescues.length}/3 Bistar-Bridge cuts`);
+}
