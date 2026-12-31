@@ -45,6 +45,27 @@ function ivAcosUpper(u, v) {
   return up(Math.acos(loCos));
 }
 
+// The upper bound B(c) is only valid if the chain U0-Q01-Q12-V2 really is made of tangent lines of
+// z(y) = y^2 + cy + c^2 at y = -2c, -c/2, 1 (then z(y) - tangent(y) = (y - a)^2 >= 0, so the chain
+// encloses the curve). Every identity below is a polynomial of degree <= 2 in c, and dyadic c make
+// the double arithmetic exact, so equality at 17 values of c proves it for all c.
+function assertTangentChain() {
+  for (let k = 0; k <= 16; k++) {
+    const c = k / 8;
+    const z = (y) => y * y + c * y + c * c;
+    const tangent = (a, y) => z(a) + (2 * a + c) * (y - a);
+    const [a0, a1, a2] = [-2 * c, -c / 2, 1];
+    const U0 = [-2 * c, 3 * c * c], Q01 = [-1.25 * c, 0.75 * c * c], Q12 = [0.5 - 0.25 * c, 0.75 * c * c];
+    assert.equal(U0[1], z(a0), 'U0 is not on the curve');
+    assert.equal(tangent(a0, Q01[0]), Q01[1], 'Q01 is not on the tangent at a0');
+    assert.equal(tangent(a1, Q01[0]), Q01[1], 'Q01 is not on the tangent at a1');
+    assert.equal(tangent(a1, Q12[0]), Q12[1], 'Q12 is not on the tangent at a1');
+    assert.equal(tangent(a2, Q12[0]), Q12[1], 'Q12 is not on the tangent at a2');
+    assert.equal(2 * a2 + c, 2 + c, 'V2 is not the direction of the tangent at a2');
+  }
+}
+assertTangentChain();
+
 console.log('=== PART A: Outward-Rounded Interval Arithmetic Certificate (c in [0, 2]) ===');
 const N_IV = 1000;
 let maxUpperB = 0;
@@ -58,12 +79,9 @@ for (let k = 0; k < N_IV; k++) {
   const U0 = ivUnitVec([1, 1], ivMul([-2, -2], c), ivMul([3, 3], c2));
   // Q01 = (1, -1.25c, 0.75c^2)
   const Q01 = ivUnitVec([1, 1], ivMul([-1.25, -1.25], c), ivMul([0.75, 0.75], c2));
-  // Q12 = (1, (1 - 0.5c)/2, 0.5c + 0.25c^2) = (1, 0.5 - 0.25c, 0.5c + 0.25c^2)
-  const Q12 = ivUnitVec(
-    [1, 1],
-    ivSub([0.5, 0.5], ivMul([0.25, 0.25], c)),
-    ivAdd(ivMul([0.5, 0.5], c), ivMul([0.25, 0.25], c2))
-  );
+  // Q12 = (1, 0.5 - 0.25c, 0.75c^2): the tangent at a1 = -c/2 is horizontal (vertex of the
+  // parabola), so Q12 sits at the same height 0.75c^2 as Q01. See assertTangentChain below.
+  const Q12 = ivUnitVec([1, 1], ivSub([0.5, 0.5], ivMul([0.25, 0.25], c)), ivMul([0.75, 0.75], c2));
   // V2 = (0, 1, 2 + c)
   const V2 = ivUnitVec([0, 0], [1, 1], ivAdd([2, 2], c));
   const C = [[0, 0], [0, 0], [1, 1]];
@@ -79,9 +97,9 @@ console.log(`   CERTIFIED: All ${N_IV}/${N_IV} subintervals in [0, 2] strictly <
 console.log(`   Rigorous upper bound max B(c) = ${maxUpperB.toFixed(6)} rad (${((maxUpperB * 180) / Math.PI).toFixed(4)} deg) at c in [${worstInterval[0]}, ${worstInterval[1]}]`);
 
 // ============================================================================
-// PART B: Symbolic Bound for Regime 2 (c >= 2) & Exact Sharp Constant Theta_max
+// PART B: Symbolic Bound for Regime 2 (c >= 2) & Numerical Estimate of sup Theta
 // ============================================================================
-console.log('\n=== PART B: Regime 2 (c >= 2) & Sharp Constant Theta_max ===');
+console.log('\n=== PART B: Regime 2 (c >= 2) & Numerical Estimate of sup Theta ===');
 const c2Val = 2.0;
 const tanPhiMin = (3 * c2Val * c2Val) / Math.sqrt(16 + 9 * c2Val * c2Val);
 const phiMin = Math.atan(tanPhiMin);
@@ -114,7 +132,7 @@ for (let t = -1.0; t <= 0.0; t += 0.02) {
   const L = arcLenBeta(t, 1.0);
   if (L > thetaMax) { thetaMax = L; t1Star = t; }
 }
-console.log(`   Sharp universal constant Theta_max = ${thetaMax.toFixed(6)} rad (${((thetaMax * 180) / Math.PI).toFixed(4)} deg) at t1* ≈ ${t1Star.toFixed(3)}`);
+console.log(`   Numerical estimate (grid search, not a proof) sup Theta = ${thetaMax.toFixed(6)} rad (${((thetaMax * 180) / Math.PI).toFixed(4)} deg) at t1* ≈ ${t1Star.toFixed(3)}`);
 
 // ============================================================================
 // PART C: Metric Phase Transition on Generalized Moment Curve (t, beta*t^2, t^3)
@@ -132,7 +150,7 @@ for (let it = 0; it < 20; it++) {
   else hiB = mid;
 }
 const betaStar = 0.5 * (loB + hiB);
-console.log(`   Critical metric threshold beta* ≈ ${betaStar.toFixed(4)} (for beta > beta*, sup Theta_L > 180 deg!)`);
+console.log(`   Numerical threshold beta* ≈ ${betaStar.toFixed(4)} (for beta > beta*, sup Theta_L > 180 deg!)`);
 
 // Helper to build exact Gale cyclic polytope
 function buildGaleCyclic(ts, beta = 1.0) {
@@ -270,10 +288,10 @@ const cert = {
   regime3_maxUpperBoundRad: maxUpperB,
   regime3_maxUpperBoundDeg: (maxUpperB * 180) / Math.PI,
   regime2_boundAtC2Deg: (regime2Bound * 180) / Math.PI,
-  sharpConstant_thetaMaxRad: thetaMax,
-  sharpConstant_thetaMaxDeg: (thetaMax * 180) / Math.PI,
-  sharpConstant_t1Star: t1Star,
-  metricPhaseTransition_betaStar: betaStar,
+  numericalSup_thetaRad: thetaMax,
+  numericalSup_thetaDeg: (thetaMax * 180) / Math.PI,
+  numericalSup_t1Star: t1Star,
+  numericalThreshold_betaStar: betaStar,
   directVerificationCount: verifiedCount,
 };
 fs.writeFileSync(path.join(RESULTS_DIR, 'cyclic_theorem_certificate.json'), JSON.stringify(cert, null, 2));

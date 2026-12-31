@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import assert from 'node:assert/strict';
 import { convexHull3D, buildPolyhedronFromFaces, validatePolyhedron, vec3 } from './convex_hull_3d.mjs';
 import { renderNetSVG } from './unfold.mjs';
 import {
@@ -27,7 +28,7 @@ const rng = mulberry32(2026113099);
 // TEST 1: Convex Pyramids (Petal / Volcano Unfolding)
 // ============================================================================
 console.log('=== TEST 1: Convex Pyramids (1,000 instances) ===');
-let t1Total = 0, t1PetalValid = 0;
+let t1Total = 0, t1PetalValid = 0, t1Rebuilt = 0;
 let t1Counterexample = null;
 
 for (let i = 0; i < 1000; i++) {
@@ -50,6 +51,15 @@ for (let i = 0; i < 1000; i++) {
   } catch {
     continue;
   }
+  // For nearly flat pyramids the hull merges almost-coplanar faces and the result is no longer a
+  // pyramid. Build those from their known face list instead, so that every instance is really tested.
+  if (poly.F !== n + 1) {
+    t1Rebuilt++;
+    poly = buildPolyhedronFromFaces(
+      [...basePts, apex],
+      [Array.from({ length: n }, (_, k) => n - 1 - k), ...Array.from({ length: n }, (_, k) => [k, (k + 1) % n, n])]
+    );
+  }
   if (!validatePolyhedron(poly).ok) continue;
   // Ensure it's actually a pyramid (one face has >= 3 edges, all other faces are triangles sharing apex)
   let baseFace = 0;
@@ -64,7 +74,8 @@ for (let i = 0; i < 1000; i++) {
     const e = poly.edges[eIdx];
     if (e.f1 === baseFace || e.f2 === baseFace) petalTree.push(eIdx);
   }
-  if (petalTree.length === poly.F - 1) {
+  assert.equal(petalTree.length, poly.F - 1, `Instance ${i} is not a pyramid`);
+  {
     const ev = evaluateTree(poly, petalTree);
     if (ev.valid) {
       t1PetalValid++;
@@ -80,7 +91,7 @@ for (let i = 0; i < 1000; i++) {
     }
   }
 }
-console.log(`Test 1: ${t1PetalValid}/${t1Total} convex pyramids valid under naive Petal Unfolding.`);
+console.log(`Test 1: ${t1PetalValid}/${t1Total} convex pyramids valid under Petal Unfolding (${t1Rebuilt} nearly flat ones rebuilt from their face list).`);
 if (t1Counterexample) {
   console.log(`   Found overhanging/skewed pyramid counterexample at i=${t1Counterexample.index} (F=${t1Counterexample.poly.F}, h=${t1Counterexample.h.toFixed(4)}, overhang=${t1Counterexample.overhang.toFixed(2)})`);
 }
