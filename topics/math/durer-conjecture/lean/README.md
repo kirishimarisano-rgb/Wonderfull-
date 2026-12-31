@@ -1,0 +1,86 @@
+---
+title: 定理 1 的 Lean 4 形式化驗證
+date: 2026-12-31
+source: claude
+topic: math/durer-conjecture
+status: verified
+---
+
+# 定理 1 的 Lean 4 驗證
+
+**結論：定理 1 成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex) 的 Theorem 1）用的就是這個證明，不需要區間算術、積分或 Crofton 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/theorem1_original_proof.tex)，沒有被 Lean 檢查過。
+
+## 驗證了什麼
+
+設 `n ≥ 3`、`t 0 < t 1 < … < t n`，頂點是動差曲線 `γ(s) = (s, s², s³)` 上的 `n + 1` 個點（注意：這裡編號從 0 開始，論文從 1 開始）。
+
+主定理是 [`moment_curve_unfolding`](CyclicUnfolding/Main.lean)，包含兩件事：
+
+1. **面**：多胞體的三角形面恰好是 `0, i, i+1`（下扇）和 `i, i+1, n`（上扇）。另外 `not_coplanar` 證明沒有四點共面，所以每個面都是三角形。
+2. **展開圖**：沿路徑 `γ(t 0), γ(t 1), …, γ(t n)` 剪開後，存在平面上的擺法 `P`、`Q`，滿足：
+   - 每個平面三角形都和對應的面全等。
+   - 兩扇沿著邊 `0 n` 接在一起。
+   - 任兩個三角形只在共用的邊或頂點相交，其他地方完全不碰。每一對的交集都有精確寫出，見 [`IsSimpleNet`](CyclicUnfolding/Net.lean)。
+
+論文裡的扇角結論是單獨兩條定理：`lower_fan_angle_lt_pi` 和 `upper_fan_angle_lt_pi`（[`Fan.lean`](CyclicUnfolding/Fan.lean)），兩側的總扇角都嚴格小於 180°。
+
+## 沒有涵蓋的部分
+
+- 「凸多胞體的表面就是所有面的聯集」以及「哪條邊由哪兩個面共用」是標準事實，寫在說明裡，沒有形式化。
+- 扇角上確界約 146.33° 只是數值結果，沒有證明。
+- 定理 2、仿射反例、半圈螺旋線和相變閾值 β* 都不在這裡。
+
+## 證明概要
+
+從頂點 `γ(a)` 看出去，`γ(s)` 的方向是 `w(s) = (1, s+a, s²+sa+a²)`，在平面 `x = 1` 上走出一條拋物線。
+
+1. **切線交點有簡單公式**：拋物線在 `s`、`r` 兩點的切線交於 `T(s,r) = (1, (s+r)/2+a, sr+a(s+r)/2+a²)`。固定一個變數時，它對另一個變數是一次式。
+2. **切線鏈收縮**：對 `s ≤ r ≤ p`，`∠(w(s),w(r))` 加上從 `r` 到 `p` 的切線鏈角度，不超過從 `s` 到 `p` 的切線鏈角度。只用到角度的三角不等式，以及同一平面上角度可以相加。
+3. **只剩四個角**：所以整個扇角不超過一條切線鏈的角度和。起點 `a ≥ 0` 時直接小於 180°。`a = -c < 0` 時，`c ≤ 1` 取切點 `c/2, 1+c`，`c ≥ 1` 取切點 `c/2, 3c/2`，都只剩四個角。
+4. **四個角相加**：用反餘切的加法公式分成兩組。`c ≤ 1` 時以餘切值 `(3-4c)/5` 當分界，剩下兩個單變數多項式不等式，改寫成係數全為正的形式就得證。
+5. **上扇**：由旋轉 `(x,y,z) ↦ (-x,y,-z)` 化為下扇。
+
+| 檔案 | 內容 |
+|---|---|
+| `Angle.lean` | 角度相加、反餘切上界（一般工具） |
+| `Chain.lean` | 切線鏈與收縮步驟 |
+| `Bound.lean` | 起始角度和小於 180° |
+| `Fan.lean` | 上下兩扇的扇角定理 |
+| `Facets.lean` | 面的刻畫（三維的 Gale 偶性條件） |
+| `Net.lean` | 平面三角形、扇形引理、`IsSimpleNet` 的定義 |
+| `Main.lean` | 主定理 |
+
+## 重現
+
+需要 [elan](https://github.com/leanprover/elan)。版本固定在 Lean 4.37.0 和 Mathlib v4.37.0，下載的 Mathlib 快取約數 GB。
+
+```bash
+cd topics/math/durer-conjecture/lean
+lake exe cache get
+lake build
+lake env lean Check.lean    # 列出公理，並代入一個具體例子
+```
+
+定義是否如實描述「攤平」，另外用不共用程式碼的 Python 檢查過：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_statement.py
+```
+
+它照 `IsSimpleNet` 的定義重新算出平面座標，在 1,455 組隨機參數上沒有發現重疊。兩個對照組都有抓到重疊：本專案已知會重疊的仿射反例，以及故意把上扇擺到同一側的 200 組。
+
+## 論文與 Lean 的對照
+
+| 論文 | Lean |
+|---|---|
+| Lemma 1（面的列表，動差曲線的情況） | `isFacet_iff`、`not_coplanar` |
+| Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
+| 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
+| 式 (2)（反餘切加法） | `acot_add_acot_le` |
+| Lemma 4（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
+| 情況 `a ≥ 0` | `H_lt_pi` |
+| 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
+| `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
+| Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |
