@@ -10,7 +10,7 @@ status: verified
 
 **結論：定理 1 成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-這裡的證明**和論文的寫法不同**。它沒有用區間算術、積分或 Crofton 定理。論文原本的證明本身沒有被 Lean 檢查過。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex) 的 Theorem 1）用的就是這個證明，不需要區間算術、積分或 Crofton 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/theorem1_original_proof.tex)，沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -70,3 +70,17 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_statement.py
 ```
 
 它照 `IsSimpleNet` 的定義重新算出平面座標，在 1,455 組隨機參數上沒有發現重疊。兩個對照組都有抓到重疊：本專案已知會重疊的仿射反例，以及故意把上扇擺到同一側的 200 組。
+
+## 論文與 Lean 的對照
+
+| 論文 | Lean |
+|---|---|
+| Lemma 1（面的列表，動差曲線的情況） | `isFacet_iff`、`not_coplanar` |
+| Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
+| 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
+| 式 (2)（反餘切加法） | `acot_add_acot_le` |
+| Lemma 4（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
+| 情況 `a ≥ 0` | `H_lt_pi` |
+| 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
+| `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
+| Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |

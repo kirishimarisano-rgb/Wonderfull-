@@ -23,7 +23,7 @@
 
 \begin{abstract}
 D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asserted that every 3-dimensional convex polyhedron can be cut along a spanning tree of its edges and unfolded flat into a single non-overlapping planar polygon. Barish refuted it in November 2026, which leaves the question of which polyhedra unfold, and how. We study \emph{doubly Hamiltonian} unfoldings, in which the cut is a Hamiltonian path of edges and the faces form a chain; which convex polyhedra have one was posed as an open problem by Demaine et al.\ in 2010. We give infinite families that do:
-(1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{doubly Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles strictly less than $\pi$; one parameter range is closed by a finite numerical certificate, and numerically the supremum of the fan angle is about $146.33^\circ$.
+(1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{doubly Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles strictly less than $\pi$. The proof is elementary, based on the triangle inequality for angles, and has been verified in Lean~4. Numerically the supremum of the fan angle is about $146.33^\circ$.
 (2) By P{\'o}lya's Wronskian theorem and an elementary spherical monotonicity lemma, the same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings.
 (3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches.
 (4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit exact-integer affine cyclic counterexamples, checked by an independent verifier, already for tetrahedra ($n=4$, the minimal size) and for $n=5$ ($V=5,F=6$), and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
@@ -76,56 +76,101 @@ Radial projection maps lines to great circles, hence convex sets of $H$ to conve
 For every $n\ge 4$ and every $t_1<\dots<t_n\in\mathbb{R}$, cutting $C(t_1,\dots,t_n)=\operatorname{conv}\{\gamma(t_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple doubly Hamiltonian unfolding, with $\Theta_L,\Theta_U<\pi$.
 \end{theorem}
 
+The proof uses only the triangle inequality for angles between vectors and one elementary fact about flat pencils. For nonzero $x,z\in\mathbb{R}^3$ and $\alpha,\beta\ge 0$,
+\begin{equation}\label{eq:additive}
+y=\alpha x+\beta z\ne 0\quad\Longrightarrow\quad \angle(x,y)+\angle(y,z)=\angle(x,z).
+\end{equation}
+Fix $a\in\mathbb{R}$ and put
+\begin{align*}
+\mathbf{w}(s)&=(1,\;s+a,\;s^2+sa+a^2), & V(s)&=(0,\,1,\,2s+a),\\
+T(s,r)&=\left(1,\;\tfrac{s+r}{2}+a,\;sr+\tfrac{a(s+r)}{2}+a^2\right), & N&=(0,0,1).
+\end{align*}
+Here $\mathbf{w}(s)=(\gamma(s)-\gamma(a))/(s-a)$ for $s\ne a$. These vectors trace a parabola in the plane $x=1$; $T(s,r)$ is the intersection of its tangents at $s$ and $r$, $V(s)$ is the direction of the tangent at $s$, and $N$ is the limit direction. For $s\le p$ define the lengths of the tangent chains from $s$ to $p$ and from $s$ to infinity,
+\[
+G_p(s)=\angle(\mathbf{w}(s),T(s,p))+\angle(T(s,p),\mathbf{w}(p)),\qquad
+H(s)=\angle(\mathbf{w}(s),V(s))+\angle(V(s),N).
+\]
+
+\begin{lemma}[Tangent chains contract]\label{lem:chain}
+If $s\le r\le p$, then $\angle(\mathbf{w}(s),\mathbf{w}(r))+G_p(r)\le G_p(s)$. If $s\le r$, then $\angle(\mathbf{w}(s),\mathbf{w}(r))+H(r)\le H(s)$.
+\end{lemma}
 \begin{proof}
-The rigid rotation $\Phi(x,y,z)=(-x,y,-z)\in SO(3)$ satisfies $\Phi(\gamma(t))=\gamma(-t)$, reversing $t_1<\dots<t_n$ to $-t_n<\dots<-t_1$ and mapping Fan $U$ isometrically to Fan $L'$. Hence $\Theta_U(t_1,\dots,t_n)=\Theta_L(-t_n,\dots,-t_1)$, so it suffices to bound $\Theta_L$ for all $t_1\in\mathbb{R}$.
-
-For $s>t_1$, the secant direction $\mathbf{w}(s)=(\gamma(s)-\gamma(t_1))/(s-t_1)=(1,s+t_1,s^2+st_1+t_1^2)$ lies in the plane $x=1$ on the strictly convex parabola $z(y)=y^2-t_1y+t_1^2$ ($y\ge 2t_1$). The arc runs from $U_0=\mathbf{w}(t_1)=(1,2t_1,3t_1^2)$ to the direction $C=(0,0,1)$. The sum $\Theta_L$ of the angles between consecutive $\mathbf{w}(t_i)$ is at most the spherical length $L(t_1)$ of $\hat{\mathbf{w}}(s)$, and by Lemma~3 it is strictly less than the length of any enclosing chain from $U_0$ to $C$.
-
-\textbf{Regime 1 ($t_1\ge 0$).} Since $y\ge 2t_1\ge 0$, the tangent at $U_0$ has direction $V_\infty=(0,1,3t_1)$, and the triangle with vertices $U_0$, $V_\infty$, $C$ encloses the curve in $x=1$. Since $U_0\cdot V_\infty\ge 0$ and $V_\infty\cdot C\ge 0$, both sides have length at most $\frac{\pi}{2}$ and Lemma~3 gives $\Theta_L<\pi$.
-
-\textbf{Regime 2 ($t_1\le -2$, i.e.\ $c=-t_1\ge 2$).} On $z(y)=y^2+cy+c^2$, we have $z(y)\ge c|y|$ and $z(y)\ge \frac{3}{4}c^2$. Combining these gives
+We may assume $s<r$. Write $r=\alpha s+\beta p$ with $\alpha,\beta\ge 0$ and $\alpha+\beta=1$. The map $T$ is symmetric, affine in each argument, and $T(s,s)=\mathbf{w}(s)$, so
 \[
-z(y)^2 \ge \frac{9c^4}{16+9c^2}(1+y^2),
+T(s,r)=\alpha\,\mathbf{w}(s)+\beta\,T(s,p),\quad
+\mathbf{w}(r)=\alpha\,T(s,r)+\beta\,T(r,p),\quad
+T(r,p)=\alpha\,T(s,p)+\beta\,\mathbf{w}(p).
 \]
-so the entire curve lies in the spherical cap of latitude $\phi\ge\phi_{\min}=\arctan\!\left(\frac{3c^2}{\sqrt{16+9c^2}}\right)$ around the pole $C$. It also lies on one side of the meridian through $\hat{U}_0$, so it is a convex arc inside the half-cap cut off by that meridian, whose perimeter is $(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$. By the comparison in Lemma~3, $L(-c)\le(\pi-2\phi_{\min})+\pi\cos\phi_{\min}$, which at $c=2$ equals $2.700367\text{ rad}\approx 154.72^\circ<\pi$ and is strictly decreasing for $c>2$.
-
-\textbf{Regime 3 ($t_1\in[-2,0)$, i.e.\ $c=-t_1\in(0,2]$).} The curve is $z(y)=y^2+cy+c^2$, $y\ge-2c$. For every $a$, $z(y)$ minus its tangent line at $a$ equals $(y-a)^2\ge 0$, so any chain of tangent lines encloses the curve. We use the tangents at $a_0=-2c$, $a_1=-c/2$, $a_2=1$. The tangents at $a$ and $b$ meet at $y=\frac{a+b}{2}$, $z=ab+\frac{c(a+b)}{2}+c^2$, and $a_1=-c/2$ is the vertex of the parabola, where the tangent is horizontal; hence
+Let $S=T(s,r)$. By the triangle inequality and \eqref{eq:additive} for the second relation,
+\begin{align*}
+\angle(\mathbf{w}(s),\mathbf{w}(r))+\angle(\mathbf{w}(r),T(r,p))
+&\le \angle(\mathbf{w}(s),S)+\angle(S,\mathbf{w}(r))+\angle(\mathbf{w}(r),T(r,p))\\
+&=\angle(\mathbf{w}(s),S)+\angle(S,T(r,p))\\
+&\le \angle(\mathbf{w}(s),S)+\angle(S,T(s,p))+\angle(T(s,p),T(r,p)).
+\end{align*}
+Add $\angle(T(r,p),\mathbf{w}(p))$ and apply \eqref{eq:additive} to the first and the third relation; the right side becomes $G_p(s)$. The second claim follows in the same way from
 \[
-U_0=(1,-2c,3c^2),\;\; Q_{01}=\left(1,-\tfrac{5}{4}c,\tfrac{3}{4}c^2\right),\;\; Q_{12}=\left(1,\tfrac{1}{2}-\tfrac{c}{4},\tfrac{3}{4}c^2\right),\;\; V_2=(0,1,2+c),\;\; C=(0,0,1),
+S=\mathbf{w}(s)+\tfrac{r-s}{2}V(s),\qquad \mathbf{w}(r)=S+\tfrac{r-s}{2}V(r),\qquad V(r)=V(s)+2(r-s)N. \qedhere
 \]
-where $V_2$ is the direction of the last tangent. Let $B(c)$ be the spherical length of this chain. For a vertex $\mathbf{w}(c)$ we have $\|\hat{\mathbf{w}}'(c)\|=\|\mathbf{w}\times\mathbf{w}'\|/\|\mathbf{w}\|^2$, and on $[0,2]$
-\[
-\|\hat{U}_0'\|\le 2.13,\qquad \|\hat{Q}_{01}'\|\le 1.25,\qquad \|\hat{Q}_{12}'\|\le 1.02,\qquad \|\hat{V}_2'\|\le 0.20 .
-\]
-After squaring, each bound is a polynomial inequality with rational coefficients on $[0,2]$; the accompanying script proves all four in exact integer arithmetic (nonnegative Bernstein coefficients). Since $U_0$ is an endpoint of one side of the chain, $Q_{01},Q_{12},V_2$ are endpoints of two sides each, and $C$ is fixed, $B$ has Lipschitz constant $M=2.13+2(1.25+1.02+0.20)=7.07$. Partitioning $[0,2]$ into $20$ intervals $[a_k,b_k]$ with midpoint $m_k$ and half-width $h_k=(b_k-a_k)/2$ (Table~\ref{tab:lipschitz}), we obtain $B(c)\le B(m_k)+7.07\,h_k\le 3.126<\pi$ everywhere. Independently, outward-rounded interval arithmetic on $1{,}000$ subintervals gives $B(c)\le 2.9987\text{ rad}\approx 171.81^\circ$. By Lemma~3, $\Theta_L<\pi$ in all three regimes, and by Lemma~2 the unfolding is strictly simple.
 \end{proof}
 
-\begin{remark}
-The bound $\pi$ is what the proof gives. Numerically, a grid search over $t_1$ gives $\sup L(t_1)\approx 2.5540\text{ rad}\approx 146.33^\circ$ near $t_1\approx-0.52$; we do not prove this sharper value.
+To add the four angles that remain at the end, let $\operatorname{arccot}$ take values in $(0,\pi)$. If $u\cdot v\ge 0$ and $\|u\times v\|\le\rho$ with $\rho>0$, then $\angle(u,v)\le\operatorname{arccot}(u\cdot v/\rho)$. By the addition formula,
+\begin{equation}\label{eq:arccot}
+x+y>0,\;\; z(x+y)\le xy-1\quad\Longrightarrow\quad \operatorname{arccot}x+\operatorname{arccot}y\le\operatorname{arccot}z .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~1]
+The rigid rotation $\Phi(x,y,z)=(-x,y,-z)\in SO(3)$ satisfies $\Phi(\gamma(t))=\gamma(-t)$, reversing $t_1<\dots<t_n$ to $-t_n<\dots<-t_1$ and mapping Fan $U$ isometrically to Fan $L'$. Hence $\Theta_U(t_1,\dots,t_n)=\Theta_L(-t_n,\dots,-t_1)$, so by Lemma~2 it suffices to prove $\Theta_L<\pi$ for all $t_1\in\mathbb{R}$. Put $a=t_1$. Since $\gamma(t_i)-\gamma(a)$ is a positive multiple of $\mathbf{w}(t_i)$, we have $\Theta_L=\sum_{i=2}^{n-1}\angle(\mathbf{w}(t_i),\mathbf{w}(t_{i+1}))$.
+
+\textbf{Case $a\ge 0$.} By Lemma~\ref{lem:chain} the sum telescopes to $\Theta_L\le H(t_2)-H(t_n)\le H(t_2)$. For $s=t_2>a$ both $\mathbf{w}(s)\cdot V(s)=(s+a)+(s^2+sa+a^2)(2s+a)$ and $V(s)\cdot N=2s+a$ are positive, so both angles in $H(t_2)$ are less than $\frac{\pi}{2}$, and $\Theta_L<\pi$.
+
+\textbf{Case $a=-c<0$.} Choose two tangent points $p<q$, namely $p=\frac{c}{2}$, and $q=1+c$ if $c\le 1$, $q=\frac{3c}{2}$ if $c\ge 1$. Inserting $a$, $p$ and $q$ into the sequence $t_2<\dots<t_n$ does not decrease the sum of consecutive angles. Lemma~\ref{lem:chain}, applied with $G_p$ up to $p$, with $G_q$ from $p$ to $q$, and with $H$ from $q$ on, therefore gives $\Theta_L\le G_p(a)+G_q(p)+H(q)$. By \eqref{eq:additive} the two angles at $\mathbf{w}(p)$ add up, and so do the two angles at $\mathbf{w}(q)$, which leaves four angles:
+\[
+\Theta_L\le A_1+A_2+A_3+A_4,\qquad
+\begin{aligned}
+A_1&=\angle(\mathbf{w}(a),T(a,p)), & A_2&=\angle(T(a,p),T(p,q)),\\
+A_3&=\angle(T(p,q),V(q)), & A_4&=\angle(V(q),N),
+\end{aligned}
+\]
+where $\mathbf{w}(a)=(1,-2c,3c^2)$ and $T(a,p)=(1,-\frac54c,\frac34c^2)$.
+
+\emph{Subcase $0<c\le 1$.} Here $T(p,q)=(1,\frac12-\frac c4,\frac34c^2)$ and $V(q)=(0,1,2+c)$, so $A_4=\operatorname{arccot}(2+c)$. For $j=1,2,3$ let $d_j$ be the inner product and $\kappa_j$ the norm of the cross product of the two vectors that define $A_j$. Then $\kappa_j\le\rho_j$, where
+\begin{align*}
+d_1&=1+\tfrac52c^2+\tfrac94c^4, & \rho_1&=\tfrac{3c}{4}\left(3c^2+\tfrac c2+1\right), & \rho_1^2-\kappa_1^2&=\tfrac{9c^3}{16}\left(3(c-\tfrac{11}{24})^2+\tfrac{71}{192}\right),\\
+d_2&=1-\tfrac58c+\tfrac5{16}c^2+\tfrac9{16}c^4, & \rho_2&=\left(\tfrac12+c\right)\left(1+\tfrac{9}{32}c^4\right), & \rho_2^2-\kappa_2^2&=\left(\tfrac12+c\right)^2\left(\tfrac{9}{32}c^4\right)^2,\\
+d_3&=\tfrac12-\tfrac c4+\tfrac32c^2+\tfrac34c^3, & \rho_3&=\tfrac52+\tfrac45c, & \rho_3^2-\kappa_3^2&=\tfrac14+\tfrac{41}{25}c^2-c^4 .
+\end{align*}
+Let $k=\frac{3-4c}{5}$. We claim that
+\[
+A_1+A_2\le\operatorname{arccot}k,\qquad A_3+A_4\le\operatorname{arccot}\left(\tfrac1{20}-k\right)<\operatorname{arccot}(-k)=\pi-\operatorname{arccot}k,
+\]
+which gives $\Theta_L<\pi$. By \eqref{eq:arccot}, after clearing the positive denominators $\rho_1\rho_2$ and $\rho_3$, the two claims are $I(c)\ge 0$ and $J(c)\ge 0$ on $[0,1]$, where
+\begin{align*}
+I(c)&=d_1d_2-\rho_1\rho_2-k(d_1\rho_2+d_2\rho_1)\\
+&=\tfrac{1}{2560}\bigl(1296c^{10}-324c^9+5166c^8-2952c^7+11349c^6-9534c^5\\
+&\qquad\qquad+13204c^4-12768c^3+6608c^2-4224c+1792\bigr),\\
+J(c)&=(2+c)d_3-\rho_3-\left(\tfrac1{20}-k\right)\left(d_3+(2+c)\rho_3\right)\\
+&=\tfrac{1}{400}\left(60c^4+629c^3+374c^2-1233c+610\right).
+\end{align*}
+Both polynomials are positive on $[0,1]$, because all their coefficients in the Bernstein basis of $[0,1]$ are positive, in degree $11$ for $I$ and in degree $4$ for $J$. For instance,
+\[
+J(c)=\tfrac{61}{40}(1-c)^4+\tfrac{1207}{400}c(1-c)^3+\tfrac{67}{80}c^2(1-c)^2+\tfrac{59}{200}c^3(1-c)+\tfrac{11}{10}c^4 .
+\]
+
+\emph{Subcase $c\ge 1$.} Here $T(p,q)=(1,0,\frac34c^2)$ and $V(q)=(0,1,2c)$, so $A_4=\operatorname{arccot}(2c)$. With $e=c-1\ge 0$ and $\rho=\frac{3c}{4}(3c^2+\frac32)$ we have $\kappa_1^2=\rho^2-\frac{45}{64}c^2$ and
+\[
+d_1-\tfrac32\rho=\tfrac{11}{16}+\tfrac{35}{16}e+\tfrac{47}{8}e^2+\tfrac{45}{8}e^3+\tfrac94e^4>0,
+\]
+so $A_1\le\operatorname{arccot}\frac32$. Next, $\cot^2A_2=\frac{16+9c^4}{25c^2}\ge\frac{24}{25}>\left(\frac{9}{10}\right)^2$, so $A_2\le\operatorname{arccot}\frac9{10}$. Since $\frac32\cdot\frac9{10}>1$, \eqref{eq:arccot} with $z=0$ gives $A_1+A_2\le\frac\pi2$. Finally $d_3=\frac32c^3$ and $\kappa_3^2=1+4c^2+\frac9{16}c^4\le\left(\frac52c^2\right)^2$, so $A_3\le\operatorname{arccot}\frac{3c}{5}$. Since $\frac{3c}5\cdot 2c>1$, \eqref{eq:arccot} holds for these two values with some $z>0$, and $A_3+A_4<\frac\pi2$. Hence $\Theta_L<\pi$.
+\end{proof}
+
+\begin{remark}[Formal verification]\label{rem:lean}
+Theorem~1 has been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proof above; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statement covers the list of facets from Lemma~1 and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. It uses only the three standard axioms of Lean. That the facets make up the whole boundary of the polytope is not part of the formal statement. The other theorems of this paper have not been formalized.
 \end{remark}
 
-\begin{table}[h]
-\centering
-\caption{The $20$-interval Lipschitz certificate ($M=7.07$) for Regime~3, $c\in[0,2]$. The values $B(m_k)$ and $\mathrm{UB}_k=B(m_k)+7.07\,h_k$ are rounded up.}
-\label{tab:lipschitz}
-\small
-\begin{tabular}{@{}cccccc|cccccc@{}}
-\toprule
-$[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ & $[a_k,b_k]$ & $m_k$ & $h_k$ & $B(m_k)$ & $\mathrm{UB}_k$ & $<\pi$ \\
-\midrule
-$[0.00,0.18]$ & $0.090$ & $0.090$ & $2.451$ & $3.088$ & $\checkmark$ & $[0.69,0.73]$ & $0.710$ & $0.020$ & $2.964$ & $3.106$ & $\checkmark$ \\
-$[0.18,0.30]$ & $0.240$ & $0.060$ & $2.687$ & $3.112$ & $\checkmark$ & $[0.73,0.78]$ & $0.755$ & $0.025$ & $2.942$ & $3.119$ & $\checkmark$ \\
-$[0.30,0.38]$ & $0.340$ & $0.040$ & $2.819$ & $3.102$ & $\checkmark$ & $[0.78,0.84]$ & $0.810$ & $0.030$ & $2.906$ & $3.119$ & $\checkmark$ \\
-$[0.38,0.44]$ & $0.410$ & $0.030$ & $2.892$ & $3.105$ & $\checkmark$ & $[0.84,0.91]$ & $0.875$ & $0.035$ & $2.852$ & $3.100$ & $\checkmark$ \\
-$[0.44,0.49]$ & $0.465$ & $0.025$ & $2.935$ & $3.112$ & $\checkmark$ & $[0.91,1.01]$ & $0.960$ & $0.050$ & $2.768$ & $3.122$ & $\checkmark$ \\
-$[0.49,0.53]$ & $0.510$ & $0.020$ & $2.961$ & $3.103$ & $\checkmark$ & $[1.01,1.15]$ & $1.080$ & $0.070$ & $2.631$ & $3.126$ & $\checkmark$ \\
-$[0.53,0.57]$ & $0.550$ & $0.020$ & $2.975$ & $3.117$ & $\checkmark$ & $[1.15,1.34]$ & $1.245$ & $0.095$ & $2.432$ & $3.104$ & $\checkmark$ \\
-$[0.57,0.61]$ & $0.590$ & $0.020$ & $2.983$ & $3.125$ & $\checkmark$ & $[1.34,1.61]$ & $1.475$ & $0.135$ & $2.171$ & $3.126$ & $\checkmark$ \\
-$[0.61,0.65]$ & $0.630$ & $0.020$ & $2.983$ & $3.125$ & $\checkmark$ & $[1.61,1.80]$ & $1.705$ & $0.095$ & $1.950$ & $2.622$ & $\checkmark$ \\
-$[0.65,0.69]$ & $0.670$ & $0.020$ & $2.977$ & $3.119$ & $\checkmark$ & $[1.80,2.00]$ & $1.900$ & $0.100$ & $1.793$ & $2.500$ & $\checkmark$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{remark}
+For fixed $t_1$, the supremum of $\Theta_L$ over all $t_2<\dots<t_n$ is the spherical length $L(t_1)$ of the curve of directions $\mathbf{w}(s)$, $s>t_1$. The bound $\pi$ is what the proof gives. Numerically, a grid search over $t_1$ gives $\sup L(t_1)\approx 2.5540\text{ rad}\approx 146.33^\circ$ near $t_1\approx-0.52$; we do not prove this sharper value.
+\end{remark}
 
 \section{Theorem 2: Monotone-Octant ECT Convex Curves}
 

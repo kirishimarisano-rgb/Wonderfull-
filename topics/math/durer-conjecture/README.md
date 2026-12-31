@@ -59,7 +59,7 @@ docs 裡原本指向 `file:///d:/Antigravity/...` 的連結已改成 repo 內相
 cd topics/math/durer-conjecture
 npm test                                   # 單元測試＋證明檢查，預期結尾 "ALL PROOF CHECKS PASSED."
 node src/verify_all_paper_claims.mjs       # 論文數值 → results/paper_verified_numbers.json
-node src/certify_cyclic_theorem.mjs        # 定理 1 → results/cyclic_theorem_certificate.json
+node src/certify_cyclic_theorem.mjs        # 定理 1 原本的證明 → results/cyclic_theorem_certificate.json
 node src/certify_ect_and_affine.mjs        # 定理 2、3 → results/ect_and_affine_discoveries.json
 node src/certify_affine_counterexample.mjs # 獨立驗證定理 3 的反例（n=5 和 n=4）
 node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → results/proof_attack_summary.json
@@ -67,7 +67,8 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 2026-12-31 在雲端環境（Node 22）全部重跑，通過。論文用 TeX Live 編譯通過。
 
 ## 矛盾 / 待驗證
-- 定理 1 有 Lean 驗證，但 Lean 的證明和論文寫法不同，**論文裡的那份證明（Crofton 單調性＋區間算術）本身沒有被 Lean 檢查**。
+- 定理 1 的論文證明已換成 Lean 驗證過的新證明（2026-12-31）。原本的證明（Crofton 單調性＋區間算術）移到 [`paper/archive/`](paper/archive/theorem1_original_proof.tex)，它本身沒有被 Lean 檢查。
+- 定理 2 和定理 3 仍使用 Crofton 單調性（論文的引理 3），沒有形式化。
 - 其餘「定理」經過一次 AI 複查，還沒有人工審查。文獻查過一次，沒找到定理 1 到 3 的更早證明，但不能保證沒有。
 - 定理編號不一致：本 README 和 `ECT_AND_AFFINE_THEOREMS.md` 的定理 3 是仿射反例，論文裡是定理 4（論文的定理 3 是半圈螺旋線）。
 - 仿射反例只否定「沿曲線剪開」這一種剪法，和 Barish 推翻 Dürer 猜想的反例無關。
@@ -80,4 +81,5 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 - [x] 查證參考文獻和新穎性（2026-12-31）
 - [x] 證明三角雙錐，補完 V=5（2026-12-31，用已知的星狀引理）
 - [x] 用 Lean 4 驗證定理 1（2026-12-31）
+- [x] 把新證明寫進論文，取代數值認證（2026-12-31）
 - [ ] 請人審查

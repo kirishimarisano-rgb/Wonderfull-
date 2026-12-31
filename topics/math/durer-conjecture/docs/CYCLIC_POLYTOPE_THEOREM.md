@@ -1,7 +1,7 @@
 # 三維循環多胞體之動差曲線漢米爾頓路徑沿邊展開定理
 **The Moment-Curve Hamiltonian-Path Edge-Unfolding Theorem for 3D Cyclic Polytopes**
 
-> **2026-12-31 Lean 驗證**：定理 1 已用 Lean 4 完整驗證，見 [`../lean/README.md`](../lean/README.md)。Lean 用的是另一種較短的證明（切線鏈＋三角不等式，不需要區間算術）；下面第 2 節的證明本身沒有被 Lean 檢查。
+> **2026-12-31 Lean 驗證**：定理 1 已用 Lean 4 完整驗證，見 [`../lean/README.md`](../lean/README.md)。Lean 用的是另一種較短的證明（切線鏈＋三角不等式，不需要區間算術），論文也已改用這個證明。下面第 2 節是**原本的證明**，保留作紀錄，本身沒有被 Lean 檢查。
 
 > **2026-12-31 更正**：本檔有內容經複查後修改，原本的說法和修改原因見 [ERRATA_2026-12-31.md](ERRATA_2026-12-31.md)。
 
