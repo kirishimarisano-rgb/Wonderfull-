@@ -2,7 +2,7 @@
 // corrected on 2026-12-31 (see docs/ERRATA_2026-12-31.md).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { buildPolyhedronFromFaces, validatePolyhedron, vec3 } from '../src/convex_hull_3d.mjs';
+import { convexHull3D, buildPolyhedronFromFaces, validatePolyhedron, vec3 } from '../src/convex_hull_3d.mjs';
 import { unfoldTree, checkUnfolding } from '../src/unfold.mjs';
 import { collectAllValidTrees } from '../src/exact_solver.mjs';
 import { mulberry32 } from '../src/families.mjs';
@@ -92,5 +92,48 @@ console.log('4. Pyramids: petal unfolding...');
   assert.equal(s.petalValid, s.total);
   assert.equal(s.hasCounterexample, false);
   console.log(`   ${s.petalValid}/${s.total} recorded instances overlap-free, as the proof requires.`);
+}
+
+console.log('5. Spanning Star Lemma: cutting all edges at a vertex adjacent to every other vertex...');
+{
+  const starCuts = (poly) => {
+    const out = [];
+    for (let v = 0; v < poly.V; v++) {
+      const cut = new Set();
+      poly.edges.forEach((e, i) => { if (e.u === v || e.v === v) cut.add(i); });
+      if (cut.size !== poly.V - 1) continue;
+      const tree = poly.edges.map((_, i) => i).filter((i) => !cut.has(i));
+      out.push(checkUnfolding(unfoldTree(poly, tree, 0), 1e-9).valid);
+    }
+    return out;
+  };
+  const rng = mulberry32(77);
+  let bipyramids = 0, cyclic = 0, cuts = 0;
+  while (bipyramids < 3000) {
+    const h = 10 ** (-2.5 * rng());
+    const poly = convexHull3D(Array.from({ length: 5 }, () => [rng(), rng(), h * rng()]));
+    if (poly.V !== 5 || poly.F !== 6 || !validatePolyhedron(poly).ok) continue;
+    bipyramids++;
+    const r = starCuts(poly);
+    assert.equal(r.length, 3, 'a triangular bipyramid has 3 vertices adjacent to all others');
+    assert.ok(!r.includes(false), 'star cut of a bipyramid overlapped');
+    cuts += r.length;
+  }
+  while (cyclic < 1500) {
+    const n = 5 + Math.floor(rng() * 12);
+    let x = 0;
+    const raw = Array.from({ length: n }, () => (x += 0.05 + rng()));
+    const mid = raw[0] + (x - raw[0]) * rng();
+    const t = raw.map((u) => (3 * (u - mid)) / (x - raw[0]));
+    const A = Array.from({ length: 3 }, () => [2 * rng() - 1, 2 * rng() - 1, 2 * rng() - 1]);
+    const poly = convexHull3D(t.map((u) => A.map((r) => r[0] * u + r[1] * u * u + r[2] * u * u * u)));
+    if (poly.V !== n || poly.F !== 2 * n - 4 || !validatePolyhedron(poly).ok) continue;
+    cyclic++;
+    const r = starCuts(poly);
+    assert.ok(r.length >= 2, 'v1 and vn must be adjacent to all other vertices');
+    assert.ok(!r.includes(false), 'star cut of an affine cyclic polytope overlapped');
+    cuts += r.length;
+  }
+  console.log(`   ${bipyramids} bipyramids and ${cyclic} affine cyclic polytopes: all ${cuts} star cuts overlap-free.`);
 }
 console.log('ALL PROOF CHECKS PASSED.');

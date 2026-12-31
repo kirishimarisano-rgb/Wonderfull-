@@ -12,15 +12,19 @@ files_uploaded: true
 # Dürer 猜想：循環多胞體與曲線族的展開
 
 > 研究「每個凸多面體都能沿邊剪開、攤平成不重疊的平面展開圖」這個猜想，在特定多面體族上的證明與反例搜尋。
+>
+> **這個猜想已在 2026-11-27 被 Barish 推翻**（276 個頂點的反例，Lean 4 形式化）。本專案的定理談的是特定多面體族，不受影響。出處見 [`docs/LITERATURE_CHECK_2026-12-31.md`](docs/LITERATURE_CHECK_2026-12-31.md)。
 
 ## 主要成果（AI 複查過，尚未人工審查）
-2026-12-31 複查時更正了 7 處錯誤，見 [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md)。
+論文的貢獻是「雙漢米爾頓展開」（沿一條路徑剪開，面也排成一條鏈）。這些多面體有無重疊展開這件事本身是已知結果的推論。
+
+2026-12-31 複查時更正了 9 處錯誤，見 [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md)。
 
 - **定理 1**：三維循環多胞體的展開定理（用區間算術驗證，並以 2,000 個例子檢驗）
 - **定理 2**：ECT 曲線族的展開（1,500 個例子）
 - **定理 3**：同一種剪法在仿射變換下會失敗，整數反例 n=4（最小）和 n=5（另寫了一支不共用程式碼的獨立驗證器）
 - 半圈螺旋線：20 區間 Lipschitz 解析證明，加上 1,000 個例子的檢驗
-- **凸角錐**：剪開全部側稜的花瓣展開必無重疊（有完整證明）。V=5 只剩三角雙錐未證
+- **凸角錐、V=4、V=5**：必有無重疊展開（附證明，都是文獻已知結果）
 - 已整理出一般性證明的四大障礙（[`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md)）
 - 有可直接編譯的 LaTeX 論文手稿
 
@@ -34,6 +38,7 @@ files_uploaded: true
 | `CYCLIC_POLYTOPE_THEOREM.md` | [`docs/CYCLIC_POLYTOPE_THEOREM.md`](docs/CYCLIC_POLYTOPE_THEOREM.md) | 定理 1：三維循環多胞體展開 |
 | `ECT_AND_AFFINE_THEOREMS.md` | [`docs/ECT_AND_AFFINE_THEOREMS.md`](docs/ECT_AND_AFFINE_THEOREMS.md) | 定理 2（ECT 曲線）、定理 3（仿射反例） |
 | （2026-12-31 新增） | [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md) | 勘誤：原本的說法、問題、修正 |
+| （2026-12-31 新增） | [`docs/LITERATURE_CHECK_2026-12-31.md`](docs/LITERATURE_CHECK_2026-12-31.md) | 文獻查核：猜想現況、新穎性、逐筆核對 |
 | `PROOF_ATTEMPT.md` | [`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md) | 基礎證明與一般性證明的四大障礙 |
 | `RESEARCH_REPORT.md` | [`docs/RESEARCH_REPORT.md`](docs/RESEARCH_REPORT.md) | 初期計算實驗報告 |
 | `package.json` | [`package.json`](package.json) | Node.js 專案設定（無外部相依套件） |
@@ -61,15 +66,15 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 2026-12-31 在雲端環境（Node 22）全部重跑，通過。論文用 TeX Live 編譯通過。
 
 ## 矛盾 / 待驗證
-- 「定理」經過一次 AI 複查，還沒有人工審查。參考文獻和新穎性都還沒查證。
+- 「定理」經過一次 AI 複查，還沒有人工審查。文獻查過一次，沒找到定理 1 到 3 的更早證明，但不能保證沒有。
 - 定理編號不一致：本 README 和 `ECT_AND_AFFINE_THEOREMS.md` 的定理 3 是仿射反例，論文裡是定理 4（論文的定理 3 是半圈螺旋線）。
-- 仿射反例只否定「沿曲線剪開」這一種剪法，沒有推翻 Dürer 猜想（原猜想至今仍未解決）。
+- 仿射反例只否定「沿曲線剪開」這一種剪法，和 Barish 推翻 Dürer 猜想的反例無關。
 
 ## 下一步
 - [x] 上傳原始檔案到各子資料夾（2026-11-30）
 - [x] 執行 `tests/`（通過）
 - [x] 執行各個 `certify_*.mjs`，確認結果能重現（2026-12-31）
 - [x] 請另一個 AI 審查論文的證明（2026-12-31，見勘誤）
-- [ ] 查證參考文獻和新穎性
-- [ ] 證明三角雙錐，補完 V=5
+- [x] 查證參考文獻和新穎性（2026-12-31）
+- [x] 證明三角雙錐，補完 V=5（2026-12-31，用已知的星狀引理）
 - [ ] 請人審查
