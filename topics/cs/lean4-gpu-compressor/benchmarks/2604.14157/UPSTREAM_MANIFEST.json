@@ -43,5 +43,14 @@
     "Quot.sound"
   ],
   "baseline_sorry_count": 0,
-  "adaptation_notice": "Proof bodies compressed using Stage 0 deterministic + Engine v2 L4 GPU (dynamic routing, retrieval-augmented subgoal slicing/feedback, pre-acceptance style gate) + Stage 4 flagship structural refactoring. All theorem/lemma declarations, types, definitions, and foundational axioms remain strictly identical to upstream. No endorsement by the original paper authors or Google DeepMind is implied."
+  "benchmark_status": "in_progress_stage0_only",
+  "completed_stages": [
+    "stage0_deterministic"
+  ],
+  "pending_stages": [
+    "engine_v2_l4_gpu",
+    "stage4_structural_refactor",
+    "stage3_independent_audit"
+  ],
+  "adaptation_notice": "WORK IN PROGRESS (INCOMPLETE): Only Stage 0 zero-GPU deterministic pre-pass has been executed and recorded so far (49/135 declarations compressed, 1,655 -> 1,592 proof lines, 19,767 -> 19,349 proof tokens). Engine v2 L4 GPU compression, Stage 4 structural refactoring, compressed .lean/.patch exports, and final independent_audit.json are NOT yet completed. All theorem/lemma declarations, types, definitions, and foundational axioms remain strictly identical to upstream. No endorsement by the original paper authors or Google DeepMind is implied."
 }
