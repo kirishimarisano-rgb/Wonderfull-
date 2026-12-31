@@ -1,177 +1,139 @@
 module
 
-public import CyclicUnfolding.Fan
+public import CyclicUnfolding.ConvexChain
 
 /-!
 # The facets of a cyclic polytope (Gale's evenness condition in dimension three)
 
 A set of vertices spans a face exactly when some linear functional attains its maximum over all
-vertices exactly on that set. We determine all three-element sets with this property, and show that
-no functional is constant on four vertices, so that every facet is a triangle.
+vertices exactly on that set. We determine all three-element sets with this property for every
+sequence of points whose ordered quadruples all have the same orientation, and show that no
+functional is constant on four vertices, so that every facet is a triangle.
 -/
 
 @[expose] public section
 
 namespace CyclicUnfolding
 
-/-- `γ (t i), γ (t j), γ (t k)` are exactly the vertices, among `γ (t 0), …, γ (t n)`, at which
-some linear functional is maximal. -/
-def IsFacet (n : ℕ) (t : ℕ → ℝ) (i j k : ℕ) : Prop :=
-  ∃ (f : E3 →ₗ[ℝ] ℝ) (m : ℝ), f (γ (t i)) = m ∧ f (γ (t j)) = m ∧ f (γ (t k)) = m ∧
-    ∀ l ≤ n, l ≠ i → l ≠ j → l ≠ k → f (γ (t l)) < m
+/-- `v i, v j, v k` are exactly the vertices, among `v 0, …, v n`, at which some linear functional
+is maximal. -/
+def IsFacet (n : ℕ) (v : ℕ → E3) (i j k : ℕ) : Prop :=
+  ∃ (f : E3 →ₗ[ℝ] ℝ) (m : ℝ), f (v i) = m ∧ f (v j) = m ∧ f (v k) = m ∧
+    ∀ l ≤ n, l ≠ i → l ≠ j → l ≠ k → f (v l) < m
 
-/-- A linear functional restricted to the moment curve is a cubic without constant term. -/
-theorem functional_γ (f : E3 →ₗ[ℝ] ℝ) : ∃ A B C : ℝ, ∀ s, f (γ s) = A * s + B * s ^ 2 + C * s ^ 3 := by
-  refine ⟨f !₂[1, 0, 0], f !₂[0, 1, 0], f !₂[0, 0, 1], fun s => ?_⟩
-  have : γ s = s • (!₂[1, 0, 0] : E3) + s ^ 2 • (!₂[0, 1, 0] : E3) + s ^ 3 • (!₂[0, 0, 1] : E3) := by
-    ext i; fin_cases i <;> simp [γ]
-  rw [this, map_add, map_add, map_smul, map_smul, map_smul]
-  simp only [smul_eq_mul]; ring
+/-- Six times the signed volume of a tetrahedron. -/
+noncomputable def vol (a b c d : E3) : ℝ := det3 (b - a) (c - a) (d - a)
 
-/-- A functional that is equal to `m` at three points of the curve factors. -/
-theorem functional_γ_factor (f : E3 →ₗ[ℝ] ℝ) {m x y z : ℝ} (hxy : x ≠ y) (hyz : y ≠ z)
-    (hxz : x ≠ z) (hx : f (γ x) = m) (hy : f (γ y) = m) (hz : f (γ z) = m) :
-    ∃ C : ℝ, ∀ s, f (γ s) - m = C * ((s - x) * (s - y) * (s - z)) := by
-  obtain ⟨A, B, C, h⟩ := functional_γ f
-  rw [h] at hx hy hz
-  have e1 : A + B * (x + y) + C * (x ^ 2 + x * y + y ^ 2) = 0 :=
-    mul_left_cancel₀ (sub_ne_zero.2 hxy) (by linear_combination hx - hy)
-  have e2 : A + B * (x + z) + C * (x ^ 2 + x * z + z ^ 2) = 0 :=
-    mul_left_cancel₀ (sub_ne_zero.2 hxz) (by linear_combination hx - hz)
-  have e3 : B + C * (x + y + z) = 0 :=
-    mul_left_cancel₀ (sub_ne_zero.2 hyz) (by linear_combination e1 - e2)
-  refine ⟨C, fun s => ?_⟩
-  rw [h]
-  linear_combination hx + (s - x) * e1 + (s - x) * (s - y) * e3
+/-- All ordered quadruples of `v 0, …, v n` have the same orientation, given by the sign of `ε`. -/
+def Alternating (n : ℕ) (ε : ℝ) (v : ℕ → E3) : Prop :=
+  ∀ i j k l, i < j → j < k → k < l → l ≤ n → 0 < ε * vol (v i) (v j) (v k) (v l)
 
-/-- Every cubic with prescribed roots is realised by a functional. -/
-theorem exists_functional (C x y z : ℝ) : ∃ f : E3 →ₗ[ℝ] ℝ, ∃ m : ℝ, ∀ s,
-    f (γ s) - m = C * ((s - x) * (s - y) * (s - z)) := by
-  refine ⟨(innerₛₗ ℝ (!₂[C * (x * y + y * z + x * z), -C * (x + y + z), C] : E3)), C * (x * y * z),
-    fun s => ?_⟩
-  rw [innerₛₗ_apply_apply]
-  unfold γ; rw [inner_vec]; ring
+theorem vol_front (a b c d : E3) : vol b c d a = -vol a b c d := by
+  simp only [vol, det3, PiLp.sub_apply]; ring
 
-/-- No plane contains four points of the curve. -/
-theorem not_coplanar (f : E3 →ₗ[ℝ] ℝ) (hf : f ≠ 0) {m x y z s : ℝ} (hxy : x ≠ y) (hyz : y ≠ z)
-    (hxz : x ≠ z) (hsx : s ≠ x) (hsy : s ≠ y) (hsz : s ≠ z)
-    (hx : f (γ x) = m) (hy : f (γ y) = m) (hz : f (γ z) = m) : f (γ s) ≠ m := by
-  intro hs
-  obtain ⟨C, h⟩ := functional_γ_factor f hxy hyz hxz hx hy hz
-  have hC : C = 0 := by
-    have := h s
-    rw [hs, sub_self] at this
-    exact (mul_eq_zero.1 this.symm).resolve_right (mul_ne_zero (mul_ne_zero (sub_ne_zero.2 hsx)
-      (sub_ne_zero.2 hsy)) (sub_ne_zero.2 hsz))
-  obtain ⟨A, B, D, h'⟩ := functional_γ f
-  have hc (r : ℝ) : A * r + B * r ^ 2 + D * r ^ 3 = m := by
-    have := h r; rw [hC, h'] at this; linarith
-  have c0 := hc 0; have c1 := hc 1; have c2 := hc (-1); have c3 := hc 2
-  have hA : A = 0 := by linarith
-  have hB : B = 0 := by linarith
-  have hD : D = 0 := by linarith
-  refine hf (LinearMap.ext fun v => ?_)
-  have hv : v = v 0 • (!₂[1, 0, 0] : E3) + v 1 • (!₂[0, 1, 0] : E3) + v 2 • (!₂[0, 0, 1] : E3) := by
-    ext i; fin_cases i <;> simp
-  have hcurve (r : ℝ) : f (γ r) = 0 := by rw [h', hA, hB, hD]; ring
-  have g1 : γ 1 + γ (-1) = (2 : ℝ) • (!₂[0, 1, 0] : E3) := by
-    ext i; fin_cases i <;> norm_num [γ]
-  have g2 : γ 2 - (4 : ℝ) • (!₂[0, 1, 0] : E3) - (γ 1 - γ (-1)) = (6 : ℝ) • (!₂[0, 0, 1] : E3) := by
-    ext i; fin_cases i <;> norm_num [γ]
-  have g3 : γ 1 - (!₂[0, 1, 0] : E3) - (!₂[0, 0, 1] : E3) = !₂[1, 0, 0] := by
-    ext i; fin_cases i <;> norm_num [γ]
-  have f1 : f !₂[0, 1, 0] = 0 := by
-    have := congrArg f g1; rw [map_add, hcurve, hcurve, map_smul, smul_eq_mul] at this; linarith
-  have f2 : f !₂[0, 0, 1] = 0 := by
-    have := congrArg f g2
-    rw [map_sub, map_sub, map_sub, hcurve, hcurve, hcurve, map_smul, map_smul, f1, smul_eq_mul,
-      smul_eq_mul] at this; linarith
-  have f3 : f !₂[1, 0, 0] = 0 := by
-    have := congrArg f g3; rw [map_sub, map_sub, hcurve, f1, f2] at this; linarith
-  rw [hv, map_add, map_add, map_smul, map_smul, map_smul, f1, f2, f3]; simp
+theorem vol_second (a b c d : E3) : vol a c d b = vol a b c d := by
+  simp only [vol, det3, PiLp.sub_apply]; ring
 
-/-- **Gale's evenness condition in dimension three.** The facets of the cyclic polytope with
-vertices `γ (t 0), …, γ (t n)` are the triangles `0, j, j + 1` (lower fan) and `i, i + 1, n`
-(upper fan). -/
-theorem isFacet_iff {n : ℕ} (hn : 3 ≤ n) {t : ℕ → ℝ} (ht : StrictMonoOn t (Set.Iic n))
+theorem vol_third (a b c d : E3) : vol a b d c = -vol a b c d := by
+  simp only [vol, det3, PiLp.sub_apply]; ring
+
+/-- A functional that is constant on `a, b, c` is determined by its value at `d`. -/
+theorem functional_vol (f : E3 →ₗ[ℝ] ℝ) {m : ℝ} {a b c d : E3} (ha : f a = m) (hb : f b = m)
+    (hc : f c = m) (x : E3) : vol a b c d * (f x - m) = (f d - m) * vol a b c x := by
+  have h := congrArg f (cramer (b - a) (c - a) (d - a) (x - a))
+  simp only [map_add, map_smul, map_sub, ha, hb, hc, sub_self, smul_eq_mul, mul_zero, zero_add] at h
+  unfold vol; linarith
+
+/-- The functional of the plane through three points. -/
+theorem exists_functional (C : ℝ) (a b c : E3) : ∃ f : E3 →ₗ[ℝ] ℝ, ∃ m : ℝ, ∀ x,
+    f x - m = C * vol a b c x := by
+  let f : E3 →ₗ[ℝ] ℝ :=
+    { toFun := fun x => C * det3 (b - a) (c - a) x
+      map_add' := fun x y => by simp only [det3, PiLp.add_apply]; ring
+      map_smul' := fun r x => by
+        simp only [det3, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
+  refine ⟨f, f a, fun x => ?_⟩
+  change C * det3 (b - a) (c - a) x - C * det3 (b - a) (c - a) a = _
+  simp only [vol, det3, PiLp.sub_apply]; ring
+
+/-- No plane contains four points in general position. -/
+theorem not_coplanar_of_vol (f : E3 →ₗ[ℝ] ℝ) (hf : f ≠ 0) {m : ℝ} {a b c d : E3}
+    (h : vol a b c d ≠ 0) (ha : f a = m) (hb : f b = m) (hc : f c = m) : f d ≠ m := by
+  intro hd
+  have h0 (x : E3) : f x = m := by
+    have := functional_vol f (d := d) ha hb hc x
+    rw [hd, sub_self, zero_mul] at this
+    exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left h)
+  have hm : m = 0 := by rw [← h0 0, map_zero]
+  exact hf (LinearMap.ext fun x => by rw [h0 x, hm, LinearMap.zero_apply])
+
+/-- **Gale's evenness condition in dimension three.** The facets of the polytope with vertices
+`v 0, …, v n` are the triangles `0, j, j + 1` (lower fan) and `i, i + 1, n` (upper fan). -/
+theorem isFacet_iff {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} {v : ℕ → E3} (hv : Alternating n ε v)
     {i j k : ℕ} (hij : i < j) (hjk : j < k) (hkn : k ≤ n) :
-    IsFacet n t i j k ↔ (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1) := by
-  have lt {a b : ℕ} (hab : a < b) (hb : b ≤ n) : t a < t b :=
-    ht (Set.mem_Iic.2 (by omega)) (Set.mem_Iic.2 hb) hab
-  have tij := lt hij (by omega)
-  have tjk := lt hjk hkn
+    IsFacet n v i j k ↔ (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1) := by
+  -- the orientation of a fourth vertex relative to `i, j, k`
+  have s1 {l : ℕ} (h : l < i) : ε * vol (v i) (v j) (v k) (v l) < 0 := by
+    have := hv l i j k h hij hjk hkn; rw [vol_front]; linarith
+  have s2 {l : ℕ} (h : i < l) (h' : l < j) : 0 < ε * vol (v i) (v j) (v k) (v l) := by
+    rw [vol_second]; exact hv i l j k h h' hjk hkn
+  have s3 {l : ℕ} (h : j < l) (h' : l < k) : ε * vol (v i) (v j) (v k) (v l) < 0 := by
+    have := hv i j l k hij h h' hkn; rw [vol_third]; linarith
+  have s4 {l : ℕ} (h : k < l) (h' : l ≤ n) : 0 < ε * vol (v i) (v j) (v k) (v l) :=
+    hv i j k l hij hjk h h'
   constructor
   · rintro ⟨f, m, hi, hj, hk, hl⟩
-    obtain ⟨C, h⟩ := functional_γ_factor f tij.ne tjk.ne (tij.trans tjk).ne hi hj hk
-    have hl' (l : ℕ) (h1 : l ≤ n) (h2 : l ≠ i) (h3 : l ≠ j) (h4 : l ≠ k) :
-        C * ((t l - t i) * (t l - t j) * (t l - t k)) < 0 := by
-      rw [← h]; linarith [hl l h1 h2 h3 h4]
-    rcases le_total C 0 with hC | hC
+    -- two further vertices cannot lie on different sides of the face
+    have side {p q : ℕ} (hp : p ≤ n) (hq : q ≤ n) (h1 : ε * vol (v i) (v j) (v k) (v p) < 0)
+        (h2 : 0 < ε * vol (v i) (v j) (v k) (v q)) : False := by
+      have ne {r : ℕ} (h : ε * vol (v i) (v j) (v k) (v r) ≠ 0) : r ≠ i ∧ r ≠ j ∧ r ≠ k := by
+        refine ⟨?_, ?_, ?_⟩ <;> rintro rfl <;>
+          exact h (by simp only [vol, det3, PiLp.sub_apply]; ring)
+      obtain ⟨p1, p2, p3⟩ := ne h1.ne
+      obtain ⟨q1, q2, q3⟩ := ne h2.ne'
+      have fp := hl p hp p1 p2 p3
+      have fq := hl q hq q1 q2 q3
+      have e := functional_vol f (d := v p) hi hj hk (v q)
+      have e' : (ε * vol (v i) (v j) (v k) (v p)) * (f (v q) - m) =
+          (f (v p) - m) * (ε * vol (v i) (v j) (v k) (v q)) := by linear_combination ε * e
+      have a1 := mul_pos_of_neg_of_neg h1 (sub_neg.2 fq)
+      have a2 := mul_neg_of_neg_of_pos (sub_neg.2 fp) h2
+      linarith
+    by_cases c1 : j = i + 1
+    · by_cases c2 : k = n
+      · exact Or.inr ⟨c2, c1⟩
+      · left
+        constructor
+        · by_contra h0
+          exact side (p := 0) (q := n) (by omega) le_rfl (s1 (by omega)) (s4 (by omega) le_rfl)
+        · by_contra h0
+          exact side (p := j + 1) (q := n) (by omega) le_rfl (s3 (by omega) (by omega))
+            (s4 (by omega) le_rfl)
     · left
       constructor
       · by_contra h0
-        have a1 := lt (show 0 < i by omega) (by omega)
-        have := hl' 0 (by omega) (by omega) (by omega) (by omega)
-        have p : 0 < (t i - t 0) * (t j - t 0) * (t k - t 0) := by
-          have : 0 < t i - t 0 := by linarith
-          have : 0 < t j - t 0 := by linarith
-          have : 0 < t k - t 0 := by linarith
-          positivity
-        nlinarith
+        exact side (p := 0) (q := i + 1) (by omega) (by omega) (s1 (by omega))
+          (s2 (by omega) (by omega))
       · by_contra h0
-        have a1 := lt (show j < j + 1 by omega) (by omega)
-        have a2 := lt (show j + 1 < k by omega) (by omega)
-        have := hl' (j + 1) (by omega) (by omega) (by omega) (by omega)
-        have p : 0 < (t (j + 1) - t i) * (t (j + 1) - t j) * (t k - t (j + 1)) := by
-          have : 0 < t (j + 1) - t i := by linarith
-          have : 0 < t (j + 1) - t j := by linarith
-          have : 0 < t k - t (j + 1) := by linarith
-          positivity
-        nlinarith
-    · right
-      constructor
-      · by_contra h0
-        have a1 := lt (show k < n by omega) le_rfl
-        have := hl' n le_rfl (by omega) (by omega) (by omega)
-        have p : 0 < (t n - t i) * (t n - t j) * (t n - t k) := by
-          have : 0 < t n - t i := by linarith
-          have : 0 < t n - t j := by linarith
-          have : 0 < t n - t k := by linarith
-          positivity
-        nlinarith
-      · by_contra h0
-        have a1 := lt (show i < i + 1 by omega) (by omega)
-        have a2 := lt (show i + 1 < j by omega) (by omega)
-        have := hl' (i + 1) (by omega) (by omega) (by omega) (by omega)
-        have p : 0 < (t (i + 1) - t i) * (t j - t (i + 1)) * (t k - t (i + 1)) := by
-          have : 0 < t (i + 1) - t i := by linarith
-          have : 0 < t j - t (i + 1) := by linarith
-          have : 0 < t k - t (i + 1) := by linarith
-          positivity
-        nlinarith
+        exact side (p := j + 1) (q := i + 1) (by omega) (by omega) (s3 (by omega) (by omega))
+          (s2 (by omega) (by omega))
   · have finish (C : ℝ) (hC : ∀ l ≤ n, l ≠ i → l ≠ j → l ≠ k →
-        C * ((t l - t i) * (t l - t j) * (t l - t k)) < 0) : IsFacet n t i j k := by
-      obtain ⟨f, m, h⟩ := exists_functional C (t i) (t j) (t k)
+        C * vol (v i) (v j) (v k) (v l) < 0) : IsFacet n v i j k := by
+      obtain ⟨f, m, h⟩ := exists_functional C (v i) (v j) (v k)
       refine ⟨f, m, ?_, ?_, ?_, fun l h1 h2 h3 h4 => ?_⟩
-      · have := h (t i); rw [sub_self] at this; linarith
-      · have := h (t j); rw [sub_self (t j)] at this; linarith
-      · have := h (t k); rw [sub_self (t k)] at this; linarith
+      · have := h (v i); simp only [vol, det3, PiLp.sub_apply] at this; linarith
+      · have := h (v j); simp only [vol, det3, PiLp.sub_apply] at this; linarith
+      · have := h (v k); simp only [vol, det3, PiLp.sub_apply] at this; linarith
       · have := hC l h1 h2 h3 h4; rw [← h] at this; linarith
     rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · refine finish (-1) fun l h1 h2 h3 h4 => ?_
-      have b0 : 0 < t l - t 0 := by linarith [lt (show 0 < l by omega) h1]
-      have b1 : 0 < (t l - t j) * (t l - t (j + 1)) := by
-        rcases Nat.lt_or_ge l j with h | h
-        · have := lt h (by omega); exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-        · have := lt (show j + 1 < l by omega) h1; exact mul_pos (by linarith) (by linarith)
-      nlinarith [mul_pos b0 b1]
-    · refine finish 1 fun l h1 h2 h3 h4 => ?_
-      have b0 : 0 < t k - t l := by linarith [lt (show l < k by omega) le_rfl]
-      have b1 : 0 < (t l - t i) * (t l - t (i + 1)) := by
-        rcases Nat.lt_or_ge l i with h | h
-        · have := lt h (by omega); exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-        · have := lt (show i + 1 < l by omega) (by omega)
-          exact mul_pos (by linarith) (by linarith)
-      nlinarith [mul_pos b0 b1]
+    · refine finish (-ε) fun l h1 h2 h3 h4 => ?_
+      rw [neg_mul]
+      rcases Nat.lt_or_ge l j with h | h
+      · exact neg_neg_of_pos (s2 (by omega) h)
+      · exact neg_neg_of_pos (s4 (by omega) h1)
+    · refine finish ε fun l h1 h2 h3 h4 => ?_
+      rcases Nat.lt_or_ge l i with h | h
+      · exact s1 h
+      · exact s3 (by omega) (by omega)
 
 end CyclicUnfolding

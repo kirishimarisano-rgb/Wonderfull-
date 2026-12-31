@@ -1,18 +1,22 @@
 ---
-title: 定理 1 的 Lean 4 形式化驗證
+title: 定理 1 與定理 2 的 Lean 4 形式化驗證
 date: 2026-12-31
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 定理 1 的 Lean 4 驗證
+# 定理 1 與定理 2 的 Lean 4 驗證
 
-**結論：定理 1 成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+**結論：定理 1 和定理 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex) 的 Theorem 1）用的就是這個證明，不需要區間算術、積分或 Crofton 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/theorem1_original_proof.tex)，沒有被 Lean 檢查過。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/theorem1_original_proof.tex)，沒有被 Lean 檢查過。
+
+**定理 2 的 Lean 證明和論文不同**：論文用 Pólya 定理和 Crofton 單調性（引理 3），這裡只用 Rolle 定理、連通性和角度的三角不等式。論文裡的那份證明本身沒有被 Lean 檢查。
 
 ## 驗證了什麼
+
+### 定理 1（動差曲線）
 
 設 `n ≥ 3`、`t 0 < t 1 < … < t n`，頂點是動差曲線 `γ(s) = (s, s², s³)` 上的 `n + 1` 個點（注意：這裡編號從 0 開始，論文從 1 開始）。
 
@@ -26,13 +30,22 @@ status: verified
 
 論文裡的扇角結論是單獨兩條定理：`lower_fan_angle_lt_pi` 和 `upper_fan_angle_lt_pi`（[`Fan.lean`](CyclicUnfolding/Fan.lean)），兩側的總扇角都嚴格小於 180°。
 
+### 定理 2（單調凸曲線）
+
+設 `f`、`g` 在區間 `I` 上三次連續可微，`f'`、`g'` 不變號，`f''`、`g''` 和 `f''g''' - f'''g''` 在 `I` 上都沒有零點。取 `n ≥ 3`、`x 0 < … < x n` 在 `I` 裡、`a, b, c ≠ 0`，以及任一線性等距變換 `e`（對應論文的「在某個正交座標系裡」）。頂點是 `e (a·x i, b·f(x i), c·g(x i))`。
+
+主定理 [`ect_curve_unfolding`](CyclicUnfolding/ECT.lean) 的結論和定理 1 一樣：面恰好是那兩扇三角形，沿曲線順序剪開得到 `IsSimpleNet`。區間可以是開的、閉的或無界的，端點用單側導數。
+
+- `monotone_ect_unfolding` 是導數寫成明確函數的版本，條件更弱：不要求三階導數連續。
+- 論文推論的五個曲線族也都驗證了（[`Families.lean`](CyclicUnfolding/Families.lean)）：`power_unfolding`、`exp_unfolding`、`hyperbolic_unfolding`、`log_quadratic_unfolding`、`quarter_helix_unfolding`。這同時說明定理的條件真的有例子滿足。
+
 ## 沒有涵蓋的部分
 
 - 「凸多胞體的表面就是所有面的聯集」以及「哪條邊由哪兩個面共用」是標準事實，寫在說明裡，沒有形式化。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
-- 定理 2、仿射反例、半圈螺旋線和相變閾值 β* 都不在這裡。
+- 半圈螺旋線（論文的定理 3）、仿射反例（論文的定理 4）和相變閾值 β* 都不在這裡。
 
-## 證明概要
+## 定理 1 的證明概要
 
 從頂點 `γ(a)` 看出去，`γ(s)` 的方向是 `w(s) = (1, s+a, s²+sa+a²)`，在平面 `x = 1` 上走出一條拋物線。
 
@@ -42,15 +55,29 @@ status: verified
 4. **四個角相加**：用反餘切的加法公式分成兩組。`c ≤ 1` 時以餘切值 `(3-4c)/5` 當分界，剩下兩個單變數多項式不等式，改寫成係數全為正的形式就得證。
 5. **上扇**：由旋轉 `(x,y,z) ↦ (-x,y,-z)` 化為下扇。
 
+## 定理 2 的證明概要
+
+1. **四點不共面**：如果曲線上有四點共面，就有一個 `1, x, f, g` 的組合在四個點為零。連用兩次 Rolle 定理，`g''/f''` 會在兩個不同的點取相同的值；再用一次，它的導數有零點，和 `f''g''' - f'''g'' ≠ 0` 矛盾。
+2. **方向一致**：所有遞增的四點組構成一個凸集合，四面體的有號體積在上面連續而且沒有零點，所以符號固定。面的列表由此得到，不需要引用 Pólya 定理。
+3. **凸鏈收縮**（`chain_le`）：方向 `p 0, …, p m` 排成凸鏈，而且落在三角形 `p 0, P, p m` 裡，那麼相鄰夾角的和不超過 `∠(p 0, P) + ∠(P, p m)`。做法是對長度歸納：把線段 `p 0 → p 1` 延長到 `P` 到 `p m` 的邊上，交點當新的角落。只用角度的三角不等式和同平面角度相加，不需要積分。
+4. **選角落**：從一個頂點看出去，方向是 `(a, b·F, c·G)`，`F`、`G` 是割線斜率，嚴格單調而且不變號。外接矩形兩個角落的其中一個可以當 `P`。相關向量的內積都是正的，所以兩個角都小於 90°，總和小於 180°。
+5. **攤平**：`unfolding_of_alternating` 對任何「四點方向一致、兩側扇角小於 180°」的點列都成立，定理 1 和定理 2 共用。
+
 | 檔案 | 內容 |
 |---|---|
 | `Angle.lean` | 角度相加、反餘切上界（一般工具） |
 | `Chain.lean` | 切線鏈與收縮步驟 |
 | `Bound.lean` | 起始角度和小於 180° |
 | `Fan.lean` | 上下兩扇的扇角定理 |
-| `Facets.lean` | 面的刻畫（三維的 Gale 偶性條件） |
+| `ConvexChain.lean` | 凸鏈收縮引理 |
+| `Facets.lean` | 面的刻畫（三維的 Gale 偶性條件），適用任何方向一致的點列 |
 | `Net.lean` | 平面三角形、扇形引理、`IsSimpleNet` 的定義 |
-| `Main.lean` | 主定理 |
+| `Unfold.lean` | 共用的展開定理 `unfolding_of_alternating` |
+| `Main.lean` | 定理 1 |
+| `MonotoneFan.lean` | 單調凸鏈的扇角小於 180° |
+| `Chebyshev.lean` | Rolle 論證、方向一致、割線斜率單調 |
+| `ECT.lean` | 定理 2 |
+| `Families.lean` | 定理 2 推論的五個曲線族 |
 
 ## 重現
 
@@ -71,11 +98,19 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_statement.py
 
 它照 `IsSimpleNet` 的定義重新算出平面座標，在 1,455 組隨機參數上沒有發現重疊。兩個對照組都有抓到重疊：本專案已知會重疊的仿射反例，以及故意把上扇擺到同一側的 200 組。
 
+定理 2 另有一支（約 40 秒）：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_theorem2.py
+```
+
+它在五個曲線族上跑約 4 萬組隨機參數，檢查面的列表、扇角和重疊，沒有失敗。對照組：拿掉「單調」條件後，1,500 組裡有 82 組扇角達到或超過 180°；把兩個頂點對調，面的檢查也會失敗。
+
 ## 論文與 Lean 的對照
 
 | 論文 | Lean |
 |---|---|
-| Lemma 1（面的列表，動差曲線的情況） | `isFacet_iff`、`not_coplanar` |
+| Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar` |
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
 | 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
 | 式 (2)（反餘切加法） | `acot_add_acot_le` |
@@ -84,3 +119,5 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_statement.py
 | 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
 | `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
 | Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |
+| Theorem 2 | `ect_curve_unfolding`、`monotone_ect_unfolding` |
+| Theorem 2 的推論 | `Families.lean` 的五條定理 |

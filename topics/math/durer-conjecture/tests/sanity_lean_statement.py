@@ -37,14 +37,15 @@ def run(t,verts=None,flip=False):
             m=min(area(T[i]),area(T[j]))
             if m>1e-9*scale**2: worst=max(worst,area(clip(T[i],T[j]))/m)
     return ok,worst,max(al[1],be[n-1])*180/math.pi
-random.seed(7); bad=0; used=0; mx=0; wo=0; N=1500
-for k in range(N):
-    n=random.randint(3,14); m=random.choice([0,1,2])
-    t=sorted([random.uniform(-3,3) for _ in range(n+1)] if m==0 else [random.gauss(0,1)*10**random.uniform(-1,1.2) for _ in range(n+1)] if m==1 else [-0.52]+[-.52+random.expovariate(1)*random.choice([.3,3,30]) for _ in range(n)])
-    if min(b-a for a,b in zip(t,t[1:]))<1e-3: continue
-    used+=1; ok,w,a=run(t); mx=max(mx,a); wo=max(wo,w); bad+= (not ok) or w>1e-6
-print('true curve:',used,'random cases, failures',bad,'max fan angle',round(mx,2),'max relative overlap',wo)
+if __name__ == '__main__':
+    random.seed(7); bad=0; used=0; mx=0; wo=0; N=1500
+    for k in range(N):
+        n=random.randint(3,14); m=random.choice([0,1,2])
+        t=sorted([random.uniform(-3,3) for _ in range(n+1)] if m==0 else [random.gauss(0,1)*10**random.uniform(-1,1.2) for _ in range(n+1)] if m==1 else [-0.52]+[-.52+random.expovariate(1)*random.choice([.3,3,30]) for _ in range(n)])
+        if min(b-a for a,b in zip(t,t[1:]))<1e-3: continue
+        used+=1; ok,w,a=run(t); mx=max(mx,a); wo=max(wo,w); bad+= (not ok) or w>1e-6
+    print('true curve:',used,'random cases, failures',bad,'max fan angle',round(mx,2),'max relative overlap',wo)
 
-print('control 1, known overlapping affine image:',run(None,[(0,0,0),(6,5,1),(3,2,0),(5,4,0)]))
-r=[run(sorted(random.uniform(-3,3) for _ in range(8)),flip=True)[1]>1e-3 for _ in range(200)]
-print('control 2, upper fan on the wrong side: overlap detected',sum(r),'of 200')
+    print('control 1, known overlapping affine image:',run(None,[(0,0,0),(6,5,1),(3,2,0),(5,4,0)]))
+    r=[run(sorted(random.uniform(-3,3) for _ in range(8)),flip=True)[1]>1e-3 for _ in range(200)]
+    print('control 2, upper fan on the wrong side: overlap detected',sum(r),'of 200')
