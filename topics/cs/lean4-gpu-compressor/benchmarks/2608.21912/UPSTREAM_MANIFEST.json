@@ -1,0 +1,49 @@
+{
+  "upstream_repository": "https://github.com/google-deepmind/formal-papers-2026",
+  "pinned_commit_sha": "f9d1bd914e884d4f49573abc7aa3f2ba82fec413",
+  "sparse_checkout_path": "arxiv/2608.21912",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "paperlib_dependency": {
+    "repository": "https://github.com/google-deepmind/formal-papers",
+    "pinned_commit_sha": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+    "input_rev": "v4.36.0"
+  },
+  "mathlib_dependency": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "pinned_commit_sha": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "input_rev": "v4.36.0"
+  },
+  "formalization_license": "Apache-2.0",
+  "formalization_authors": [
+    "Google DeepMind"
+  ],
+  "source_paper": {
+    "title": "The Parameterized Periodicity Lemma",
+    "authors": [
+      "Rikuya Hamai",
+      "Yuto Nakashima",
+      "Shunsuke Inenaga"
+    ],
+    "arxiv_id": "2608.21912",
+    "arxiv_version": "v1",
+    "url": "https://arxiv.org/abs/2608.21912",
+    "classification": [
+      "cs.DS"
+    ],
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "modules": [
+    "Papers.arxiv_2608_21912.Defs",
+    "Papers.arxiv_2608_21912.Preliminaries",
+    "Papers.arxiv_2608_21912.Periodicity",
+    "Papers.arxiv_2608_21912.Tightness"
+  ],
+  "baseline_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "baseline_sorry_count": 0,
+  "adaptation_notice": "Proof bodies compressed using the Zero-GPU Lean 4 proof compression route (Stage 0 deterministic + Stage 4 flagship structural refactoring, verified on Colab CPU). All theorem/lemma declarations, types, definitions, and foundational axioms remain strictly identical to upstream. No endorsement by the original paper authors or Google DeepMind is implied."
+}

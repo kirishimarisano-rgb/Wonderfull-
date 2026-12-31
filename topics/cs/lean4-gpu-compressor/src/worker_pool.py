@@ -231,13 +231,28 @@ class MultiFileVerifierPool:
                 self.queues[fpath].put(w)
                 if sg or fpath not in self.file_startup:
                     self.file_startup[fpath] = w.ready_info
-                    for d in w.ready_info.get("declarations", []):
-                        uname = d["user_name"]
-                        d_copy = dict(d)
-                        d_copy["file_path"] = fpath
-                        d_copy["module_name"] = mod
-                        self.decl_to_file[uname] = fpath
-                        self.declarations[uname] = d_copy
+
+        # Build collision-free declaration map across all files.
+        # If `user_name` is unique across the paper, its key is `user_name`;
+        # if two files share a `private` `user_name`, disambiguate with `<fpath>::<user_name>`.
+        uname_counts: Dict[str, int] = {}
+        for fpath, _, _ in file_specs:
+            for d in self.file_startup.get(fpath, {}).get("declarations", []):
+                uname = d["user_name"]
+                uname_counts[uname] = uname_counts.get(uname, 0) + 1
+
+        self.decl_to_worker_name: Dict[str, str] = {}
+        for fpath, mod, _ in file_specs:
+            for d in self.file_startup.get(fpath, {}).get("declarations", []):
+                uname = d["user_name"]
+                dkey = uname if uname_counts[uname] == 1 else f"{fpath}::{uname}"
+                d["decl_key"] = dkey
+                d_copy = dict(d)
+                d_copy["file_path"] = fpath
+                d_copy["module_name"] = mod
+                self.decl_to_file[dkey] = fpath
+                self.decl_to_worker_name[dkey] = uname
+                self.declarations[dkey] = d_copy
 
         self.startup_sec = time.perf_counter() - t0
 
@@ -250,13 +265,21 @@ class MultiFileVerifierPool:
         finally:
             q.put(w)
 
+    def _resolve_decl_target(self, decl: str) -> Tuple[str, str]:
+        if decl in self.decl_to_file:
+            return self.decl_to_file[decl], self.decl_to_worker_name[decl]
+        if "::" in decl:
+            fp, raw_u = decl.split("::", 1)
+            return fp, raw_u
+        raise KeyError(f"Unknown declaration key: {decl}")
+
     def verify_one(self, decl: str, code: str, req_id: str = "", timeout: float = 20.0) -> VerifyResult:
-        fpath = self.decl_to_file[decl]
+        fpath, worker_decl = self._resolve_decl_target(decl)
         q = self.queues[fpath]
         w = q.get()
         try:
             resp = w.request(
-                {"op": "verify", "id": req_id, "decl": decl, "code": code},
+                {"op": "verify", "id": req_id, "decl": worker_decl, "code": code},
                 timeout=timeout,
             )
         finally:
@@ -323,6 +346,27 @@ class MultiFileVerifierPool:
         med_hb = int(statistics.median(hbs))
         med_ms = int(statistics.median(mss))
         return last_vr, med_hb, med_ms
+
+    def measure_median_batch(
+        self,
+        items: List[Tuple[str, str]],  # [(decl, code), ...]
+        repeats: int = 3,
+        timeout: float = 30.0,
+    ) -> Dict[str, Tuple[VerifyResult, int, int]]:
+        """Measure median-of-`repeats` heartbeats concurrently across all workers."""
+        if not items:
+            return {}
+        out: Dict[str, Tuple[VerifyResult, int, int]] = {}
+        max_threads = max(1, len(self.all_workers))
+        with ThreadPoolExecutor(max_workers=max_threads) as ex:
+            futs = {
+                ex.submit(self.measure_median_heartbeats, decl, code, repeats, timeout): decl
+                for decl, code in items
+            }
+            for fut in as_completed(futs):
+                decl = futs[fut]
+                out[decl] = fut.result()
+        return out
 
     def stats(self) -> Dict[str, Any]:
         with self._stats_lock:

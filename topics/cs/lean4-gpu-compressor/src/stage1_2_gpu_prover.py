@@ -17,6 +17,7 @@ from metrics import (
     compute_metrics,
     count_lean_tokens,
     count_non_comment_lines,
+    discover_paper_files,
     passes_pareto_gate,
     route_declaration,
     split_decl_header_proof,
@@ -24,7 +25,6 @@ from metrics import (
 )
 from retriever import LocalLemmaRetriever, parse_lean_declarations_from_file
 from stage0_deterministic import (
-    FILE_SPECS_DEFAULT,
     find_deletable_spans,
     find_subblocks,
     generate_calc_collapses,
@@ -33,6 +33,28 @@ from stage0_deterministic import (
 )
 from stage3_style_wrap import wrap_decl_proof_lines
 from worker_pool import MultiFileVerifierPool
+
+
+def short_decl_name(decl_key: str) -> str:
+    return decl_key.split("::")[-1].split(".")[-1]
+
+
+def count_retrieved_lemma_hits(
+    new_code: str,
+    old_code: str,
+    retrieved_lemmas: List[Tuple[str, str]],
+) -> int:
+    """Count distinct retrieved lemma short/full names newly used in `new_code` (not in `old_code`)."""
+    hits = 0
+    for lname, _ in retrieved_lemmas:
+        sname = lname.split(".")[-1]
+        if (lname in new_code and lname not in old_code) or (
+            len(sname) >= 4
+            and re.search(rf"\b{re.escape(sname)}\b", new_code)
+            and not re.search(rf"\b{re.escape(sname)}\b", old_code)
+        ):
+            hits += 1
+    return hits
 
 
 def strip_think_blocks(text: str) -> str:
@@ -111,16 +133,17 @@ def extract_subblock_replacement(llm_output: str, expected_indent: str) -> Optio
 
 def build_file_context(paper_dir: str, file_path: str, decl_start_byte: int, file_bytes_map: Dict[str, bytes]) -> str:
     parts: List[str] = []
-    dep_files = []
-    if file_path.endswith("Zolotarev.lean"):
-        dep_files = ["Papers/arxiv_2610_35990/Vandermonde.lean"]
-    elif file_path.endswith("QuadraticReciprocity.lean"):
-        dep_files = [
-            "Papers/arxiv_2610_35990/Vandermonde.lean",
-            "Papers/arxiv_2610_35990/Zolotarev.lean",
-        ]
-
     cur_prefix = file_bytes_map[file_path][:decl_start_byte].decode("utf-8", errors="ignore")
+
+    # Auto-resolve paper-local `import Papers.<Mod>` dependencies
+    dep_files: List[str] = []
+    for ln in cur_prefix.splitlines():
+        m = re.match(r"^(?:public\s+)?import\s+(Papers\.[A-Za-z0-9_.]+)", ln.strip())
+        if m:
+            cand_rel = m.group(1).replace(".", "/") + ".lean"
+            if cand_rel in file_bytes_map and cand_rel != file_path:
+                dep_files.append(cand_rel)
+
     opens = [ln.strip() for ln in cur_prefix.splitlines() if re.match(r"^(?:open|namespace)\s+", ln.strip())]
     if opens:
         parts.append("-- Active namespace & open directives:\n" + "\n".join(opens))
@@ -488,30 +511,43 @@ def run_gpu_compression(
     records: Dict[str, Dict[str, Any]] = in_data["records"]
     prev_summary = in_data.get("summary", {})
 
-    file_bytes = {fp: open(os.path.join(paper_dir, fp), "rb").read() for fp, _ in FILE_SPECS_DEFAULT}
+    discovered_files = discover_paper_files(paper_dir)
+    file_bytes = {fp: open(os.path.join(paper_dir, fp), "rb").read() for fp, _ in discovered_files}
 
     t_ret = time.perf_counter()
     retriever = LocalLemmaRetriever()
-    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
-    n_idx = retriever.index_paper_modules(paper_dir, [fp for fp, _ in FILE_SPECS_DEFAULT])
+    n_mathlib = retriever.index_mathlib_imports(paper_dir, [fp for fp, _ in discovered_files])
+    n_idx = retriever.index_paper_modules(paper_dir, [fp for fp, _ in discovered_files])
     print(f"[GPU Engine v2] Indexed {n_mathlib} Mathlib + {n_idx - n_mathlib} paper-local Lean 4.36.0 lemmas in {time.perf_counter() - t_ret:.2f}s.")
 
-    file_specs = [(fp, mod, workers_per_file) for fp, mod in FILE_SPECS_DEFAULT]
+    file_specs = [(fp, mod, workers_per_file) for fp, mod in discovered_files]
     print(f"[GPU Engine] Starting {workers_per_file * len(file_specs)} persistent Lean 4.36.0 CPU workers...")
     pool = MultiFileVerifierPool(paper_dir, worker_bin, file_specs, extract_subgoals_first=False)
     print(f"[GPU Engine] Persistent Lean pool ready in {pool.startup_sec:.2f}s.")
 
-    # Calibrate baseline & current best median-of-3 heartbeats on this L4 VM CPU
-    print("[GPU Engine] Calibrating median-of-3 heartbeats on L4 VM CPU...")
+    # Calibrate baseline & current best median-of-3 heartbeats on this L4 VM CPU (in parallel!)
+    print(f"[GPU Engine] Calibrating median-of-{hb_repeats} heartbeats across {len(ordered_decls)} declarations in parallel...")
+    t_cal = time.perf_counter()
+    base_cal = pool.measure_median_batch(
+        [(u, records[u]["baseline_code"]) for u in ordered_decls],
+        repeats=hb_repeats,
+        timeout=35.0,
+    )
+    non_base_decls = [u for u in ordered_decls if records[u]["best_stage"] != "baseline"]
+    best_cal = pool.measure_median_batch(
+        [(u, records[u]["best_code"]) for u in non_base_decls],
+        repeats=hb_repeats,
+        timeout=35.0,
+    )
     for uname in ordered_decls:
         rec = records[uname]
-        vr_b, b_hb, b_ms = pool.measure_median_heartbeats(uname, rec["baseline_code"], repeats=hb_repeats)
+        vr_b, b_hb, b_ms = base_cal[uname]
         if not vr_b.ok:
             raise RuntimeError(f"Baseline verify failed on {uname}: {vr_b.errors}")
         rec["baseline_metrics"]["heartbeats"] = b_hb
         rec["baseline_metrics"]["elapsed_ms"] = b_ms
         if rec["best_stage"] != "baseline":
-            vr_c, c_hb, c_ms = pool.measure_median_heartbeats(uname, rec["best_code"], repeats=hb_repeats)
+            vr_c, c_hb, c_ms = best_cal[uname]
             base_m = ProofMetrics(**rec["baseline_metrics"])
             cur_m = compute_metrics(rec["best_code"], c_hb, c_ms)
             ok_g, _ = passes_pareto_gate(cur_m, base_m, base_m)
@@ -526,6 +562,10 @@ def run_gpu_compression(
         else:
             rec["best_metrics"]["heartbeats"] = b_hb
             rec["best_metrics"]["elapsed_ms"] = b_ms
+    print(f"[GPU Engine] Heartbeat calibration done in {time.perf_counter() - t_cal:.2f}s.")
+
+    start_tokens_total = sum(records[u]["best_metrics"]["proof_tokens"] for u in ordered_decls)
+    start_lines_total = sum(records[u]["best_metrics"]["proof_lines"] for u in ordered_decls)
 
     # Load vLLM on L4 GPU
     from transformers import AutoTokenizer
@@ -582,6 +622,23 @@ def run_gpu_compression(
     ctx_cache = {u: build_file_context(paper_dir, records[u]["file_path"], records[u]["start_byte"], file_bytes) for u in target_decls}
     ret_cache = {u: retriever.query(records[u]["header"] + "\n" + records[u]["best_proof"], top_k=12) for u in target_decls}
 
+    v2_tel: Dict[str, Any] = {
+        "short_line_threshold": short_line_threshold,
+        "trivial_skipped_decls": len(ordered_decls) - len(target_decls),
+        "short_routed_decls": len(short_decls),
+        "long_routed_decls": len(long_routed_decls),
+        "indexed_mathlib_lemmas": n_mathlib,
+        "indexed_paper_lemmas": n_idx - n_mathlib,
+        "style_gate_checked": 0,
+        "style_gate_wrapped": 0,
+        "style_gate_rejected": 0,
+        "retriever_queries": len(ret_cache),
+        "retriever_hits": sum(1 for v in ret_cache.values() if v),
+        "retriever_lemmas_injected": sum(len(v) for v in ret_cache.values()),
+        "retriever_valid_with_new_lemma": 0,
+        "subgoal_blocks_sliced": 0,
+    }
+
     gpu_gen_tokens_total = 0
     gpu_gen_sec_total = 0.0
     near_misses: Dict[str, List[Dict[str, Any]]] = {u: [] for u in target_decls}
@@ -598,7 +655,11 @@ def run_gpu_compression(
         for idx, (uname, pbody, tag) in enumerate(cand_list):
             rec = records[uname]
             # Engine v2 built-in <=100-char line wrapping + mathlibStandardSet style gate BEFORE verification
-            full_code = wrap_decl_proof_lines(rec["header"] + pbody, max_len=max_line_len)
+            raw_full = rec["header"] + pbody
+            full_code = wrap_decl_proof_lines(raw_full, max_len=max_line_len)
+            v2_tel["style_gate_checked"] += 1
+            if full_code != raw_full:
+                v2_tel["style_gate_wrapped"] += 1
             _, wrapped_proof = split_decl_header_proof(full_code)
             norm = wrapped_proof.strip()
             if norm in tried_hashes[uname]:
@@ -607,6 +668,7 @@ def run_gpu_compression(
             if static_anticheat_check(wrapped_proof) is not None:
                 continue
             if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                v2_tel["style_gate_rejected"] += 1
                 continue
             best_m = ProofMetrics(**rec["best_metrics"])
             ctok = count_lean_tokens(wrapped_proof)
@@ -635,6 +697,8 @@ def run_gpu_compression(
             uname, full_code, pbody, tag = meta[vr.req_id]
             cm = compute_metrics(full_code, vr.heartbeats, vr.elapsed_ms)
             if vr.ok:
+                if count_retrieved_lemma_hits(pbody, records[uname]["best_proof"], ret_cache.get(uname, [])) > 0:
+                    v2_tel["retriever_valid_with_new_lemma"] += 1
                 by_decl_ok.setdefault(uname, []).append((cm, full_code, pbody, tag))
             else:
                 trimmed = try_early_stop_trim(full_code, records[uname]["header"], vr.errors)
@@ -728,7 +792,7 @@ def run_gpu_compression(
 
         cands_1a: List[Tuple[str, str, str]] = []
         for req, (uname, tag) in list(zip(outs_ref, meta_ref)) + list(zip(outs_str, meta_str)):
-            short = uname.split(".")[-1]
+            short = short_decl_name(uname)
             for o in req.outputs:
                 pb = extract_proof_body(o.text, short)
                 if pb:
@@ -743,7 +807,7 @@ def run_gpu_compression(
         long_decls = [u for u in target_decls if records[u]["best_metrics"]["proof_lines"] >= 8]
         print(f"\n=== {stage_prefix.upper()}B (Pass {sg_pass}/2): Retrieval-Augmented InfoTree Subgoal Slicing on {len(long_decls)} proofs ===")
         sg_prompts: List[str] = []
-        sg_meta: List[Tuple[str, Dict[str, Any]]] = []
+        sg_meta: List[Tuple[str, Dict[str, Any], List[Tuple[str, str]]]] = []
         for uname in long_decls:
             rec = records[uname]
             blocks = extract_subblocks_for_slicing(rec)
@@ -753,8 +817,13 @@ def run_gpu_compression(
                     blk["goal_before"],
                     blk["source"],
                     top_k=8,
-                    exclude_names={uname, uname.split(".")[-1]},
+                    exclude_names={uname, short_decl_name(uname)},
                 )
+                v2_tel["retriever_queries"] += 1
+                if sg_lemmas:
+                    v2_tel["retriever_hits"] += 1
+                    v2_tel["retriever_lemmas_injected"] += len(sg_lemmas)
+                v2_tel["subgoal_blocks_sliced"] += 1
                 pr = make_subgoal_prompt(
                     rec["header"],
                     blk["goal_before"],
@@ -765,7 +834,7 @@ def run_gpu_compression(
                     retrieved_lemmas=sg_lemmas,
                 )
                 sg_prompts.append(format_chat(tokenizer, pr, enable_thinking=False))
-                sg_meta.append((uname, blk))
+                sg_meta.append((uname, blk, sg_lemmas))
 
         if not sg_prompts:
             break
@@ -780,9 +849,9 @@ def run_gpu_compression(
         print(f"[{stage_prefix}B P{sg_pass}] Generated {sum(len(r.outputs) for r in outs_sg)} subgoal compressions ({toks_g} tok) in {dt_g:.1f}s ({toks_g/max(dt_g,1e-6):.0f} tok/s).")
 
         splice_items: List[Tuple[str, str, str]] = []
-        splice_meta: Dict[str, Tuple[str, Dict[str, Any], str, str, int]] = {}
+        splice_meta: Dict[str, Tuple[str, Dict[str, Any], str, str, int, List[Tuple[str, str]]]] = {}
         seen_splices: set[Tuple[str, int, int, str]] = set()
-        for req, (uname, blk) in zip(outs_sg, sg_meta):
+        for req, (uname, blk, sg_lemmas) in zip(outs_sg, sg_meta):
             rec = records[uname]
             plines = rec["best_proof"].splitlines()
             s_i, e_i = blk["start_line"], blk["end_line"]
@@ -798,13 +867,18 @@ def run_gpu_compression(
                     continue
                 seen_splices.add(key)
                 spliced_proof = "\n".join(plines[:s_i] + repl.splitlines() + plines[e_i:])
-                full_code = wrap_decl_proof_lines(rec["header"] + spliced_proof, max_len=max_line_len)
+                raw_full = rec["header"] + spliced_proof
+                full_code = wrap_decl_proof_lines(raw_full, max_len=max_line_len)
+                v2_tel["style_gate_checked"] += 1
+                if full_code != raw_full:
+                    v2_tel["style_gate_wrapped"] += 1
                 if check_mathlib_style(full_code, max_line_len=max_line_len) is not None:
+                    v2_tel["style_gate_rejected"] += 1
                     continue
                 _, wrapped_spliced = split_decl_header_proof(full_code)
                 rid = f"sg{sg_pass}|{len(splice_items)}"
                 splice_items.append((rid, uname, full_code))
-                splice_meta[rid] = (uname, blk, repl, wrapped_spliced, blk["tokens"] - rtoks)
+                splice_meta[rid] = (uname, blk, repl, wrapped_spliced, blk["tokens"] - rtoks, sg_lemmas)
 
         if not splice_items:
             continue
@@ -817,8 +891,10 @@ def run_gpu_compression(
 
         best_per_block: Dict[Tuple[str, int, int], Tuple[int, int, Dict[str, Any], str]] = {}
         for vr in vrs_sg:
-            uname, blk, repl, spliced_proof, saved = splice_meta[vr.req_id]
+            uname, blk, repl, spliced_proof, saved, sg_lemmas = splice_meta[vr.req_id]
             if vr.ok:
+                if count_retrieved_lemma_hits(repl, blk["source"], sg_lemmas) > 0:
+                    v2_tel["retriever_valid_with_new_lemma"] += 1
                 bkey = (uname, blk["start_line"], blk["end_line"])
                 prev = best_per_block.get(bkey)
                 if prev is None or saved > prev[0] or (saved == prev[0] and vr.heartbeats < prev[1]):
@@ -949,7 +1025,7 @@ def run_gpu_compression(
 
         cands_fb: List[Tuple[str, str, str]] = []
         for req, (uname, tag) in zip(outs_fb, fb_meta):
-            short = uname.split(".")[-1]
+            short = short_decl_name(uname)
             for o in req.outputs:
                 pb = extract_proof_body(o.text, short)
                 if pb:
@@ -1004,8 +1080,21 @@ def run_gpu_compression(
     # Accumulate GPU telemetry if chaining passes
     cum_gpu_toks = gpu_gen_tokens_total + int(prev_summary.get("gpu_gen_tokens_total", 0))
     cum_gpu_sec = gpu_gen_sec_total + float(prev_summary.get("gpu_gen_sec_total", 0.0))
+    pass_toks_saved = start_tokens_total - tot_final_toks
+    pass_lines_saved = start_lines_total - tot_final_lines
+    v2_tel["tokens_saved_this_pass"] = pass_toks_saved
+    v2_tel["lines_saved_this_pass"] = pass_lines_saved
+    v2_tel["valid_tokens_saved_per_hour"] = round(pass_toks_saved * 3600.0 / max(total_elapsed, 1e-6), 1)
+    v2_tel["valid_lines_saved_per_hour"] = round(pass_lines_saved * 3600.0 / max(total_elapsed, 1e-6), 1)
+    v2_tel["retriever_hit_rate_pct"] = round(
+        100.0 * v2_tel["retriever_hits"] / max(1, v2_tel["retriever_queries"]), 2
+    )
+    v2_tel["style_gate_reject_rate_pct"] = round(
+        100.0 * v2_tel["style_gate_rejected"] / max(1, v2_tel["style_gate_checked"]), 2
+    )
 
     summary = {
+        "engine_version": "v2",
         "model": model_id if not prev_summary.get("model") else f"{prev_summary['model']} + {model_id}",
         "quantization": used_quant,
         "pass_elapsed_sec": round(total_elapsed, 2),
@@ -1023,6 +1112,7 @@ def run_gpu_compression(
         "token_reduction_pct": round(100.0 * (1.0 - tot_final_toks / max(1, tot_base_toks)), 2),
         "stage_win_counts": stage_counts,
         "stage_tokens_saved": stage_tok_saved,
+        "v2_telemetry": v2_tel,
         "pool_stats": pstats,
     }
     print("\n=== STAGE 1–2 FINAL SUMMARY ===")

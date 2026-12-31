@@ -1,0 +1,211 @@
+--- a/Papers/arxiv_2608_16777/Ideals.lean
++++ b/Papers/arxiv_2608_16777/Ideals.lean
+@@ -105,19 +105,9 @@
+ /-- `Lem:IdealProps` (4): if `X` and `Y` are ideals, then `X ⊓ Y` is an ideal. -/
+ lemma IsIdeal.inf {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+     IsIdeal (X ⊓ Y) := by
+-  unfold IsIdeal at hX hY ⊢
+-  calc (⊤ : A ⟶ A) ≫ (X ⊓ Y) ≫ (⊤ : B ⟶ B)
+-      = (⊤ : A ⟶ A) ≫ ((Y ⊓ (((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B))) ≫ (⊤ : B ⟶ B)) := by
+-          rw [Category.assoc, hX, inf_comm Y X]
+-    _ = (⊤ : A ⟶ A) ≫ ((Y ≫ (⊤ : B ⟶ B)) ⊓ (((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B))) := by
+-          rw [inf_comp_top_comp]
+-    _ = (⊤ : A ⟶ A) ≫ ((Y ≫ (⊤ : B ⟶ B)) ⊓ ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B)))) := by
+-          rw [Category.assoc (⊤ : A ⟶ A) X]
+-    _ = ((⊤ : A ⟶ A) ≫ (Y ≫ (⊤ : B ⟶ B))) ⊓
+-          ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B))) :=
+-          comp_inf_top_comp _ _ _
+-    _ = Y ⊓ X := by rw [hX, hY]
+-    _ = X ⊓ Y := inf_comm Y X
++  change (⊤ : A ⟶ A) ≫ (X ⊓ Y) ≫ (⊤ : B ⟶ B) = X ⊓ Y
++  conv_lhs => rw [inf_comm, ← hX, ← Category.assoc (⊤ : A ⟶ A) X]
++  rw [inf_comp_top_comp, Category.assoc, comp_inf_top_comp, hX, hY, inf_comm]
+ 
+ /-- `Lem:IdealProps` (5): if `X` and `Y` are ideals, then `X ⊔ Y` is an ideal. -/
+ lemma IsIdeal.sup {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+@@ -128,66 +118,38 @@
+ /-- `Lem:IdealProps` (6): if `X` and `Y` are ideals, then `X ⇨ Y` is an ideal. -/
+ lemma IsIdeal.himp {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+     IsIdeal (X ⇨ Y) := by
+-  refine isIdeal_of_le ?_
+-  rw [le_himp_iff]
+-  have h1 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y := by
+-    have hstep : ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y ≫ (⊤ : B ⟶ B) :=
+-      comp_mono_left (inf_comm (X ⇨ Y) X ▸ inf_himp_le) (⊤ : B ⟶ B)
+-    calc (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B)
+-        ≤ (⊤ : A ⟶ A) ≫ Y ≫ (⊤ : B ⟶ B) := comp_mono_right _ hstep
+-      _ = Y := hY
++  refine isIdeal_of_le <| le_himp_iff.mpr ?_
++  have h1 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y :=
++    (comp_mono_right _ (comp_mono_left (inf_comm (X ⇨ Y) X ▸ inf_himp_le) _)).trans_eq hY
+   have h2 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) =
+       ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ X := by
+-    calc (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B)
+-        = (⊤ : A ⟶ A) ≫ (((X ⇨ Y) ⊓ ((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B)) ≫ (⊤ : B ⟶ B)) := by
+-            rw [Category.assoc, hX]
+-      _ = (⊤ : A ⟶ A) ≫ (((X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B)))) := by
+-            rw [inf_comp_top_comp, Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓
+-            ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B))) :=
+-            comp_inf_top_comp _ _ _
+-      _ = ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ X := by rw [hX]
++    conv_lhs => rw [← hX, ← Category.assoc (⊤ : A ⟶ A) X]
++    rw [inf_comp_top_comp, Category.assoc, comp_inf_top_comp, hX]
+   rwa [h2] at h1
+ 
+ /-- `Lem:IdealProps` (7): if `X : A ⟶ B` and `Z : B ⟶ C` are ideals, then `X ≫ Z` is an ideal. -/
+ lemma IsIdeal.comp {A B C : R} {X : A ⟶ B} {Z : B ⟶ C}
+     (hX : IsIdeal X) (hZ : IsIdeal Z) : IsIdeal (X ≫ Z) := by
+-  calc (⊤ : A ⟶ A) ≫ (X ≫ Z) ≫ (⊤ : C ⟶ C)
+-      = ((⊤ : A ⟶ A) ≫ X) ≫ (Z ≫ (⊤ : C ⟶ C)) := by simp only [Category.assoc]
+-    _ = ((⊤ : A ⟶ A) ≫ ((⊤ : A ⟶ A) ≫ X ≫ (⊤ : B ⟶ B))) ≫
+-          (((⊤ : B ⟶ B) ≫ Z ≫ (⊤ : C ⟶ C)) ≫ (⊤ : C ⟶ C)) := by rw [hX, hZ]
+-    _ = ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) ≫ (X ≫ ((⊤ : B ⟶ B) ≫ (⊤ : B ⟶ B)) ≫ Z) ≫
+-          ((⊤ : C ⟶ C) ≫ (⊤ : C ⟶ C)) := by simp only [Category.assoc]
+-    _ = ((⊤ : A ⟶ A) ≫ X ≫ (⊤ : B ⟶ B)) ≫ ((⊤ : B ⟶ B) ≫ Z ≫ (⊤ : C ⟶ C)) := by
+-          rw [top_comp_top_left A A, top_comp_top_left C C]; simp only [Category.assoc]
+-    _ = X ≫ Z := by rw [hX, hZ]
++  change (⊤ : A ⟶ A) ≫ (X ≫ Z) ≫ (⊤ : C ⟶ C) = X ≫ Z
++  rw [← hX, ← hZ]
++  simp only [Category.assoc]
++  rw [← Category.assoc (⊤ : A ⟶ A) (⊤ : A ⟶ A), top_comp_top_left, top_comp_top_left C C]
+ 
+ /-- `Lem:IdealProps` (8): for endomorphism ideals `U, V : A ⟶ A`, `U ≫ V = U ⊓ V`. -/
+ theorem IsIdeal.comp_eq_inf {A : R} {U V : A ⟶ A} (hU : IsIdeal U) (hV : IsIdeal V) :
+     U ≫ V = U ⊓ V := by
+-  refine le_antisymm (le_inf ?_ ?_) ?_
+-  · calc U ≫ V ≤ U ≫ (⊤ : A ⟶ A) := comp_mono_right U le_top
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ≫ (⊤ : A ⟶ A) := by rw [hU]
+-      _ = (⊤ : A ⟶ A) ≫ U ≫ ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A) := by rw [top_comp_top_left]
+-      _ = U := hU
+-  · calc U ≫ V ≤ (⊤ : A ⟶ A) ≫ V := comp_mono_left le_top V
+-      _ = (⊤ : A ⟶ A) ≫ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by rw [hV]
+-      _ = ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) ≫ V ≫ (⊤ : A ⟶ A) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A) := by rw [top_comp_top_left]
+-      _ = V := hV
+-  · calc U ⊓ V = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ⊓ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by
+-          rw [hU, hV]
+-      _ = (((⊤ : A ⟶ A) ≫ U) ≫ (⊤ : A ⟶ A)) ⊓ ((⊤ : A ⟶ A) ≫ (V ≫ (⊤ : A ⟶ A))) := by
+-          simp only [Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ U) ≫ (⊤ : A ⟶ A) ≫ (V ≫ (⊤ : A ⟶ A)) :=
+-          comp_top_inf_top_comp _ _
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A))) ≫ (V ≫ (⊤ : A ⟶ A)) := by
+-          rw [top_comp_top_left]; simp only [Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ≫ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by
+-          simp only [Category.assoc]
+-      _ = U ≫ V := by rw [hU, hV]
+-      _ ≤ U ≫ V := le_rfl
++  refine le_antisymm (le_inf ?_ ?_) (le_of_eq ?_)
++  · refine (comp_mono_right U le_top).trans_eq ?_
++    conv_lhs => rw [← hU]
++    rw [Category.assoc, Category.assoc, top_comp_top_left, hU]
++  · refine (comp_mono_left le_top V).trans_eq ?_
++    conv_lhs => rw [← hV]
++    rw [← Category.assoc, top_comp_top_left, hV]
++  · conv_lhs => rw [← hU, ← hV, ← Category.assoc (⊤ : A ⟶ A) U]
++    rw [comp_top_inf_top_comp]
++    conv_rhs => rw [← hU, ← hV]
++    simp only [Category.assoc]
++    conv_rhs => rw [← Category.assoc (⊤ : A ⟶ A) (⊤ : A ⟶ A) (V ≫ _), top_comp_top_left]
+ 
+ /-- Every morphism `X : unit ⟶ unit` on a unit object is an ideal (`JowkarWinter.tex`, line 277). -/
+ lemma isIdeal_of_unit {unit : R} (hunit : IsUnit unit) (X : unit ⟶ unit) :
+@@ -245,12 +207,9 @@
+ lemma fromUnit_toUnit {unit : R} (hunit : IsUnit unit) {A B : R} (X : Ideal A B) :
+     fromUnit (toUnit hunit X) = X := by
+   ext
+-  calc (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ B)
+-      = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ X.1 ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-          simp only [Category.assoc]
+-    _ = (⊤ : A ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ B) := by
+-          rw [← top_eq_top_unit_comp hunit A A, ← top_eq_top_unit_comp hunit B B]
+-    _ = X.1 := X.2
++  change (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ B) = X.1
++  simp only [← Category.assoc, ← top_eq_top_unit_comp hunit A A]
++  rw [Category.assoc, Category.assoc, ← top_eq_top_unit_comp hunit B B, X.2]
+ 
+ lemma toUnit_fromUnit_of_le {unit : R} (hunit : IsUnit unit) {A B : R}
+     {Z : Ideal unit unit} (hZ : Z ≤ toUnit hunit (⊤ : Ideal A B)) :
+@@ -263,29 +222,16 @@
+       _ ≤ (⊤ : unit ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ unit) :=
+           le_trans (comp_mono_left le_top _) (comp_mono_right _ (comp_mono_right _ le_top))
+       _ = Z.1 := Z.2
+-  · have hZ3 : Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := by
+-      have h2 : Z.1 ≫ Z.1 = Z.1 := by rw [Z.2.comp_eq_inf Z.2, inf_idem]
+-      rw [h2, h2]
+-    calc Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := hZ3
+-      _ ≤ (toUnit hunit (⊤ : Ideal A B)).1 ≫ Z.1 ≫ (toUnit hunit (⊤ : Ideal A B)).1 := by
+-          refine le_trans (comp_mono_left hZ _) (comp_mono_right _ (comp_mono_right _ hZ))
+-      _ = ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ Z.1 ≫
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) := rfl
+-      _ ≤ (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-          have hL : (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) ≤
+-              (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) :=
+-            comp_mono_right _ le_top
+-          have hR : (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) ≤
+-              (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) := by
+-            rw [← Category.assoc]
+-            exact comp_mono_left le_top _
+-          calc ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ Z.1 ≫
+-                  ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit))
+-              ≤ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ Z.1 ≫
+-                  ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) :=
+-                le_trans (comp_mono_left hL _) (comp_mono_right _ (comp_mono_right _ hR))
+-            _ = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-                simp only [Category.assoc]
++  · have hZ2 : Z.1 ≫ Z.1 = Z.1 := by rw [Z.2.comp_eq_inf Z.2, inf_idem]
++    have hL : Z.1 ≤ (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) :=
++      le_trans hZ (comp_mono_right (⊤ : unit ⟶ A) le_top)
++    have hR : Z.1 ≤ (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) :=
++      le_trans hZ (by change _ ≫ _ ≫ _ ≤ _; rw [← Category.assoc]; exact comp_mono_left le_top _)
++    calc Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := by rw [hZ2, hZ2]
++      _ ≤ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ Z.1 ≫ ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) :=
++          le_trans (comp_mono_left hL _) (comp_mono_right _ (comp_mono_right _ hR))
++      _ = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
++          simp only [Category.assoc]
+ 
+ /-- Theorem (`JowkarWinter.tex`, lines 321–326): `φ(X) := ⊤_{unit, A} ≫ X ≫ ⊤_{B, unit}` is an
+ order isomorphism between `Ideal A B` and the principal down-set `Set.Iic (φ ⊤_{AB})` in
+@@ -310,17 +256,13 @@
+       relHimp (toUnit hunit (⊤ : Ideal A B)) (toUnit hunit X) (toUnit hunit Y) := by
+   let _ := heytingAlgebraIic (toUnit hunit (⊤ : Ideal A B))
+   let e := isoRelativeUnit hunit A B
+-  have h1 : e (X ⇨ Y) = e X ⇨ e Y := by
+-    refine le_antisymm ?_ ?_
+-    · rw [le_himp_iff, ← OrderIso.map_inf e, e.map_rel_iff]
+-      exact inf_comm (X ⇨ Y) X ▸ inf_himp_le
+-    · have h2 : e.symm (e X ⇨ e Y) ≤ X ⇨ Y := by
+-        rw [le_himp_iff]
+-        have h3 : e (e.symm (e X ⇨ e Y) ⊓ X) ≤ e Y := by
+-          rw [OrderIso.map_inf e, e.apply_symm_apply]
+-          exact inf_comm (e X ⇨ e Y) (e X) ▸ inf_himp_le
+-        exact e.map_rel_iff.mp h3
+-      simpa using e.monotone h2
++  have h1 : e (X ⇨ Y) = e X ⇨ e Y := le_antisymm
++    (le_himp_iff.mpr <| by
++      rw [← OrderIso.map_inf e, e.map_rel_iff]; exact inf_comm (X ⇨ Y) X ▸ inf_himp_le)
++    (by
++      have h2 : e.symm (e X ⇨ e Y) ≤ X ⇨ Y := le_himp_iff.mpr <| e.map_rel_iff.mp <| by
++        rw [OrderIso.map_inf e, e.apply_symm_apply]; exact inf_comm (e X ⇨ e Y) (e X) ▸ inf_himp_le
++      simpa using e.monotone h2)
+   exact congrArg Subtype.val h1
+ 
+ /-- `JowkarWinter.tex`, lines 392–393: if `⊤_{unit, A} ≫ ⊤_{A, unit} = ⊤_{unit, unit}` and
+@@ -330,13 +272,9 @@
+     (hB : (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) = (⊤ : unit ⟶ unit)) :
+     toUnit hunit (⊤ : Ideal A B) = (⊤ : Ideal unit unit) := by
+   ext
+-  calc (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)
+-      = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-          rw [← top_eq_top_unit_comp hunit A B]
+-    _ = ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) := by
+-          simp only [Category.assoc]
+-    _ = (⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ unit) := by rw [hA, hB]
+-    _ = (⊤ : unit ⟶ unit) := top_comp_top_left unit unit
++  change (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) = ⊤
++  rw [top_eq_top_unit_comp hunit A B, ← Category.assoc, ← Category.assoc, hA,
++    Category.assoc, hB, top_comp_top_left]
+ 
+ /-- `JowkarWinter.tex`, lines 392–393: when `⊤_{unit, A} ≫ ⊤_{A, unit} = ⊤_{unit, unit}` and
+ `⊤_{unit, B} ≫ ⊤_{B, unit} = ⊤_{unit, unit}`, `φ` is an order isomorphism (and hence Heyting

@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Tuple
 
 from metrics import (
     compute_metrics,
+    discover_paper_files,
     passes_pareto_gate,
     split_decl_header_proof,
     static_anticheat_check,
@@ -102,7 +103,8 @@ def apply_compressed_to_files(
                 f.write(bytes(patched_bytes))
 
     # Also write a single combined git-compatible patch
-    combined_patch = os.path.join(patch_out_dir, "arxiv_2610_35990_compressed.patch")
+    paper_slug = os.path.basename(os.path.normpath(paper_dir)).replace(".", "_")
+    combined_patch = os.path.join(patch_out_dir, f"arxiv_{paper_slug}_compressed.patch")
     with open(combined_patch, "w", encoding="utf-8", newline="\n") as out_f:
         for pf in patch_files:
             out_f.write(open(pf, "r", encoding="utf-8").read())
@@ -113,6 +115,8 @@ def apply_compressed_to_files(
         "declarations_modified": sum(1 for x in signature_audit if x["modified"]),
         "all_headers_byte_identical": all(x["header_byte_identical"] for x in signature_audit),
         "combined_patch": combined_patch,
+        "ordered_decls": ordered_decls,
+        "records": records,
     }
 
 
@@ -144,47 +148,44 @@ def run_independent_audit(
     )
     print(f"[Stage 3] Patched {apply_res['declarations_modified']}/{apply_res['declarations_checked']} declarations; all headers byte-identical={apply_res['all_headers_byte_identical']}.")
 
-    # Ensure no `def` or non-theorem lines were touched by verifying git diff hunk headers or full lake build
-    checks: Dict[str, Any] = {"apply": apply_res, "commands": {}}
+    ordered_decls = apply_res.pop("ordered_decls", [])
+    records = apply_res.pop("records", {})
+    discovered = discover_paper_files(paper_dir)
+    mod_names = [mod for _, mod in discovered]
 
-    # 1. Clean rebuild of the 3 paper modules via `lake build` (enforces warningAsError, warn.sorry, Mathlib linters)
-    # Remove only the 3 local Paper .olean files so `lake build` genuinely recompiles them from scratch!
-    for mod_fn in ["Vandermonde", "Zolotarev", "QuadraticReciprocity"]:
+    # Ensure no `def` or non-theorem lines were touched by verifying full lake build
+    checks: Dict[str, Any] = {"apply": apply_res, "modules": mod_names, "commands": {}}
+
+    # 1. Clean rebuild of all discovered local paper modules via `lake build`
+    for rel_fp, _ in discovered:
+        stem = rel_fp[: -len(".lean")]
         for ext in [".olean", ".olean.private", ".olean.server", ".ilean", ".ir", ".c", ".trace"]:
-            p = os.path.join(paper_dir, ".lake", "build", "lib", "lean", "Papers", "arxiv_2610_35990", mod_fn + ext)
+            p = os.path.join(paper_dir, ".lake", "build", "lib", "lean", stem + ext)
             if os.path.exists(p):
                 os.remove(p)
 
     cmds = [
         ("lake_build", ["lake", "build"]),
         ("lake_axioms", ["lake", "exe", "axioms", "--root", "Papers"]),
-        (
-            "lake_module_system",
-            [
-                "lake", "exe", "module-system",
-                "Papers.arxiv_2610_35990.Vandermonde",
-                "Papers.arxiv_2610_35990.Zolotarev",
-                "Papers.arxiv_2610_35990.QuadraticReciprocity",
-            ],
-        ),
-        (
-            "lake_runLinter",
-            [
-                "lake", "exe", "runLinter", "--no-build",
-                "Papers.arxiv_2610_35990.Vandermonde",
-                "Papers.arxiv_2610_35990.Zolotarev",
-                "Papers.arxiv_2610_35990.QuadraticReciprocity",
-            ],
-        ),
+        ("lake_module_system", ["lake", "exe", "module-system"] + mod_names),
+        ("lake_runLinter", ["lake", "exe", "runLinter", "--no-build"] + mod_names),
     ]
 
+    allowed_foundational = {"propext", "Classical.choice", "Quot.sound"}
     all_passed = True
     for name, cmd in cmds:
         print(f"[Stage 3] Running {name}: {' '.join(cmd)}")
         rc, out, err, dt = run_cmd(cmd, cwd=paper_dir)
         ok = (rc == 0)
-        if name == "lake_axioms":
-            ok = ok and ('axioms-used: ["propext","Classical.choice","Quot.sound"]' in out)
+        if name == "lake_axioms" and ok:
+            # Verify all reported axioms are strictly subset of standard foundational axioms (zero sorryAx/ofReduceBool)
+            import re as _re
+            m_ax = _re.search(r"axioms-used:\s*(\[[^\]]*\])", out)
+            if m_ax:
+                used_ax = set(json.loads(m_ax.group(1)))
+                ok = used_ax.issubset(allowed_foundational) and ("sorryAx" not in used_ax)
+            else:
+                ok = False
         checks["commands"][name] = {
             "cmd": " ".join(cmd),
             "returncode": rc,
@@ -201,18 +202,16 @@ def run_independent_audit(
             if err.strip():
                 print("     STDERR: " + err.strip()[:600])
 
-    # 2. Verify via `#print axioms` on main theorem `law_of_quadratic_reciprocity`
+    # 2. Verify via explicit `#print axioms` on top-10 longest public theorems in the paper
     print("[Stage 3] Running explicit `#print axioms` check on key public theorems...")
-    probe_lean = (
-        "import Papers.arxiv_2610_35990.QuadraticReciprocity\n"
-        "#print axioms Papers.arxiv_2610_35990.det_vandermondeRoots_sq\n"
-        "#print axioms Papers.arxiv_2610_35990.det_vandermondeRoots_sq_eq_prod_ne\n"
-        "#print axioms Papers.arxiv_2610_35990.zolotarev_lemma\n"
-        "#print axioms Papers.arxiv_2610_35990.int_cast_mem_ideal_span_iff_dvd\n"
-        "#print axioms Papers.arxiv_2610_35990.legendreSym_congr_detV_pow\n"
-        "#print axioms Papers.arxiv_2610_35990.detV_pow_congr_legendreSym\n"
-        "#print axioms Papers.arxiv_2610_35990.law_of_quadratic_reciprocity\n"
-    )
+    pub_decls = [
+        u for u in ordered_decls
+        if not records[u].get("is_private", False)
+    ]
+    pub_decls.sort(key=lambda u: -records[u]["baseline_metrics"]["proof_tokens"])
+    probe_decls = pub_decls[:10]
+    probe_lines = [f"import {m}" for m in mod_names] + [f"#print axioms {u}" for u in probe_decls]
+    probe_lean = "\n".join(probe_lines) + "\n"
     probe_path = os.path.join(paper_dir, "_audit_axioms_probe.lean")
     with open(probe_path, "w", encoding="utf-8") as f:
         f.write(probe_lean)

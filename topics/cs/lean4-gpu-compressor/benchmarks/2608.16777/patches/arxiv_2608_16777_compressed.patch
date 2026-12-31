@@ -1,0 +1,760 @@
+--- a/Papers/arxiv_2608_16777/Preliminaries.lean
++++ b/Papers/arxiv_2608_16777/Preliminaries.lean
+@@ -196,20 +196,13 @@
+ theorem arrowUp_iSup {ι : Type*} (x : H) (u : ι → H) :
+     arrowUp x (⨆ i, u i) = ⨆ i, arrowUp x (u i) := by
+   by_cases h : (⨆ i, u i) = ⊥
+-  · rw [h, arrowUp_bot]
+-    symm
+-    refine iSup_eq_bot.mpr fun i ↦ ?_
+-    have hui : u i = ⊥ := le_bot_iff.mp (h ▸ le_iSup u i)
+-    rw [hui, arrowUp_bot]
++  · rw [h, arrowUp_bot, eq_comm, iSup_eq_bot]
++    exact fun i ↦ by rw [le_bot_iff.mp (show u i ≤ ⊥ from h ▸ le_iSup u i), arrowUp_bot]
+   · rw [arrowUp_of_ne_bot h]
+-    have hex : ∃ i, u i ≠ ⊥ := by
+-      by_contra hall
+-      push Not at hall
+-      exact h (iSup_eq_bot.mpr hall)
+-    rcases hex with ⟨i₀, hi₀⟩
+-    refine le_antisymm ?_ (iSup_le fun i ↦ arrowUp_le x (u i))
+-    calc x = arrowUp x (u i₀) := (arrowUp_of_ne_bot hi₀).symm
+-      _ ≤ ⨆ i, arrowUp x (u i) := le_iSup (fun i ↦ arrowUp x (u i)) i₀
++    have ⟨i₀, hi₀⟩ : ∃ i, u i ≠ ⊥ := by
++      by_contra hall; push Not at hall; exact h (iSup_eq_bot.mpr hall)
++    exact le_antisymm ((arrowUp_of_ne_bot (x := x) hi₀).symm.trans_le
++      (le_iSup (fun i ↦ arrowUp x (u i)) i₀)) (iSup_le fun i ↦ arrowUp_le x (u i))
+ 
+ /-- `Lem:ArrowComponents` (2): `(u^{↑_x}) ⊓ y = u^{↑_{x ⊓ y}}`. -/
+ theorem arrowUp_inf (u x y : H) :
+@@ -364,17 +357,12 @@
+ /-- `Lem:Basics` (2): `(Q ⊓ (R' ≫ ⊤_{BC})) ≫ S = (Q ≫ S) ⊓ (R' ≫ ⊤_{BD})`. -/
+ theorem inf_comp_top_comp {A B C D : R} (Q : A ⟶ C) (R' : A ⟶ B) (S : C ⟶ D) :
+     (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S = (Q ≫ S) ⊓ (R' ≫ (⊤ : B ⟶ D)) := by
+-  refine le_antisymm ?_ ?_
+-  · refine le_inf (comp_mono_left inf_le_left S) ?_
+-    calc (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S
+-        ≤ (R' ≫ (⊤ : B ⟶ C)) ≫ S := comp_mono_left inf_le_right S
+-      _ = R' ≫ ((⊤ : B ⟶ C) ≫ S) := Category.assoc _ _ _
+-      _ ≤ R' ≫ (⊤ : B ⟶ D) := comp_mono_right R' le_top
+-  · calc (Q ≫ S) ⊓ (R' ≫ (⊤ : B ⟶ D))
+-        ≤ (Q ⊓ ((R' ≫ (⊤ : B ⟶ D)) ≫ conv S)) ≫ S := dual_modular_law Q S _
+-      _ = (Q ⊓ (R' ≫ ((⊤ : B ⟶ D) ≫ conv S))) ≫ S := by rw [Category.assoc]
+-      _ ≤ (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S :=
+-          comp_mono_left (inf_le_inf_left Q (comp_mono_right R' le_top)) S
++  refine le_antisymm (le_inf (comp_mono_left inf_le_left S) ?_) ?_
++  · refine (comp_mono_left inf_le_right S).trans ?_
++    rw [Category.assoc]; exact comp_mono_right R' le_top
++  · refine (dual_modular_law Q S _).trans ?_
++    rw [Category.assoc]
++    exact comp_mono_left (inf_le_inf_left Q (comp_mono_right R' le_top)) S
+ 
+ /-- `Lem:Basics` (3): `(Q ≫ ⊤_{BD}) ⊓ (⊤_{AC} ≫ R') = Q ≫ ⊤_{BC} ≫ R'`. -/
+ theorem comp_top_inf_top_comp {A B C D : R} (Q : A ⟶ B) (R' : C ⟶ D) :
+@@ -432,23 +420,9 @@
+         ∀ A : R, (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) = (⊤ : unit ⟶ unit) ] := by
+   tfae_have 1 → 2 := fun h A B ↦ h A B A
+   tfae_have 2 → 3 := fun h A ↦ h unit A
+-  tfae_have 3 → 1 := by
+-    intro h A B C
+-    refine le_antisymm le_top ?_
+-    calc (⊤ : A ⟶ C)
+-        = (⊤ : A ⟶ A) ≫ (⊤ : A ⟶ C) := (top_comp_top_left A C).symm
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ (⊤ : A ⟶ C) := by
+-          rw [← top_eq_top_unit_comp hunit A A]
+-      _ = (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ C)) := Category.assoc _ _ _
+-      _ = (⊤ : A ⟶ unit) ≫ (((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ (⊤ : A ⟶ C)) := by
+-          rw [top_comp_top_left unit A]
+-      _ = (⊤ : A ⟶ unit) ≫ ((((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ A)) ≫
+-            (⊤ : A ⟶ C)) := by rw [← h B]
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫
+-            (⊤ : A ⟶ C) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C) := by
+-          rw [← top_eq_top_unit_comp hunit A B, ← top_eq_top_unit_comp hunit B A]
+-      _ ≤ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C) := comp_mono_right (⊤ : A ⟶ B) le_top
++  tfae_have 3 → 1 := fun h A B C ↦ by
++    rw [top_eq_top_unit_comp hunit A B, top_eq_top_unit_comp hunit B C, Category.assoc,
++      ← Category.assoc (⊤ : unit ⟶ B), h B, top_comp_top_left, ← top_eq_top_unit_comp hunit A C]
+   tfae_finish
+ 
+ end Basics
+--- a/Papers/arxiv_2608_16777/Ideals.lean
++++ b/Papers/arxiv_2608_16777/Ideals.lean
+@@ -105,19 +105,9 @@
+ /-- `Lem:IdealProps` (4): if `X` and `Y` are ideals, then `X ⊓ Y` is an ideal. -/
+ lemma IsIdeal.inf {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+     IsIdeal (X ⊓ Y) := by
+-  unfold IsIdeal at hX hY ⊢
+-  calc (⊤ : A ⟶ A) ≫ (X ⊓ Y) ≫ (⊤ : B ⟶ B)
+-      = (⊤ : A ⟶ A) ≫ ((Y ⊓ (((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B))) ≫ (⊤ : B ⟶ B)) := by
+-          rw [Category.assoc, hX, inf_comm Y X]
+-    _ = (⊤ : A ⟶ A) ≫ ((Y ≫ (⊤ : B ⟶ B)) ⊓ (((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B))) := by
+-          rw [inf_comp_top_comp]
+-    _ = (⊤ : A ⟶ A) ≫ ((Y ≫ (⊤ : B ⟶ B)) ⊓ ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B)))) := by
+-          rw [Category.assoc (⊤ : A ⟶ A) X]
+-    _ = ((⊤ : A ⟶ A) ≫ (Y ≫ (⊤ : B ⟶ B))) ⊓
+-          ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B))) :=
+-          comp_inf_top_comp _ _ _
+-    _ = Y ⊓ X := by rw [hX, hY]
+-    _ = X ⊓ Y := inf_comm Y X
++  change (⊤ : A ⟶ A) ≫ (X ⊓ Y) ≫ (⊤ : B ⟶ B) = X ⊓ Y
++  conv_lhs => rw [inf_comm, ← hX, ← Category.assoc (⊤ : A ⟶ A) X]
++  rw [inf_comp_top_comp, Category.assoc, comp_inf_top_comp, hX, hY, inf_comm]
+ 
+ /-- `Lem:IdealProps` (5): if `X` and `Y` are ideals, then `X ⊔ Y` is an ideal. -/
+ lemma IsIdeal.sup {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+@@ -128,66 +118,38 @@
+ /-- `Lem:IdealProps` (6): if `X` and `Y` are ideals, then `X ⇨ Y` is an ideal. -/
+ lemma IsIdeal.himp {A B : R} {X Y : A ⟶ B} (hX : IsIdeal X) (hY : IsIdeal Y) :
+     IsIdeal (X ⇨ Y) := by
+-  refine isIdeal_of_le ?_
+-  rw [le_himp_iff]
+-  have h1 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y := by
+-    have hstep : ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y ≫ (⊤ : B ⟶ B) :=
+-      comp_mono_left (inf_comm (X ⇨ Y) X ▸ inf_himp_le) (⊤ : B ⟶ B)
+-    calc (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B)
+-        ≤ (⊤ : A ⟶ A) ≫ Y ≫ (⊤ : B ⟶ B) := comp_mono_right _ hstep
+-      _ = Y := hY
++  refine isIdeal_of_le <| le_himp_iff.mpr ?_
++  have h1 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) ≤ Y :=
++    (comp_mono_right _ (comp_mono_left (inf_comm (X ⇨ Y) X ▸ inf_himp_le) _)).trans_eq hY
+   have h2 : (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B) =
+       ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ X := by
+-    calc (⊤ : A ⟶ A) ≫ ((X ⇨ Y) ⊓ X) ≫ (⊤ : B ⟶ B)
+-        = (⊤ : A ⟶ A) ≫ (((X ⇨ Y) ⊓ ((⊤ : A ⟶ A) ≫ X) ≫ (⊤ : B ⟶ B)) ≫ (⊤ : B ⟶ B)) := by
+-            rw [Category.assoc, hX]
+-      _ = (⊤ : A ⟶ A) ≫ (((X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B)))) := by
+-            rw [inf_comp_top_comp, Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓
+-            ((⊤ : A ⟶ A) ≫ (X ≫ (⊤ : B ⟶ B))) :=
+-            comp_inf_top_comp _ _ _
+-      _ = ((⊤ : A ⟶ A) ≫ (X ⇨ Y) ≫ (⊤ : B ⟶ B)) ⊓ X := by rw [hX]
++    conv_lhs => rw [← hX, ← Category.assoc (⊤ : A ⟶ A) X]
++    rw [inf_comp_top_comp, Category.assoc, comp_inf_top_comp, hX]
+   rwa [h2] at h1
+ 
+ /-- `Lem:IdealProps` (7): if `X : A ⟶ B` and `Z : B ⟶ C` are ideals, then `X ≫ Z` is an ideal. -/
+ lemma IsIdeal.comp {A B C : R} {X : A ⟶ B} {Z : B ⟶ C}
+     (hX : IsIdeal X) (hZ : IsIdeal Z) : IsIdeal (X ≫ Z) := by
+-  calc (⊤ : A ⟶ A) ≫ (X ≫ Z) ≫ (⊤ : C ⟶ C)
+-      = ((⊤ : A ⟶ A) ≫ X) ≫ (Z ≫ (⊤ : C ⟶ C)) := by simp only [Category.assoc]
+-    _ = ((⊤ : A ⟶ A) ≫ ((⊤ : A ⟶ A) ≫ X ≫ (⊤ : B ⟶ B))) ≫
+-          (((⊤ : B ⟶ B) ≫ Z ≫ (⊤ : C ⟶ C)) ≫ (⊤ : C ⟶ C)) := by rw [hX, hZ]
+-    _ = ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) ≫ (X ≫ ((⊤ : B ⟶ B) ≫ (⊤ : B ⟶ B)) ≫ Z) ≫
+-          ((⊤ : C ⟶ C) ≫ (⊤ : C ⟶ C)) := by simp only [Category.assoc]
+-    _ = ((⊤ : A ⟶ A) ≫ X ≫ (⊤ : B ⟶ B)) ≫ ((⊤ : B ⟶ B) ≫ Z ≫ (⊤ : C ⟶ C)) := by
+-          rw [top_comp_top_left A A, top_comp_top_left C C]; simp only [Category.assoc]
+-    _ = X ≫ Z := by rw [hX, hZ]
++  change (⊤ : A ⟶ A) ≫ (X ≫ Z) ≫ (⊤ : C ⟶ C) = X ≫ Z
++  rw [← hX, ← hZ]
++  simp only [Category.assoc]
++  rw [← Category.assoc (⊤ : A ⟶ A) (⊤ : A ⟶ A), top_comp_top_left, top_comp_top_left C C]
+ 
+ /-- `Lem:IdealProps` (8): for endomorphism ideals `U, V : A ⟶ A`, `U ≫ V = U ⊓ V`. -/
+ theorem IsIdeal.comp_eq_inf {A : R} {U V : A ⟶ A} (hU : IsIdeal U) (hV : IsIdeal V) :
+     U ≫ V = U ⊓ V := by
+-  refine le_antisymm (le_inf ?_ ?_) ?_
+-  · calc U ≫ V ≤ U ≫ (⊤ : A ⟶ A) := comp_mono_right U le_top
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ≫ (⊤ : A ⟶ A) := by rw [hU]
+-      _ = (⊤ : A ⟶ A) ≫ U ≫ ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A) := by rw [top_comp_top_left]
+-      _ = U := hU
+-  · calc U ≫ V ≤ (⊤ : A ⟶ A) ≫ V := comp_mono_left le_top V
+-      _ = (⊤ : A ⟶ A) ≫ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by rw [hV]
+-      _ = ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A)) ≫ V ≫ (⊤ : A ⟶ A) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A) := by rw [top_comp_top_left]
+-      _ = V := hV
+-  · calc U ⊓ V = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ⊓ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by
+-          rw [hU, hV]
+-      _ = (((⊤ : A ⟶ A) ≫ U) ≫ (⊤ : A ⟶ A)) ⊓ ((⊤ : A ⟶ A) ≫ (V ≫ (⊤ : A ⟶ A))) := by
+-          simp only [Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ U) ≫ (⊤ : A ⟶ A) ≫ (V ≫ (⊤ : A ⟶ A)) :=
+-          comp_top_inf_top_comp _ _
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ ((⊤ : A ⟶ A) ≫ (⊤ : A ⟶ A))) ≫ (V ≫ (⊤ : A ⟶ A)) := by
+-          rw [top_comp_top_left]; simp only [Category.assoc]
+-      _ = ((⊤ : A ⟶ A) ≫ U ≫ (⊤ : A ⟶ A)) ≫ ((⊤ : A ⟶ A) ≫ V ≫ (⊤ : A ⟶ A)) := by
+-          simp only [Category.assoc]
+-      _ = U ≫ V := by rw [hU, hV]
+-      _ ≤ U ≫ V := le_rfl
++  refine le_antisymm (le_inf ?_ ?_) (le_of_eq ?_)
++  · refine (comp_mono_right U le_top).trans_eq ?_
++    conv_lhs => rw [← hU]
++    rw [Category.assoc, Category.assoc, top_comp_top_left, hU]
++  · refine (comp_mono_left le_top V).trans_eq ?_
++    conv_lhs => rw [← hV]
++    rw [← Category.assoc, top_comp_top_left, hV]
++  · conv_lhs => rw [← hU, ← hV, ← Category.assoc (⊤ : A ⟶ A) U]
++    rw [comp_top_inf_top_comp]
++    conv_rhs => rw [← hU, ← hV]
++    simp only [Category.assoc]
++    conv_rhs => rw [← Category.assoc (⊤ : A ⟶ A) (⊤ : A ⟶ A) (V ≫ _), top_comp_top_left]
+ 
+ /-- Every morphism `X : unit ⟶ unit` on a unit object is an ideal (`JowkarWinter.tex`, line 277). -/
+ lemma isIdeal_of_unit {unit : R} (hunit : IsUnit unit) (X : unit ⟶ unit) :
+@@ -245,12 +207,9 @@
+ lemma fromUnit_toUnit {unit : R} (hunit : IsUnit unit) {A B : R} (X : Ideal A B) :
+     fromUnit (toUnit hunit X) = X := by
+   ext
+-  calc (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ B)
+-      = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ X.1 ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-          simp only [Category.assoc]
+-    _ = (⊤ : A ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ B) := by
+-          rw [← top_eq_top_unit_comp hunit A A, ← top_eq_top_unit_comp hunit B B]
+-    _ = X.1 := X.2
++  change (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ B) = X.1
++  simp only [← Category.assoc, ← top_eq_top_unit_comp hunit A A]
++  rw [Category.assoc, Category.assoc, ← top_eq_top_unit_comp hunit B B, X.2]
+ 
+ lemma toUnit_fromUnit_of_le {unit : R} (hunit : IsUnit unit) {A B : R}
+     {Z : Ideal unit unit} (hZ : Z ≤ toUnit hunit (⊤ : Ideal A B)) :
+@@ -263,29 +222,16 @@
+       _ ≤ (⊤ : unit ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ unit) :=
+           le_trans (comp_mono_left le_top _) (comp_mono_right _ (comp_mono_right _ le_top))
+       _ = Z.1 := Z.2
+-  · have hZ3 : Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := by
+-      have h2 : Z.1 ≫ Z.1 = Z.1 := by rw [Z.2.comp_eq_inf Z.2, inf_idem]
+-      rw [h2, h2]
+-    calc Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := hZ3
+-      _ ≤ (toUnit hunit (⊤ : Ideal A B)).1 ≫ Z.1 ≫ (toUnit hunit (⊤ : Ideal A B)).1 := by
+-          refine le_trans (comp_mono_left hZ _) (comp_mono_right _ (comp_mono_right _ hZ))
+-      _ = ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ Z.1 ≫
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) := rfl
+-      _ ≤ (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-          have hL : (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) ≤
+-              (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) :=
+-            comp_mono_right _ le_top
+-          have hR : (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) ≤
+-              (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) := by
+-            rw [← Category.assoc]
+-            exact comp_mono_left le_top _
+-          calc ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ Z.1 ≫
+-                  ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit))
+-              ≤ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ Z.1 ≫
+-                  ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) :=
+-                le_trans (comp_mono_left hL _) (comp_mono_right _ (comp_mono_right _ hR))
+-            _ = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-                simp only [Category.assoc]
++  · have hZ2 : Z.1 ≫ Z.1 = Z.1 := by rw [Z.2.comp_eq_inf Z.2, inf_idem]
++    have hL : Z.1 ≤ (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) :=
++      le_trans hZ (comp_mono_right (⊤ : unit ⟶ A) le_top)
++    have hR : Z.1 ≤ (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) :=
++      le_trans hZ (by change _ ≫ _ ≫ _ ≤ _; rw [← Category.assoc]; exact comp_mono_left le_top _)
++    calc Z.1 = Z.1 ≫ Z.1 ≫ Z.1 := by rw [hZ2, hZ2]
++      _ ≤ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ Z.1 ≫ ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) :=
++          le_trans (comp_mono_left hL _) (comp_mono_right _ (comp_mono_right _ hR))
++      _ = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
++          simp only [Category.assoc]
+ 
+ /-- Theorem (`JowkarWinter.tex`, lines 321–326): `φ(X) := ⊤_{unit, A} ≫ X ≫ ⊤_{B, unit}` is an
+ order isomorphism between `Ideal A B` and the principal down-set `Set.Iic (φ ⊤_{AB})` in
+@@ -310,17 +256,13 @@
+       relHimp (toUnit hunit (⊤ : Ideal A B)) (toUnit hunit X) (toUnit hunit Y) := by
+   let _ := heytingAlgebraIic (toUnit hunit (⊤ : Ideal A B))
+   let e := isoRelativeUnit hunit A B
+-  have h1 : e (X ⇨ Y) = e X ⇨ e Y := by
+-    refine le_antisymm ?_ ?_
+-    · rw [le_himp_iff, ← OrderIso.map_inf e, e.map_rel_iff]
+-      exact inf_comm (X ⇨ Y) X ▸ inf_himp_le
+-    · have h2 : e.symm (e X ⇨ e Y) ≤ X ⇨ Y := by
+-        rw [le_himp_iff]
+-        have h3 : e (e.symm (e X ⇨ e Y) ⊓ X) ≤ e Y := by
+-          rw [OrderIso.map_inf e, e.apply_symm_apply]
+-          exact inf_comm (e X ⇨ e Y) (e X) ▸ inf_himp_le
+-        exact e.map_rel_iff.mp h3
+-      simpa using e.monotone h2
++  have h1 : e (X ⇨ Y) = e X ⇨ e Y := le_antisymm
++    (le_himp_iff.mpr <| by
++      rw [← OrderIso.map_inf e, e.map_rel_iff]; exact inf_comm (X ⇨ Y) X ▸ inf_himp_le)
++    (by
++      have h2 : e.symm (e X ⇨ e Y) ≤ X ⇨ Y := le_himp_iff.mpr <| e.map_rel_iff.mp <| by
++        rw [OrderIso.map_inf e, e.apply_symm_apply]; exact inf_comm (e X ⇨ e Y) (e X) ▸ inf_himp_le
++      simpa using e.monotone h2)
+   exact congrArg Subtype.val h1
+ 
+ /-- `JowkarWinter.tex`, lines 392–393: if `⊤_{unit, A} ≫ ⊤_{A, unit} = ⊤_{unit, unit}` and
+@@ -330,13 +272,9 @@
+     (hB : (⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit) = (⊤ : unit ⟶ unit)) :
+     toUnit hunit (⊤ : Ideal A B) = (⊤ : Ideal unit unit) := by
+   ext
+-  calc (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)
+-      = (⊤ : unit ⟶ A) ≫ ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) ≫ (⊤ : B ⟶ unit) := by
+-          rw [← top_eq_top_unit_comp hunit A B]
+-    _ = ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) ≫ ((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) := by
+-          simp only [Category.assoc]
+-    _ = (⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ unit) := by rw [hA, hB]
+-    _ = (⊤ : unit ⟶ unit) := top_comp_top_left unit unit
++  change (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit) = ⊤
++  rw [top_eq_top_unit_comp hunit A B, ← Category.assoc, ← Category.assoc, hA,
++    Category.assoc, hB, top_comp_top_left]
+ 
+ /-- `JowkarWinter.tex`, lines 392–393: when `⊤_{unit, A} ≫ ⊤_{A, unit} = ⊤_{unit, unit}` and
+ `⊤_{unit, B} ≫ ⊤_{B, unit} = ⊤_{unit, unit}`, `φ` is an order isomorphism (and hence Heyting
+--- a/Papers/arxiv_2608_16777/RelH.lean
++++ b/Papers/arxiv_2608_16777/RelH.lean
+@@ -147,20 +147,12 @@
+ @[simp]
+ lemma conv_down {A B : R} (Q : A ⟶ B) :
+     HeytingAllegory.conv (down Q) = down (HeytingAllegory.conv Q) := by
+-  refine le_antisymm ?_ ?_
+-  · rw [← galois (HeytingAllegory.conv (down Q)) (HeytingAllegory.conv Q),
+-      up_conv (down Q)]
+-    exact HeytingAllegory.conv_mono (up_down_le Q)
+-  · have h1 : up (HeytingAllegory.conv (down (HeytingAllegory.conv Q))) ≤ Q := by
+-      calc up (HeytingAllegory.conv (down (HeytingAllegory.conv Q)))
+-          = HeytingAllegory.conv (up (down (HeytingAllegory.conv Q))) :=
+-              up_conv (down (HeytingAllegory.conv Q))
+-        _ ≤ HeytingAllegory.conv (HeytingAllegory.conv Q) :=
+-              HeytingAllegory.conv_mono (up_down_le (HeytingAllegory.conv Q))
+-        _ = Q := HeytingAllegory.conv_conv Q
+-    have h2 : HeytingAllegory.conv (down (HeytingAllegory.conv Q)) ≤ down Q :=
+-      (galois _ Q).mp h1
+-    simpa [HeytingAllegory.conv_conv] using HeytingAllegory.conv_mono h2
++  have hle : ∀ {X Y : R} (S : X ⟶ Y),
++      HeytingAllegory.conv (down S) ≤ down (HeytingAllegory.conv S) :=
++    fun S ↦ (galois _ _).mp (by rw [up_conv]; exact HeytingAllegory.conv_mono (up_down_le S))
++  exact le_antisymm (hle Q)
++    (by simpa [HeytingAllegory.conv_conv] using HeytingAllegory.conv_mono (hle
++      (HeytingAllegory.conv Q)))
+ 
+ end PairBasics
+ 
+@@ -499,60 +491,35 @@
+   refine ⟨fun hunif a ha ↦ ?_, fun hconst v hv ↦ ?_⟩
+   · classical
+     let v : relUnit.{u} H ⟶ X :=
+-      ⟨fun _ a' ↦ if a = a' then X.val a else ⊥, fun _ a' ↦ by
+-        dsimp only
+-        split_ifs with h
+-        · subst h; simp
+-        · simp⟩
+-    have hv : v ≠ ⊥ := by
+-      intro hbot
++      ⟨fun _ a' ↦ if a = a' then X.val a else ⊥,
++        fun _ a' ↦ by dsimp only; split_ifs with h <;> simp [h]⟩
++    have hv : v ≠ ⊥ := fun hbot ↦ by
+       have h0 : v.1 ⟨⟩ a = ⊥ := congrFun (congrFun (congrArg Subtype.val hbot) ⟨⟩) a
+-      dsimp [v] at h0
+-      simp [ha] at h0
++      simp [v, ha] at h0
+     have hcomp := congrFun (congrFun (congrArg Subtype.val (hunif v hv)) ⟨⟩) ⟨⟩
+-    rw [top_unit_comp_top_apply] at hcomp
+-    have hlhs : (ArrowOperations.up v ≫ (⊤ : X ⟶ relUnit.{u} H)).1 ⟨⟩ ⟨⟩ = X.val a := by
+-      rw [up_eq_relUp, comp_apply]
+-      refine le_antisymm (iSup_le fun a' ↦ ?_) ?_
+-      · rw [relUp_apply, top_apply]
+-        dsimp [v, relUnit]
+-        split_ifs with h
+-        · subst h; simp [arrowUp_of_ne_bot ha]
+-        · simp
+-      · calc X.val a = (relUp v).1 ⟨⟩ a ⊓ (⊤ : X ⟶ relUnit.{u} H).1 a ⟨⟩ := by
+-              rw [relUp_apply, top_apply]
+-              dsimp [v, relUnit]
+-              simp [arrowUp_of_ne_bot ha]
+-          _ ≤ ⨆ a' : X.carrier, (relUp v).1 ⟨⟩ a' ⊓ (⊤ : X ⟶ relUnit.{u} H).1 a' ⟨⟩ :=
+-              le_iSup (fun a' : X.carrier ↦
+-                (relUp v).1 ⟨⟩ a' ⊓ (⊤ : X ⟶ relUnit.{u} H).1 a' ⟨⟩) a
+-    exact hlhs.symm.trans hcomp
++    rw [top_unit_comp_top_apply, up_eq_relUp, comp_apply] at hcomp
++    refine Eq.trans ?_ hcomp
++    refine le_antisymm ?_ (iSup_le fun a' ↦ ?_)
++    · refine le_trans ?_ (le_iSup (fun a' ↦ (relUp v).1 ⟨⟩ a' ⊓ (⊤ : X ⟶ relUnit.{u} H).1 a' ⟨⟩) a)
++      simp [relUp_apply, top_apply, v, relUnit, arrowUp_of_ne_bot ha]
++    · simp only [relUp_apply, top_apply, v, relUnit, top_inf_eq, inf_top_eq]
++      split_ifs with h
++      · subst h; simp [arrowUp_of_ne_bot ha]
++      · simp
+   · ext ⟨⟩ ⟨⟩
+     rw [top_unit_comp_top_apply, up_eq_relUp, comp_apply]
+     simp only [relUp_apply, top_apply, relUnit, top_inf_eq, inf_top_eq]
+-    have hex : ∃ a : X.carrier, v.1 ⟨⟩ a ≠ ⊥ := by
+-      by_contra hall
+-      push Not at hall
+-      apply hv
+-      ext ⟨⟩ a
+-      exact hall a
+-    rcases hex with ⟨a₀, ha₀⟩
+-    have ha₀val : X.val a₀ ≠ ⊥ := by
+-      intro hbot
+-      have hle := v.2 ⟨⟩ a₀
+-      simp only [hbot, inf_bot_eq, le_bot_iff] at hle
+-      exact ha₀ hle
++    have ⟨a₀, ha₀⟩ : ∃ a : X.carrier, v.1 ⟨⟩ a ≠ ⊥ := by
++      by_contra hall; push Not at hall; exact hv (hom_ext fun ⟨⟩ a ↦ hall a)
++    have ha₀val : X.val a₀ ≠ ⊥ := fun hbot ↦
++      ha₀ <| le_bot_iff.mp <| by simpa [hbot] using v.2 ⟨⟩ a₀
+     refine le_antisymm (iSup_le fun a ↦ ?_) ?_
+     · by_cases ha : X.val a = ⊥
+       · simp [ha]
+-      · rw [hconst a ha]
+-        exact inf_le_right
+-    · calc (⨆ a' : X.carrier, X.val a')
+-          = X.val a₀ := (hconst a₀ ha₀val).symm
+-        _ = arrowUp (X.val a₀) (v.1 ⟨⟩ a₀) ⊓ X.val a₀ := by
+-            rw [arrowUp_of_ne_bot ha₀, inf_idem]
+-        _ ≤ ⨆ a : X.carrier, arrowUp (X.val a) (v.1 ⟨⟩ a) ⊓ X.val a :=
+-            le_iSup (fun a : X.carrier ↦ arrowUp (X.val a) (v.1 ⟨⟩ a) ⊓ X.val a) a₀
++      · rw [hconst a ha]; exact inf_le_right
++    · rw [← hconst a₀ ha₀val]
++      refine le_trans ?_ (le_iSup (fun a ↦ arrowUp (X.val a) (v.1 ⟨⟩ a) ⊓ X.val a) a₀)
++      rw [arrowUp_of_ne_bot ha₀, inf_idem]
+ 
+ /-- When every value `α(a)` is non-zero, uniformity of `(A, α)` in `Rel(H)` coincides with
+ `α = const (⨆ a, α a)` (`JowkarWinter.tex`, `Lem:RelHobjectuniform`). -/
+@@ -570,14 +537,10 @@
+       S.1 d e ⊓ ⨆ f : F.carrier, F.val f := by
+   have h1 : ((⊤ : D ⟶ F) ≫ (⊤ : F ⟶ E)).1 d e =
+       (D.val d ⊓ E.val e) ⊓ ⨆ f : F.carrier, F.val f := by
+-    simp only [comp_apply, top_apply]
+-    have hterm : ∀ f : F.carrier,
+-        (D.val d ⊓ F.val f) ⊓ (F.val f ⊓ E.val e) = (D.val d ⊓ E.val e) ⊓ F.val f := by
+-      intro f
+-      calc (D.val d ⊓ F.val f) ⊓ (F.val f ⊓ E.val e)
+-          = D.val d ⊓ (F.val f ⊓ F.val f) ⊓ E.val e := by simp only [inf_assoc]
+-        _ = (D.val d ⊓ E.val e) ⊓ F.val f := by rw [inf_idem, inf_right_comm]
+-    simp_rw [hterm, ← inf_iSup_eq]
++    rw [comp_apply, inf_iSup_eq]
++    refine iSup_congr fun f ↦ ?_
++    simp only [top_apply, inf_assoc]
++    rw [← inf_assoc (F.val f), inf_idem, inf_comm (F.val f)]
+   rw [inf_apply, h1, ← inf_assoc, inf_of_le_left (S.2 d e)]
+ 
+ /-- `Th:RelHArrow` (1): `up (𝟙 X) = 𝟙 X` and `up (⊤ : X ⟶ Y) = ⊤` in `Rel(H)`. -/
+@@ -595,7 +558,6 @@
+ /-- `Th:RelHArrow` (1b): `up (⊤ : X ⟶ Y) = ⊤` in `Rel(H)`. -/
+ theorem relUp_top (X Y : RelObj.{u} H) : relUp (⊤ : X ⟶ Y) = ⊤ := by
+   ext a b
+-  dsimp [relUp]
+   by_cases h : X.val a ⊓ Y.val b = ⊥
+   · simp [h]
+   · simp [arrowUp_of_ne_bot h]
+@@ -611,9 +573,8 @@
+   rw [isUniformObject_relObj_iff] at hY hZ
+   ext a c
+   rw [inf_top_comp_top_apply, relUp_apply, comp_apply, arrowUp_inf,
+-      arrowUp_iSup (X.val a ⊓ Z.val c ⊓ ⨆ f : Y.carrier, Y.val f)
+-        (fun b : Y.carrier ↦ Q.1 a b ⊓ (relDown R').1 b c)]
+-  rw [comp_apply]
++    arrowUp_iSup (X.val a ⊓ Z.val c ⊓ ⨆ f : Y.carrier, Y.val f)
++      (fun b ↦ Q.1 a b ⊓ (relDown R').1 b c), comp_apply]
+   refine iSup_congr fun b ↦ ?_
+   rw [relUp_apply, inf_top_comp_top_apply, relDown_apply]
+   by_cases hb0 : Y.val b = ⊥
+@@ -622,30 +583,16 @@
+   · by_cases hc0 : Z.val c = ⊥
+     · have hr0 : R'.1 b c = ⊥ := le_bot_iff.mp (by simpa [hc0] using R'.2 b c)
+       simp [hc0, hr0, arrowDown_of_le le_rfl]
+-    · have hb_eq : Y.val b = ⨆ b' : Y.carrier, Y.val b' := hY b hb0
+-      have hc_eq : Z.val c = ⨆ c' : Z.carrier, Z.val c' := hZ c hc0
+-      set supY := ⨆ b' : Y.carrier, Y.val b'
+-      set supZ := ⨆ c' : Z.carrier, Z.val c'
+-      have hx : X.val a ⊓ Z.val c ⊓ supY = X.val a ⊓ Y.val b ⊓ supZ := by
+-        rw [← hb_eq, ← hc_eq]
+-        exact inf_right_comm (X.val a) (Z.val c) (Y.val b)
+-      have hy : Y.val b ⊓ Z.val c = supY ⊓ supZ := by rw [← hb_eq, ← hc_eq]
+-      rw [hx, hy]
+-      by_cases hdown : supY ⊓ supZ ≤ R'.1 b c
++    · rw [← hY b hb0, ← hZ c hc0, inf_right_comm (X.val a) (Z.val c) (Y.val b)]
++      by_cases hdown : Y.val b ⊓ Z.val c ≤ R'.1 b c
+       · rw [arrowDown_of_le hdown]
+-        by_cases hq : Q.1 a b ⊓ supZ = ⊥
+-        · have hq' : Q.1 a b ⊓ (supY ⊓ supZ) = ⊥ := by
+-            rw [inf_left_comm, hq, inf_bot_eq]
+-          rw [hq, hq', arrowUp_bot, arrowUp_bot, bot_inf_eq]
+-        · have hq' : Q.1 a b ⊓ (supY ⊓ supZ) ≠ ⊥ := by
+-            have hqb : Q.1 a b ⊓ supY = Q.1 a b :=
+-              inf_eq_left.mpr (le_trans (Q.2 a b) (hb_eq ▸ inf_le_right))
+-            rwa [← inf_assoc, hqb]
+-          rw [arrowUp_of_ne_bot hq', arrowUp_of_ne_bot hq]
+-          calc X.val a ⊓ Y.val b ⊓ supZ
+-              = X.val a ⊓ (Y.val b ⊓ Y.val b) ⊓ supZ := by rw [inf_idem]
+-            _ = (X.val a ⊓ Y.val b) ⊓ (supY ⊓ supZ) := by
+-                rw [hb_eq]; simp only [inf_assoc]
++        have hqb : Q.1 a b ⊓ (Y.val b ⊓ Z.val c) = Q.1 a b ⊓ Z.val c := by
++          rw [← inf_assoc, inf_eq_left.mpr (le_trans (Q.2 a b) inf_le_right)]
++        rw [hqb]
++        by_cases hq : Q.1 a b ⊓ Z.val c = ⊥
++        · simp [hq]
++        · rw [arrowUp_of_ne_bot hq, arrowUp_of_ne_bot hq, inf_assoc (X.val a),
++            inf_assoc (X.val a), ← inf_assoc (Y.val b), inf_idem]
+       · rw [arrowDown_of_not_le hdown, inf_bot_eq, arrowUp_bot, inf_bot_eq]
+ 
+ /-- `Th:RelHArrow` (3): if `Q : relUnit H ⟶ relUnit H` is non-zero, then `up Q = ⊤`. -/
+@@ -657,7 +604,6 @@
+     apply hQ
+     ext ⟨⟩ ⟨⟩
+     exact h0
+-  dsimp [relUp, relUnit]
+   simp [arrowUp_of_ne_bot hne]
+ 
+ end ArrowOps
+@@ -693,24 +639,8 @@
+ /-- Every object of `H-Rel` is uniform in `Rel(H)`. -/
+ theorem HRelObj.isUniformObject {H : Type w} [Order.Frame H] (X : HRelObj.{u} H) :
+     IsUniformObject (relUnit.{u} H) X.toRelObj := by
+-  intro v hv
+-  ext ⟨⟩ ⟨⟩
+-  have hex : ∃ a : X.carrier, v.1 ⟨⟩ a ≠ ⊥ := by
+-    by_contra hall
+-    push Not at hall
+-    apply hv
+-    ext ⟨⟩ a
+-    exact hall a
+-  rcases hex with ⟨a₀, ha₀⟩
+-  simp only [up_eq_relUp, comp_apply, relUp_apply, top_apply]
+-  simp only [HRelObj.toRelObj, inf_top_eq]
+-  refine le_antisymm
+-    (iSup_le fun x ↦ le_trans (arrowUp_le _ _) (le_iSup (fun _ : X.carrier ↦ (⊤ : H)) x)) ?_
+-  calc (⨆ a : X.carrier, (⊤ : H))
+-      ≤ ⊤ := iSup_le fun _ ↦ le_rfl
+-    _ = arrowUp (⊤ : H) (v.1 ⟨⟩ a₀) := (arrowUp_of_ne_bot ha₀).symm
+-    _ ≤ ⨆ a : X.carrier, arrowUp (⊤ : H) (v.1 ⟨⟩ a) :=
+-        le_iSup (fun a : X.carrier ↦ arrowUp (⊤ : H) (v.1 ⟨⟩ a)) a₀
++  rw [isUniformObject_relObj_iff]
++  exact fun a _ ↦ le_antisymm (le_iSup (fun _ : X.carrier ↦ (⊤ : H)) a) (iSup_le fun _ ↦ le_rfl)
+ 
+ /-- Full-suballegory inclusion `H-Rel ↪ Rel^u(H)` (`JowkarWinter.tex`, lines 67–68 & 668–669). -/
+ @[expose]
+--- a/Papers/arxiv_2608_16777/ArrowAllegory.lean
++++ b/Papers/arxiv_2608_16777/ArrowAllegory.lean
+@@ -260,29 +260,17 @@
+     ArrowOperations.up (ArrowOperations.down Q ≫ R') ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C)) =
+       ArrowOperations.down Q ≫
+         ArrowOperations.up (R' ⊓ ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C))) := by
+-  have h := up_comp_down hB hA (HeytingAllegory.conv R') (HeytingAllegory.conv Q)
+-  have hconv := congrArg HeytingAllegory.conv h
+-  have hlhs :
+-      HeytingAllegory.conv
+-          (ArrowOperations.up (HeytingAllegory.conv R' ≫
+-              ArrowOperations.down (HeytingAllegory.conv Q)) ⊓
+-            ((⊤ : C ⟶ B) ≫ (⊤ : B ⟶ A))) =
+-        ArrowOperations.up (ArrowOperations.down Q ≫ R') ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C)) := by
+-    rw [← ArrowOperations.conv_down Q, ← HeytingAllegory.conv_comp (ArrowOperations.down Q) R',
+-        ArrowOperations.up_conv, HeytingAllegory.conv_inf, HeytingAllegory.conv_conv,
+-        HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
+-  have hrhs :
+-      HeytingAllegory.conv
+-          (ArrowOperations.up (HeytingAllegory.conv R' ⊓ ((⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B))) ≫
+-            ArrowOperations.down (HeytingAllegory.conv Q)) =
+-        ArrowOperations.down Q ≫
+-          ArrowOperations.up (R' ⊓ ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C))) := by
+-    have htop : (⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B) =
+-        HeytingAllegory.conv ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C)) := by
+-      rw [HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
+-    rw [htop, ← HeytingAllegory.conv_inf, ArrowOperations.up_conv, ← ArrowOperations.conv_down Q,
+-        HeytingAllegory.conv_comp, HeytingAllegory.conv_conv, HeytingAllegory.conv_conv]
+-  exact hlhs.symm.trans (hconv.trans hrhs)
++  have h := congrArg HeytingAllegory.conv
++    (up_comp_down hB hA (HeytingAllegory.conv R') (HeytingAllegory.conv Q))
++  have htop : (⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B) =
++      HeytingAllegory.conv ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C)) := by
++    rw [HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
++  rw [← ArrowOperations.conv_down Q, ← HeytingAllegory.conv_comp (ArrowOperations.down Q) R',
++    ArrowOperations.up_conv, HeytingAllegory.conv_inf, HeytingAllegory.conv_conv,
++    HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top,
++    htop, ← HeytingAllegory.conv_inf, ArrowOperations.up_conv, HeytingAllegory.conv_comp,
++    HeytingAllegory.conv_conv, HeytingAllegory.conv_conv] at h
++  exact h
+ 
+ /-- `Lem:ArrowBasics` (6): if `A` and `B` are uniform objects and `Q : A ⟶ B` is a non-zero ideal,
+ then `up Q = ⊤` (`JowkarWinter.tex`, lines 1039–1040 and 1074–1103). -/
+@@ -292,56 +280,38 @@
+     {Q : A ⟶ B} (hQ : HeytingAllegory.IsIdeal Q) (hne : Q ≠ ⊥) :
+     ArrowOperations.up Q = ⊤ := by
+   set u : unit ⟶ unit := (⊤ : unit ⟶ A) ≫ Q ≫ (⊤ : B ⟶ unit)
+-  have hu_ne : u ≠ ⊥ := by
+-    intro hu0
+-    apply hne
+-    calc Q = (⊤ : A ⟶ A) ≫ Q ≫ (⊤ : B ⟶ B) := hQ.symm
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ Q ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A,
+-                ← HeytingAllegory.top_eq_top_unit_comp hunit B B]
+-      _ = (⊤ : A ⟶ unit) ≫ u ≫ (⊤ : unit ⟶ B) := by simp only [u, Category.assoc]
+-      _ = (⊤ : A ⟶ unit) ≫ (⊥ : unit ⟶ unit) ≫ (⊤ : unit ⟶ B) := by rw [hu0]
+-      _ = ⊥ := by simp
+-  have hup_u : ArrowOperations.up u = (⊤ : unit ⟶ unit) :=
+-    up_unit_eq_top (unit := unit) u hu_ne
++  have hu_ne : u ≠ ⊥ := fun h0 ↦ hne <| by
++    rw [← hQ, HeytingAllegory.top_eq_top_unit_comp hunit A A,
++      HeytingAllegory.top_eq_top_unit_comp hunit B B]
++    have hq : (⊤ : unit ⟶ A) ≫ Q ≫ (⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B) =
++        u ≫ (⊤ : unit ⟶ B) := by simp only [u, Category.assoc]
++    simp only [Category.assoc, hq, h0, HeytingAllegory.bot_comp, HeytingAllegory.comp_bot]
+   set X : A ⟶ unit := ((⊤ : A ⟶ A) ≫ Q) ≫ (⊤ : B ⟶ unit)
+   have hQ_eq : Q = X ≫ ArrowOperations.down (⊤ : unit ⟶ B) := by
+-    calc Q = (⊤ : A ⟶ A) ≫ Q ≫ (⊤ : B ⟶ B) := hQ.symm
+-      _ = (⊤ : A ⟶ A) ≫ Q ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit B B]
+-      _ = X ≫ (⊤ : unit ⟶ B) := by simp only [X, Category.assoc]
+-      _ = X ≫ ArrowOperations.down (⊤ : unit ⟶ B) := by rw [down_top unit unit B]
++    rw [down_top unit unit B, ← hQ, HeytingAllegory.top_eq_top_unit_comp hunit B B]
++    simp only [X, Category.assoc]
++  have hX_eq : X = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by
++    rw [down_top unit A unit]
++    simp only [X, u, HeytingAllegory.top_eq_top_unit_comp hunit A A, Category.assoc]
+   have hX_inf : X ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) = X :=
+     inf_eq_left.mpr (HeytingAllegory.comp_mono_left le_top (⊤ : B ⟶ unit))
+-  have hX_eq : X = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by
+-    calc X = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ Q ≫ (⊤ : B ⟶ unit) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A]
+-            simp only [X, Category.assoc]
+-      _ = (⊤ : A ⟶ unit) ≫ u := by simp only [u, Category.assoc]
+-      _ = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by rw [down_top unit A unit]
+   have hu_inf : u ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) = u :=
+     inf_eq_left.mpr (HeytingAllegory.comp_mono_right (⊤ : unit ⟶ A) le_top)
+-  have hunit_unif : IsUniformObject unit unit := isUniformObject_unit unit
++  have hU := isUniformObject_unit unit
+   calc ArrowOperations.up Q
+       = ArrowOperations.up (X ≫ ArrowOperations.down (⊤ : unit ⟶ B)) ⊓
+           ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+             rw [← hQ_eq, ← HeytingAllegory.top_eq_top_unit_comp hunit A B, inf_top_eq]
+-    _ = ArrowOperations.up (X ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit))) ≫
+-          ArrowOperations.down (⊤ : unit ⟶ B) :=
+-            up_comp_down hunit_unif hB X (⊤ : unit ⟶ B)
+     _ = ArrowOperations.up X ≫ (⊤ : unit ⟶ B) := by
+-          rw [hX_inf, down_top unit unit B]
++          rw [up_comp_down hU hB X ⊤, hX_inf, down_top unit unit B]
+     _ = (ArrowOperations.up (ArrowOperations.down (⊤ : A ⟶ unit) ≫ u) ⊓
+           ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ unit))) ≫ (⊤ : unit ⟶ B) := by
+             rw [← hX_eq, HeytingAllegory.top_comp_top_right, inf_top_eq]
+-    _ = (ArrowOperations.down (⊤ : A ⟶ unit) ≫
+-          ArrowOperations.up (u ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)))) ≫ (⊤ : unit ⟶ B) := by
+-            rw [up_down_comp hA hunit_unif (⊤ : A ⟶ unit) u]
+-    _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ unit)) ≫ (⊤ : unit ⟶ B) := by
+-          rw [down_top unit A unit, hu_inf, hup_u]
+     _ = (⊤ : A ⟶ B) := by
+-          rw [HeytingAllegory.top_comp_top_right,
+-              ← HeytingAllegory.top_eq_top_unit_comp hunit A B]
++          rw [up_down_comp hA hU ⊤ u, down_top unit A unit, hu_inf,
++            up_unit_eq_top (unit := unit) u hu_ne,
++            HeytingAllegory.top_comp_top_right,
++            ← HeytingAllegory.top_eq_top_unit_comp hunit A B]
+ 
+ end Basics
+ 
+@@ -363,48 +333,33 @@
+           ArrowOperations.up (Q ⊓ ((⊤ : A ⟶ C) ≫ (⊤ : C ⟶ B))) ≫ ArrowOperations.down R') ∧
+       (∀ {A B : R} (Q : A ⟶ B),
+         HeytingAllegory.IsIdeal Q → Q ≠ ⊥ → ArrowOperations.up Q = ⊤) := by
+-  refine ⟨fun ⟨hlu, harrows⟩ ↦ ?_, fun ⟨ha, hb, hc⟩ ↦ ?_⟩
+-  · refine ⟨harrows.up_id, fun Q R' ↦ harrows.up_comp_down (hlu _) (hlu _) Q R',
+-      fun Q hQ hne ↦ ?_⟩
+-    exact @IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal R _ _ unit hunit harrows _ _
+-      (hlu _) (hlu _) Q hQ hne
+-  · have hup_top : ∀ A B : R, ArrowOperations.up (⊤ : A ⟶ B) = ⊤ := by
+-      intro A B
+-      by_cases h : (⊤ : A ⟶ B) = ⊥
+-      · rw [h, ArrowOperations.up_bot]
+-      · exact hc (⊤ : A ⟶ B) (HeytingAllegory.isIdeal_top A B) h
+-    have harrows : IsHeytingAllegoryWithArrows unit :=
+-      { up_id := ha
+-        up_top := hup_top
+-        up_comp_down := fun _ _ Q R' ↦ hb Q R'
+-        up_unit_eq_top := fun Q hne ↦ hc Q (HeytingAllegory.isIdeal_of_unit hunit Q) hne }
+-    refine ⟨fun A v hv ↦ ?_, harrows⟩
+-    have hv_top_ne : v ≫ (⊤ : A ⟶ unit) ≠ ⊥ := by
+-      intro h0
+-      apply hv
+-      refine le_bot_iff.mp ?_
+-      calc v = v ≫ 𝟙 A := (Category.comp_id v).symm
+-        _ ≤ v ≫ (⊤ : A ⟶ A) := HeytingAllegory.comp_mono_right v le_top
+-        _ = v ≫ ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) := by
+-              rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A]
+-        _ = (v ≫ (⊤ : A ⟶ unit)) ≫ (⊤ : unit ⟶ A) := (Category.assoc _ _ _).symm
+-        _ = (⊥ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A) := by rw [h0]
+-        _ = ⊥ := HeytingAllegory.bot_comp _
+-    have hup_vtop : ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) = (⊤ : unit ⟶ unit) :=
+-      hc (v ≫ (⊤ : A ⟶ unit)) (HeytingAllegory.isIdeal_of_unit hunit _) hv_top_ne
+-    have hdown_top : ArrowOperations.down (⊤ : A ⟶ unit) = (⊤ : A ⟶ unit) :=
+-      @IsHeytingAllegoryWithArrows.down_top R _ _ unit harrows A unit
+-    calc ArrowOperations.up v ≫ (⊤ : A ⟶ unit)
+-        = ArrowOperations.up (v ⊓ ((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A))) ≫
+-            ArrowOperations.down (⊤ : A ⟶ unit) := by
+-              rw [HeytingAllegory.top_comp_top_left, inf_top_eq, hdown_top]
+-      _ = ArrowOperations.up (v ≫ ArrowOperations.down (⊤ : A ⟶ unit)) ⊓
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) :=
+-              (hb v (⊤ : A ⟶ unit)).symm
+-      _ = ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) ⊓
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by rw [hdown_top]
+-      _ = (⊤ : unit ⟶ unit) ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by rw [hup_vtop]
+-      _ = (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) := top_inf_eq _
++  classical
++  refine ⟨fun ⟨hlu, harrows⟩ ↦ ⟨harrows.up_id,
++      fun Q R' ↦ harrows.up_comp_down (hlu _) (hlu _) Q R',
++      fun Q hQ hne ↦ @IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal R _ _ unit hunit
++        harrows _ _ (hlu _) (hlu _) Q hQ hne⟩,
++    fun ⟨ha, hb, hc⟩ ↦ ?_⟩
++  have harrows : IsHeytingAllegoryWithArrows unit :=
++    { up_id := ha
++      up_top := fun A B ↦ if h : (⊤ : A ⟶ B) = ⊥ then h ▸ ArrowOperations.up_bot A B
++        else hc ⊤ (HeytingAllegory.isIdeal_top A B) h
++      up_comp_down := fun _ _ Q R' ↦ hb Q R'
++      up_unit_eq_top := fun Q hne ↦ hc Q (HeytingAllegory.isIdeal_of_unit hunit Q) hne }
++  refine ⟨fun A v hv ↦ ?_, harrows⟩
++  have hv_ne : v ≫ (⊤ : A ⟶ unit) ≠ ⊥ := fun h0 ↦ hv <| le_bot_iff.mp <| by
++    refine (Category.comp_id v ▸ HeytingAllegory.comp_mono_right v (le_top : 𝟙 A ≤ ⊤)).trans_eq ?_
++    rw [HeytingAllegory.top_eq_top_unit_comp hunit A A, ← Category.assoc, h0,
++      HeytingAllegory.bot_comp]
++  have hdown : ArrowOperations.down (⊤ : A ⟶ unit) = ⊤ :=
++    @IsHeytingAllegoryWithArrows.down_top R _ _ unit harrows A unit
++  calc ArrowOperations.up v ≫ (⊤ : A ⟶ unit)
++      = ArrowOperations.up (v ⊓ ((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A))) ≫
++          ArrowOperations.down (⊤ : A ⟶ unit) := by
++            rw [HeytingAllegory.top_comp_top_left, inf_top_eq, hdown]
++    _ = ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by
++          rw [← hb v ⊤, hdown]
++    _ = (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) := by
++          rw [hc _ (HeytingAllegory.isIdeal_of_unit hunit _) hv_ne, top_inf_eq]
+ 
+ /-- Theorem (`JowkarWinter.tex`, lines 1155–1180): in a locally uniform Heyting allegory with
+ arrows satisfying `(⊤ : A ⟶ B) ≠ ⊥` for all objects `A, B`, uniformity of `R` is equivalent to the
+@@ -421,30 +376,17 @@
+   · have h := IsHeytingAllegoryWithArrows.up_comp_down (hlu B) (hlu C) Q R'
+     rwa [hunif A B C, hunif A C B, inf_top_eq, inf_top_eq] at h
+   · refine ((HeytingAllegory.isUniformAllegory_tfae hunit).out 2 1).mp fun A B ↦ ?_
+-    have htop_ne : (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≠ ⊥ := by
+-      intro h0
+-      apply hne A B
+-      refine le_bot_iff.mp ?_
+-      calc (⊤ : A ⟶ B)
+-          ≤ (⊤ : A ⟶ B) ≫ HeytingAllegory.conv (⊤ : A ⟶ B) ≫ (⊤ : A ⟶ B) :=
+-              HeytingAllegory.le_comp_conv_comp (⊤ : A ⟶ B)
+-        _ = ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) ≫ (⊤ : A ⟶ B) := by
+-              rw [HeytingAllegory.conv_top, Category.assoc]
+-        _ = (⊥ : A ⟶ A) ≫ (⊤ : A ⟶ B) := by rw [h0]
+-        _ = ⊥ := HeytingAllegory.bot_comp _
+-    have htop_ideal : HeytingAllegory.IsIdeal ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) :=
+-      (HeytingAllegory.isIdeal_top A B).comp (HeytingAllegory.isIdeal_top B A)
+-    have hup_top_comp : ArrowOperations.up ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) = (⊤ : A ⟶ A) :=
+-      IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal hunit (hlu A) (hlu A) htop_ideal htop_ne
++    have htop_ne : (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≠ ⊥ := fun h0 ↦ hne A B <| le_bot_iff.mp <| by
++      refine (HeytingAllegory.le_comp_conv_comp (⊤ : A ⟶ B)).trans_eq ?_
++      rw [HeytingAllegory.conv_top, ← Category.assoc, h0, HeytingAllegory.bot_comp]
+     calc (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)
+         = ArrowOperations.up (⊤ : A ⟶ B) ≫ ArrowOperations.down (⊤ : B ⟶ A) := by
+-            rw [IsHeytingAllegoryWithArrows.up_top (unit := unit) A B,
+-                IsHeytingAllegoryWithArrows.down_top unit B A]
+-      _ = ArrowOperations.up ((⊤ : A ⟶ B) ≫ ArrowOperations.down (⊤ : B ⟶ A)) :=
+-            (hcomp (⊤ : A ⟶ B) (⊤ : B ⟶ A)).symm
++            rw [IsHeytingAllegoryWithArrows.up_top (unit := unit),
++              IsHeytingAllegoryWithArrows.down_top unit]
+       _ = ArrowOperations.up ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) := by
+-            rw [IsHeytingAllegoryWithArrows.down_top unit B A]
+-      _ = (⊤ : A ⟶ A) := hup_top_comp
++            rw [← hcomp, IsHeytingAllegoryWithArrows.down_top unit]
++      _ = ⊤ := IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal hunit (hlu A) (hlu A)
++            ((HeytingAllegory.isIdeal_top A B).comp (HeytingAllegory.isIdeal_top B A)) htop_ne
+ 
+ /-- Instantiation of `isUniformAllegory_iff_up_comp_down` on the standard arrow allegory `H-Rel`
+ for any complete Heyting algebra `H`: when `H` is nontrivial, all hypotheses (`IsUnit`,
+--- a/Papers/arxiv_2608_16777/Examples.lean
++++ b/Papers/arxiv_2608_16777/Examples.lean
+@@ -223,8 +223,7 @@
+   · exact le_sup_right
+ 
+ private lemma iSup_pUnit {H : Type*} [CompleteLattice H] (f : PUnit → H) :
+-    (⨆ u : PUnit, f u) = f ⟨⟩ :=
+-  le_antisymm (iSup_le fun ⟨⟩ ↦ le_rfl) (le_iSup f ⟨⟩)
++    (⨆ u : PUnit, f u) = f ⟨⟩ := by simp
+ 
+ /-! ### Counterexample to the Literal Statement of `Lem:RelHobjectuniform` -/
+ 

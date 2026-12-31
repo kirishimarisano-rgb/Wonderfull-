@@ -1,0 +1,80 @@
+--- a/Papers/arxiv_2608_16777/Preliminaries.lean
++++ b/Papers/arxiv_2608_16777/Preliminaries.lean
+@@ -196,20 +196,13 @@
+ theorem arrowUp_iSup {ι : Type*} (x : H) (u : ι → H) :
+     arrowUp x (⨆ i, u i) = ⨆ i, arrowUp x (u i) := by
+   by_cases h : (⨆ i, u i) = ⊥
+-  · rw [h, arrowUp_bot]
+-    symm
+-    refine iSup_eq_bot.mpr fun i ↦ ?_
+-    have hui : u i = ⊥ := le_bot_iff.mp (h ▸ le_iSup u i)
+-    rw [hui, arrowUp_bot]
++  · rw [h, arrowUp_bot, eq_comm, iSup_eq_bot]
++    exact fun i ↦ by rw [le_bot_iff.mp (show u i ≤ ⊥ from h ▸ le_iSup u i), arrowUp_bot]
+   · rw [arrowUp_of_ne_bot h]
+-    have hex : ∃ i, u i ≠ ⊥ := by
+-      by_contra hall
+-      push Not at hall
+-      exact h (iSup_eq_bot.mpr hall)
+-    rcases hex with ⟨i₀, hi₀⟩
+-    refine le_antisymm ?_ (iSup_le fun i ↦ arrowUp_le x (u i))
+-    calc x = arrowUp x (u i₀) := (arrowUp_of_ne_bot hi₀).symm
+-      _ ≤ ⨆ i, arrowUp x (u i) := le_iSup (fun i ↦ arrowUp x (u i)) i₀
++    have ⟨i₀, hi₀⟩ : ∃ i, u i ≠ ⊥ := by
++      by_contra hall; push Not at hall; exact h (iSup_eq_bot.mpr hall)
++    exact le_antisymm ((arrowUp_of_ne_bot (x := x) hi₀).symm.trans_le
++      (le_iSup (fun i ↦ arrowUp x (u i)) i₀)) (iSup_le fun i ↦ arrowUp_le x (u i))
+ 
+ /-- `Lem:ArrowComponents` (2): `(u^{↑_x}) ⊓ y = u^{↑_{x ⊓ y}}`. -/
+ theorem arrowUp_inf (u x y : H) :
+@@ -364,17 +357,12 @@
+ /-- `Lem:Basics` (2): `(Q ⊓ (R' ≫ ⊤_{BC})) ≫ S = (Q ≫ S) ⊓ (R' ≫ ⊤_{BD})`. -/
+ theorem inf_comp_top_comp {A B C D : R} (Q : A ⟶ C) (R' : A ⟶ B) (S : C ⟶ D) :
+     (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S = (Q ≫ S) ⊓ (R' ≫ (⊤ : B ⟶ D)) := by
+-  refine le_antisymm ?_ ?_
+-  · refine le_inf (comp_mono_left inf_le_left S) ?_
+-    calc (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S
+-        ≤ (R' ≫ (⊤ : B ⟶ C)) ≫ S := comp_mono_left inf_le_right S
+-      _ = R' ≫ ((⊤ : B ⟶ C) ≫ S) := Category.assoc _ _ _
+-      _ ≤ R' ≫ (⊤ : B ⟶ D) := comp_mono_right R' le_top
+-  · calc (Q ≫ S) ⊓ (R' ≫ (⊤ : B ⟶ D))
+-        ≤ (Q ⊓ ((R' ≫ (⊤ : B ⟶ D)) ≫ conv S)) ≫ S := dual_modular_law Q S _
+-      _ = (Q ⊓ (R' ≫ ((⊤ : B ⟶ D) ≫ conv S))) ≫ S := by rw [Category.assoc]
+-      _ ≤ (Q ⊓ (R' ≫ (⊤ : B ⟶ C))) ≫ S :=
+-          comp_mono_left (inf_le_inf_left Q (comp_mono_right R' le_top)) S
++  refine le_antisymm (le_inf (comp_mono_left inf_le_left S) ?_) ?_
++  · refine (comp_mono_left inf_le_right S).trans ?_
++    rw [Category.assoc]; exact comp_mono_right R' le_top
++  · refine (dual_modular_law Q S _).trans ?_
++    rw [Category.assoc]
++    exact comp_mono_left (inf_le_inf_left Q (comp_mono_right R' le_top)) S
+ 
+ /-- `Lem:Basics` (3): `(Q ≫ ⊤_{BD}) ⊓ (⊤_{AC} ≫ R') = Q ≫ ⊤_{BC} ≫ R'`. -/
+ theorem comp_top_inf_top_comp {A B C D : R} (Q : A ⟶ B) (R' : C ⟶ D) :
+@@ -432,23 +420,9 @@
+         ∀ A : R, (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) = (⊤ : unit ⟶ unit) ] := by
+   tfae_have 1 → 2 := fun h A B ↦ h A B A
+   tfae_have 2 → 3 := fun h A ↦ h unit A
+-  tfae_have 3 → 1 := by
+-    intro h A B C
+-    refine le_antisymm le_top ?_
+-    calc (⊤ : A ⟶ C)
+-        = (⊤ : A ⟶ A) ≫ (⊤ : A ⟶ C) := (top_comp_top_left A C).symm
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ (⊤ : A ⟶ C) := by
+-          rw [← top_eq_top_unit_comp hunit A A]
+-      _ = (⊤ : A ⟶ unit) ≫ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ C)) := Category.assoc _ _ _
+-      _ = (⊤ : A ⟶ unit) ≫ (((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ (⊤ : A ⟶ C)) := by
+-          rw [top_comp_top_left unit A]
+-      _ = (⊤ : A ⟶ unit) ≫ ((((⊤ : unit ⟶ B) ≫ (⊤ : B ⟶ unit)) ≫ (⊤ : unit ⟶ A)) ≫
+-            (⊤ : A ⟶ C)) := by rw [← h B]
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫
+-            (⊤ : A ⟶ C) := by simp only [Category.assoc]
+-      _ = (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C) := by
+-          rw [← top_eq_top_unit_comp hunit A B, ← top_eq_top_unit_comp hunit B A]
+-      _ ≤ (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C) := comp_mono_right (⊤ : A ⟶ B) le_top
++  tfae_have 3 → 1 := fun h A B C ↦ by
++    rw [top_eq_top_unit_comp hunit A B, top_eq_top_unit_comp hunit B C, Category.assoc,
++      ← Category.assoc (⊤ : unit ⟶ B), h B, top_comp_top_left, ← top_eq_top_unit_comp hunit A C]
+   tfae_finish
+ 
+ end Basics

@@ -4,8 +4,8 @@ domain: cs
 subfield: 形式化驗證與神經定理證明
 source: antigravity
 source_context: Colab Pro L4 實驗與本機暫存工作區 D:\Antigravity\ColabWork\lean4-compressor
-date: 2026-12-30
-status: verified-mvp
+date: 2026-12-31
+status: verified-v2
 files_uploaded: true
 ---
 
@@ -36,6 +36,37 @@ files_uploaded: true
   - 原生 Lean 4.36.0 `module` 系統常駐快照驗證池（`LeanProofWorker.lean`）：12 常駐 workers 透過 Linux CoW 僅佔 ~5.4 GiB RAM，累計完成 **6,339 次** kernel 驗證（GPU 階段平均 6.95 次/秒、批次峰值 **135.3 次/秒**）；L4 累計執行 **140.5 分鐘**（至銷毀共約 2.37 小時，低於 3.0 小時上限）。
   - 獨立驗收（[`scripts/verify_submission.sh`](scripts/verify_submission.sh)）：`all_headers_byte_identical = True`、`lake build`（`warningAsError = true`）PASS、`lake exe axioms --root Papers` PASS（僅 `["propext","Classical.choice","Quot.sound"]`）、`lake exe module-system` PASS、`lake exe runLinter` PASS、`#print axioms` PASS。
 
+## 跨領域實測（零 GPU，2026-12-30）
+
+同一套引擎（只跑 Stage 0 與 Stage 4，沒有用 GPU）套用到另外兩篇不同領域的論文。上游同為 `formal-papers-2026` @ `f9d1bd9`、Lean 4.36.0。表中數字取自各篇的 `results/final_compressed.json`。
+
+| 論文 | 領域 | 壓縮／總宣告 | 證明行數 | 證明 Token | Heartbeats |
+|---|---|---|---|---|---|
+| [`2610.35990`](results/final_compressed.json)（二次互反律，含 GPU 階段，對照用） | 數論 | 22 / 37 | 772 → 529（−31.48%） | 9,000 → 6,384（−29.07%） | 109.10M → 74.41M（−31.80%） |
+| [`2608.16777`](benchmarks/2608.16777/)（*Arrow Operations in Categories of Lattice-valued Relations*） | 範疇論 | 23 / 157 | 945 → 729（−22.86%） | 10,743 → 7,084（−34.06%） | 53.91M → 47.17M（−12.50%） |
+| [`2608.21912`](benchmarks/2608.21912/)（*The Parameterized Periodicity Lemma*） | 字串演算法 | 24 / 99 | 1,875 → 1,282（−31.63%） | 21,280 → 16,329（−23.27%） | 112.89M → 89.72M（−20.53%） |
+| **三篇合計** | | **69 / 293** | **3,592 → 2,540（−29.29%）** | **41,023 → 29,797（−27.37%）** | **275.90M → 211.30M（−23.42%）** |
+| [`2604.14157`](benchmarks/2604.14157/)（Berinde 弱壓縮映射） | 度量空間 | 未完成 | 只做完 Stage 0 | 不列入合計 | 不列入合計 |
+
+- 兩篇新論文都沒有新增輔助引理，宣告標頭逐位元組相同。
+- 節省幾乎都來自 Stage 4 結構重構：`2608.16777` 佔 Token 節省的 96.4%（3,529 / 3,659），`2608.21912` 佔 91.3%（4,520 / 4,951）。
+
+### 獨立重驗（Claude，2026-12-31）
+
+在另一個 Linux 環境，從 Google 上游重新下載原始檔，不使用本專案的 `apply_and_verify.py`，對三篇完成的論文各做一次：
+
+| 檢查 | 結果 |
+|---|---|
+| 定理敘述與定義 | 去除註解後逐條比對，三篇皆無差異 |
+| 編譯出的公開宣告名稱與型別 | 三篇的原版與壓縮版雜湊值皆相同 |
+| `lake build`（`warningAsError = true`） | 三篇的原版與壓縮版皆通過 |
+| 公理 | 只有 `propext`、`Classical.choice`、`Quot.sound` |
+| 合併 patch 套到乾淨上游 | 兩篇新論文套用後與 `compressed/` 逐位元組相同 |
+| Heartbeats | `2610.35990` 112.1M → 77.6M；`2608.16777` 79.4M → 73.2M；`2608.21912` 127.7M → 104.6M |
+
+- **Heartbeats 的算法不同**：重驗用 `#count_heartbeats in` 量整個宣告，把敘述、定義與 instance 也算進去，所以分母較大、百分比較小（−30.8%、−7.8%、−18.0%）。省下的絕對量與上表相近。對外引用百分比時請註明算法。
+- **重驗範圍**：編譯用只含 Mathlib 的精簡專案，沒有重跑上游的 `lake exe axioms`、`module-system`、`runLinter`。這三項的結果見各篇的 `independent_audit.json`。
+
 ## 檔案對照（原工作區 → 本 repo）
 原工作區：`D:\Antigravity\ColabWork\lean4-compressor`（未納入 `.lake/`、`upstream_ref/`、原始 `.log` 檔與模型權重）
 
@@ -48,10 +79,12 @@ files_uploaded: true
 | `src/stage0_deterministic.py`, `benchmark_models.py`, `stage1_2_gpu_prover.py`, `stage2_subgoal_feedback.py`, `stage3_style_wrap.py`, `stage4_flagship_refactor.py` | [`src/`](src/) | Stage 0 確定性壓縮、L4 三模型評測、Engine v2 動態分流與檢索增強 Stage 1–2、Stage 3 排版閘門、Stage 4 Top-6 零 GPU 結構重構 |
 | `src/apply_and_verify.py`, `generate_report.py` | [`src/`](src/) | Stage 3 獨立套用／編譯／公理稽核引擎與四層審計報表產生器 |
 | `scripts/colab_l4_bootstrap.sh`, `verify_submission.sh` | [`scripts/`](scripts/) | Colab Pro L4 一鍵部署腳本（含 4 秒 PaperLib 稀疏預種）與獨立驗收腳本 |
-| `tests/test_metrics.py` | [`tests/test_metrics.py`](tests/test_metrics.py) | 詞法分析、宣告切分、防作弊、帕累托裁判、v2 動態分流／風格閘門／引理檢索／輔助引理淨計帳單元測試（9/9 通過） |
+| `tests/test_metrics.py` | [`tests/test_metrics.py`](tests/test_metrics.py) | 詞法分析、宣告切分、防作弊、帕累托裁判、v2 動態分流／風格閘門／引理檢索／輔助引理淨計帳單元測試（12/12 通過） |
 | `patches/*.patch`（4 個） | [`patches/`](patches/) | 合併與分檔 unified diff patch（可套用於上游 clean checkout） |
 | `compressed/*.lean`（3 個） | [`compressed/`](compressed/) | 壓縮後完整 `.lean` 檔案（完整保留上游原作者版權與 CC-BY-4.0 / Apache-2.0 標頭） |
 | `results/*.json`（8 個） | [`results/`](results/) | Stage 0 基線／壓縮結果、Pass 1 與最終結果、3 模型評測數據、Stage 3 獨立稽核證據 |
+| —（本 repo 新增） | [`src/stage4_apply.py`](src/stage4_apply.py) | 通用版 Stage 4：讀取各論文的重構候選並逐條驗證 |
+| —（本 repo 新增） | [`benchmarks/`](benchmarks/) | 其他論文的實測，每篇一個資料夾（上游資訊、壓縮後 `.lean`、patch、結果與稽核 JSON、該篇的 `stage4_refactor.py`） |
 
 ## 怎麼重現
 
@@ -60,7 +93,7 @@ files_uploaded: true
 # 步驟 A：建立乾淨上游稀疏檢出與預編譯快取（約 2–5 分鐘）
 WORK_ROOT="$(pwd)" REPO_DIR="/tmp/fp2026" bash scripts/colab_l4_bootstrap.sh
 
-# 步驟 B：重跑單元測試（預期 Ran 5 tests ... OK）
+# 步驟 B：重跑單元測試（預期 Ran 12 tests ... OK）
 PYTHONPATH=src python3 tests/test_metrics.py
 
 # 步驟 C：從乾淨上游重跑完整 Stage 3 獨立驗證（套用 → 標頭比對 → lake build → axioms → module-system → runLinter → #print axioms）
@@ -102,13 +135,34 @@ PYTHONPATH=src python3 -u src/stage3_style_wrap.py \
 bash scripts/verify_submission.sh /content/fp2026/arxiv/2610.35990 results/final_compressed.json results/independent_audit.json
 ```
 
+### 3. 重驗 `benchmarks/` 的論文
+```bash
+# 以 2608.16777 為例；2608.21912 把編號換掉即可
+ENGINE="$(pwd)"
+git clone --filter=blob:none --sparse https://github.com/google-deepmind/formal-papers-2026 /tmp/fp2026-bench
+cd /tmp/fp2026-bench
+git sparse-checkout set arxiv/2608.16777
+git checkout f9d1bd914e884d4f49573abc7aa3f2ba82fec413
+cd arxiv/2608.16777
+lake exe cache get
+patch -p1 < "$ENGINE/benchmarks/2608.16777/patches/arxiv_2608_16777_compressed.patch"
+lake build
+```
+> 以上是上游套件的標準流程，獨立重驗時沒有逐行執行：重驗確認了 patch 可套用到乾淨上游，編譯則在精簡專案完成。
+>
+> **不要**直接用 `scripts/verify_submission.sh` 驗這些論文：它的 patch 與 `compressed/` 輸出路徑寫死在專案根目錄，會跟 `2610.35990` 的檔案混在一起。要用原稽核器，請直接呼叫 `src/apply_and_verify.py` 並自行指定 `--patch-dir`、`--compressed-dir`、`--audit-json`。
+
 ## 矛盾 / 待驗證
+- **`2608.21912` 的基線有兩個版本**：`stage0_baseline.json` 是 1,884 行／21,365 Token，`final_compressed.json` 是 1,875 行／21,280 Token。差別只在 `theorem_tightness_parametric`：舊版切分把敘述裡的 `let … :=` 誤算成證明，`metrics.py` 已修正。上表採用修正後的數字。
+- **單條 Heartbeats 會受檔案內順序影響**：重驗時 `paramEquiv_refl`（69 → 93，單位千）與 `antiDiagReflect_apply_of_ne_zero`（133 → 171）看似變慢，但前者根本沒被改過，後者換回原證明後數字不變。這是同檔其他宣告改動後，啟動成本分攤到別條造成的，不是壓縮造成的退步。
 - **全檔 Linter 與單宣告驗證器差異**：`LeanProofWorker.lean` 單宣告 elaboration 會在內部攔截語意／型別／公理／警告，但 `linter.style.longLine`（於 EOI 觸發）與部分 `linter.unusedSimpArgs` 僅於全檔 `lake build` 觸發；目前由 Stage 3 `stage3_style_wrap.py` 與完整 `lake build` 嚴格把關，未來可直接在 `LeanProofWorker.lean` 內部補上行寬檢查與 top-level command linter pass 以進一步省去事後回捲。
 - **14B 單次重證對超長代數證明的極限**：對於 45–78 行跨區塊重構型證明（如 `legendreSym_congr_detV_pow`、`sign_antiDiagReflect`、`det_vandermondeRoots_sq`、`int_cast_mem_ideal_span_iff_dvd`、`law_of_quadratic_reciprocity`），14B 量化模型只能靠局部子目標回饋收割 1.6%–3.3% 壓縮量，需更高推理能力旗艦模型單點重構（候選清單見 [`COMPRESSION_REPORT.md`](COMPRESSION_REPORT.md) §5）。
-- **分支尚未合併至 `main` 或推送遠端**：依任務合約停留在本地分支 `feat/lean4-gpu-compressor-mvp`，等待使用者確認後再執行 merge / push。
+- **（已解決）分支尚未合併至 `main` 或推送遠端**：`feat/lean4-gpu-compressor-mvp` 已於 2026-12-30 合併進 `main`。
 
 ## 下一步
 - [x] Phase 1：完成 Stage 0–3 流水線開發、L4 實戰壓縮、Stage 3 獨立驗證與 L4 Runtime 銷毀確認
 - [x] Phase 2：完成零 GPU Stage 4 Top-6 長定理結構重構（全篇 Token −29.07%、Heartbeats −31.80%）與引擎 v2 瘦身升級（9/9 單元測試通過、`verify_submission.sh` 全項 PASS、`colab_list_runtimes == {}`）
-- [ ] 待使用者審核後決定是否合併進 `main` 或推送遠端
+- [x] 待使用者審核後決定是否合併進 `main` 或推送遠端（2026-12-30 已合併）
+- [x] 跨領域零 GPU 實測：`2608.16777`、`2608.21912` 完成並通過獨立重驗
+- [ ] `2604.14157`：補完 Engine v2 GPU 實測、Stage 4 與獨立驗收
 - [ ] 以 Engine v2 在下一篇大型 `formal-papers-2026` 論文上進行 L4 單位算力產出實測

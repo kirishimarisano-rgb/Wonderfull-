@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 FORBIDDEN_TOKENS = {
     "sorry",
@@ -219,6 +220,10 @@ def split_decl_header_proof(decl_src: str) -> Tuple[str, str]:
             brace = max(0, brace - 1)
             i += 1
         elif ch == ":" and nxt == "=" and paren == 0 and brack == 0 and brace == 0:
+            # Skip `let ... := ...` bindings appearing inside a theorem's type signature
+            if re.search(r"(?:^|\n|;)\s*(?:let|set)\b[^\n;]*$", decl_src[:i]):
+                i += 2
+                continue
             return decl_src[: i + 2], decl_src[i + 2 :]
         else:
             i += 1
@@ -254,19 +259,31 @@ def check_mathlib_style(full_decl_code: str, max_line_len: int = 100) -> Optiona
     """
     Built-in v2 pre-acceptance style & `mathlibStandardSet` linter gate.
     Catches file-level / style issues BEFORE kernel verification or Pareto scoring:
-    1. `linter.style.longLine`: every line <= `max_line_len` (default 100 chars).
-    2. Trailing whitespace.
+    1. `linter.style.longLine`: every proof line (including the `:=` line) <= `max_line_len` (default 100 chars).
+       Lines strictly inside the immutable upstream header are skipped so valid compressions
+       aren't rejected over upstream header lines.
+    2. Trailing whitespace in proof lines.
     3. Common `linter.unusedSimpArgs` / syntax traps (`iff_true` inside `simp [...]`, empty `;`).
     4. Non-terminal bare `simp` (heuristic guard for `linter.flexible`).
     """
-    line_err = check_max_line_length(full_decl_code, max_len=max_line_len)
-    if line_err is not None:
-        return line_err
-    stripped = strip_lean_comments(full_decl_code)
-    lines = stripped.splitlines()
-    for idx, raw_line in enumerate(full_decl_code.splitlines(), 1):
+    try:
+        header, proof = split_decl_header_proof(full_decl_code)
+        hdr_prefix_lines = max(0, header.count("\n"))
+    except ValueError:
+        hdr_prefix_lines = 0
+        proof = full_decl_code
+
+    raw_lines = full_decl_code.splitlines()
+    for idx, raw_line in enumerate(raw_lines, 1):
+        if idx <= hdr_prefix_lines:
+            continue
+        if len(raw_line) > max_line_len:
+            return f"Line {idx} exceeds {max_line_len}-character Mathlib limit ({len(raw_line)} chars)"
         if raw_line.endswith(" ") or raw_line.endswith("\t"):
             return f"Line {idx} has trailing whitespace"
+
+    stripped = strip_lean_comments(proof)
+    lines = stripped.splitlines()
     for idx, line in enumerate(lines, 1):
         if re.search(r"\bsimp\s*\[[^\]]*\biff_true\b", line):
             return f"Line {idx}: redundant `iff_true` inside `simp [...]` (`linter.unusedSimpArgs`)"
@@ -348,6 +365,46 @@ def compute_net_accounting(
         "net_token_reduction_pct": round(-100.0 * net_tokens_delta / max(1, base_tokens), 2),
         "strict_net_improvement": strict_net_improvement,
     }
+
+
+def discover_paper_files(paper_dir: str) -> List[Tuple[str, str]]:
+    """
+    Auto-discover all Lean modules under `<paper_dir>/Papers/**/*.lean` and return
+    `[(rel_posix_path, module_name), ...]` in topological import order (dependencies first).
+    """
+    papers_root = os.path.join(paper_dir, "Papers")
+    if not os.path.isdir(papers_root):
+        raise FileNotFoundError(f"Expected `Papers/` directory under {paper_dir}")
+
+    mod_to_rel: dict[str, str] = {}
+    deps: dict[str, set[str]] = {}
+    for root, _, files in os.walk(papers_root):
+        for fn in sorted(files):
+            if not fn.endswith(".lean"):
+                continue
+            abs_p = os.path.join(root, fn)
+            rel_p = os.path.relpath(abs_p, paper_dir).replace("\\", "/")
+            mod = rel_p[: -len(".lean")].replace("/", ".")
+            mod_to_rel[mod] = rel_p
+            deps[mod] = set()
+            with open(abs_p, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    m = re.match(r"^(?:public\s+)?import\s+(Papers\.[A-Za-z0-9_.]+)", line.strip())
+                    if m:
+                        deps[mod].add(m.group(1))
+
+    # Topological sort (Kahn's algorithm, alphabetical tie-break)
+    ordered: List[str] = []
+    remaining = set(mod_to_rel.keys())
+    while remaining:
+        ready = sorted(m for m in remaining if not (deps[m] & remaining))
+        if not ready:
+            # Fallback alphabetical if any cycle/unusual import
+            ready = sorted(remaining)
+        for m in ready:
+            ordered.append(m)
+            remaining.remove(m)
+    return [(mod_to_rel[m], m) for m in ordered]
 
 
 @dataclass

@@ -1,0 +1,1013 @@
+--- a/Papers/arxiv_2608_21912/Periodicity.lean
++++ b/Papers/arxiv_2608_21912/Periodicity.lean
+@@ -65,8 +65,7 @@
+ private def bitMul (u : ℕ) (κ : Bool) : Bool :=
+   decide (u % 2 = 1) && κ
+ 
+-private theorem bitMul_zero (κ : Bool) : bitMul 0 κ = false := by
+-  simp [bitMul]
++private theorem bitMul_zero (κ : Bool) : bitMul 0 κ = false := rfl
+ 
+ private theorem bitMul_add (u v : ℕ) (κ : Bool) :
+     bitMul (u + v) κ = xor (bitMul u κ) (bitMul v κ) := by
+@@ -125,7 +124,6 @@
+     have hidx : t + (k + 1) = t + k + 1 := by omega
+     rw [show w[t + (k + 1)]'ht = w[t + k + 1]'(by omega) by simp [hidx], hstep, hprev,
+       Bool.xor_assoc]
+-    congr 1
+     have h1 : bitMul 1 κ = κ := by simp [bitMul]
+     rw [bitMul_add, h1]
+ 
+@@ -133,8 +131,7 @@
+     (h1 : xor a c = xor b d) (h2 : xor c d = k) : b = xor a k := by
+   cases a <;> cases b <;> cases c <;> cases d <;> cases k <;> simp_all
+ 
+-private theorem xor_cancel_left (a b c : Bool) (h : xor a b = xor a c) : b = c := by
+-  cases a <;> cases b <;> cases c <;> simp_all
++private theorem xor_cancel_left (a b c : Bool) (h : xor a b = xor a c) : b = c := by simp_all
+ 
+ private theorem xor_shift_period (a c d : Bool) :
+     xor (xor a c) (xor d c) = xor a d := by
+@@ -148,12 +145,6 @@
+   obtain ⟨g, hg⟩ := hq.exists_perm
+   obtain ⟨αb, hα⟩ := perm_bool_eq_xorPerm f
+   obtain ⟨βb, hβ⟩ := perm_bool_eq_xorPerm g
+-  have hf_shift : ∀ (i : ℕ) (hi : i + p < s.length), s[i + p]'hi = xor (s[i]'(by omega)) αb := by
+-    intro i hi
+-    rw [← hα, fact_paramPeriod_getElem hf (by omega)]
+-  have hg_shift : ∀ (i : ℕ) (hi : i + q < s.length), s[i + q]'hi = xor (s[i]'(by omega)) βb := by
+-    intro i hi
+-    rw [← hβ, fact_paramPeriod_getElem hg (by omega)]
+   set n := s.length
+   set d := Nat.gcd p q
+   set a := p / d
+@@ -164,93 +155,46 @@
+   have hpa : a * d = p := Nat.div_mul_cancel (Nat.gcd_dvd_left p q)
+   have hqb : b * d = q := Nat.div_mul_cancel (Nat.gcd_dvd_right p q)
+   have hd_le_p : d ≤ p := Nat.gcd_le_left q hp_pos
+-  have hd_le_q : d ≤ q := Nat.gcd_le_right p hq_pos
+   have ha_pos : 1 ≤ a := Nat.div_pos hd_le_p hd_pos
+-  have hb_pos : 1 ≤ b := Nat.div_pos hd_le_q hd_pos
++  have hb_pos : 1 ≤ b := Nat.div_pos (Nat.gcd_le_right p hq_pos) hd_pos
+   have hab_cop : Nat.gcd a b = 1 := coprime_div_gcd_div_gcd hp_pos
+-  have hn_pos : 1 ≤ n := by
+-    have := hf.le_length
+-    omega
+   have hn_bound : (a + b - 1) * d + 1 ≤ n := by
+-    have heq : (a + b - 1) * d = p + q - d := by
+-      have h1 : (a + b - 1) * d + d = (a + b) * d := by
+-        rw [← Nat.succ_mul]
+-        congr 1
+-        omega
+-      have h2 : (a + b) * d = p + q := by
+-        rw [Nat.add_mul, hpa, hqb]
+-      omega
++    have h1 : (a + b - 1) * d + d = (a + b) * d := by rw [← Nat.succ_mul]; congr 1; omega
++    have h2 : (a + b) * d = p + q := by rw [Nat.add_mul, hpa, hqb]
+     omega
+   let m : ℕ → ℕ := fun r ↦ (n - 1 - r) / d + 1
+-  have hm_ge : ∀ r < d, a + b - 1 ≤ m r := by
+-    intro r hr
+-    have hdiv : a + b - 2 ≤ (n - 1 - r) / d := by
+-      rw [Nat.le_div_iff_mul_le hd_pos]
+-      have hmul : (a + b - 2) * d + d = (a + b - 1) * d := by
+-        rw [← Nat.succ_mul]
+-        congr 1
+-        omega
+-      omega
+-    dsimp only [m]
+-    omega
++  have hm_ge : ∀ r < d, a + b - 1 ≤ m r := fun r hr ↦ by
++    have hmul : (a + b - 2) * d + d = (a + b - 1) * d := by rw [← Nat.succ_mul]; congr 1; omega
++    have : a + b - 2 ≤ (n - 1 - r) / d := (Nat.le_div_iff_mul_le hd_pos).2 (by omega)
++    dsimp only [m]; omega
+   have hm0_ge : a + b ≤ m 0 := by
+-    have hdiv : a + b - 1 ≤ (n - 1 - 0) / d := by
+-      rw [Nat.le_div_iff_mul_le hd_pos]
+-      omega
+-    dsimp only [m]
+-    omega
+-  have hidx_lt : ∀ r < d, ∀ t < m r, r + t * d < n := by
+-    intro r hr t ht
+-    have hle : t ≤ (n - 1 - r) / d := by dsimp only [m] at ht; omega
+-    have hmul : t * d ≤ n - 1 - r := (Nat.le_div_iff_mul_le hd_pos).1 hle
+-    have hr_le : r ≤ n - 1 := by
+-      have := hf.le_length
+-      omega
+-    omega
++    have : a + b - 1 ≤ (n - 1 - 0) / d := (Nat.le_div_iff_mul_le hd_pos).2 (by omega)
++    dsimp only [m]; omega
++  have hidx_lt : ∀ r < d, ∀ t < m r, r + t * d < n := fun r hr t ht ↦ by
++    have hmul :=
++      (Nat.le_div_iff_mul_le hd_pos).1 (show t ≤ (n - 1 - r) / d by dsimp only [m] at ht; omega)
++    have := hf.le_length; omega
+   let sr : ℕ → List Bool := fun r ↦
+-    List.ofFn fun t : Fin (m r) ↦
+-      if h : r + t.1 * d < n then s[r + t.1 * d]'h else false
+-  have hsr_len : ∀ r, (sr r).length = m r := fun r ↦ by
+-    simp only [sr, List.length_ofFn]
++    List.ofFn fun t : Fin (m r) ↦ if h : r + t.1 * d < n then s[r + t.1 * d]'h else false
++  have hsr_len : ∀ r, (sr r).length = m r := fun r ↦ by simp only [sr, List.length_ofFn]
+   have hsr_get : ∀ r (hr : r < d) (t : ℕ) (ht : t < m r),
+       (sr r)[t]'(by rw [hsr_len]; exact ht) = s[r + t * d]'(hidx_lt r hr t ht) := fun r hr t ht ↦ by
+     simp only [sr, List.getElem_ofFn, dite_eq_left (hidx_lt r hr t ht)]
+-  have hsr_a : ∀ r < d, IsParamPeriodWith (sr r) (xorPerm αb) a := by
+-    intro r hr
+-    rw [isParamPeriodWith_iff_getElem]
+-    have hmr : a + b - 1 ≤ m r := hm_ge r hr
+-    refine ⟨ha_pos, by rw [hsr_len]; omega, fun t ht ↦ ?_⟩
++  have hsr_per : ∀ {k per : ℕ} {γ : Bool} {fp : Equiv.Perm Bool},
++      1 ≤ k → k ≤ a + b - 1 → k * d = per → IsParamPeriodWith s fp per →
++      (∀ x, fp x = xor x γ) → ∀ r < d, IsParamPeriodWith (sr r) (xorPerm γ) k := by
++    intro k per γ fp hk1 hkle hkd hfp hγ r hr
++    have hmr := hm_ge r hr
++    refine isParamPeriodWith_iff_getElem.2 ⟨hk1, by rw [hsr_len]; omega, fun t ht ↦ ?_⟩
+     rw [hsr_len] at ht
+-    rw [hsr_get r hr t (by omega), hsr_get r hr (t + a) ht]
+-    have hadd : r + (t + a) * d = (r + t * d) + p := by
+-      rw [Nat.add_mul, hpa]
+-      omega
+-    have hltp : (r + t * d) + p < n := by
+-      rw [← hadd]
+-      exact hidx_lt r hr (t + a) ht
+-    have hsh := hf_shift (r + t * d) hltp
+-    change xor (s[r + t * d]'_) αb = s[r + (t + a) * d]'_
+-    rw [← hsh]
+-    congr 1
+-    exact hadd.symm
+-  have hsr_b : ∀ r < d, IsParamPeriodWith (sr r) (xorPerm βb) b := by
+-    intro r hr
+-    rw [isParamPeriodWith_iff_getElem]
+-    have hmr : a + b - 1 ≤ m r := hm_ge r hr
+-    refine ⟨hb_pos, by rw [hsr_len]; omega, fun t ht ↦ ?_⟩
+-    rw [hsr_len] at ht
+-    rw [hsr_get r hr t (by omega), hsr_get r hr (t + b) ht]
+-    have hadd : r + (t + b) * d = (r + t * d) + q := by
+-      rw [Nat.add_mul, hqb]
+-      omega
+-    have hltq : (r + t * d) + q < n := by
+-      rw [← hadd]
+-      exact hidx_lt r hr (t + b) ht
+-    have hsh := hg_shift (r + t * d) hltq
+-    change xor (s[r + t * d]'_) βb = s[r + (t + b) * d]'_
+-    rw [← hsh]
+-    congr 1
+-    exact hadd.symm
++    rw [hsr_get r hr t (by omega), hsr_get r hr (t + k) ht]
++    have hadd : r + (t + k) * d = (r + t * d) + per := by rw [Nat.add_mul, hkd]; omega
++    have hltp : (r + t * d) + per < n := hadd ▸ hidx_lt r hr (t + k) ht
++    have hsh : xor (s[r + t * d]'(by omega)) γ = s[(r + t * d) + per]'hltp := by
++      rw [← hγ, fact_paramPeriod_getElem hfp (by omega)]
++    exact hsh.trans (by congr 1; exact hadd.symm)
++  have hsr_a := hsr_per ha_pos (by omega) hpa hf hα
++  have hsr_b := hsr_per hb_pos (by omega) hqb hg hβ
+   have hs0_one : IsParamPeriod (sr 0) 1 := by
+     rw [← hab_cop]
+     exact lemma_prev_p_perlem1 (hsr_a 0 hd_pos) (hsr_b 0 hd_pos)
+@@ -258,89 +202,59 @@
+   obtain ⟨h0, hh0⟩ := hs0_one.exists_perm
+   obtain ⟨κ, hκ⟩ := perm_bool_eq_xorPerm h0
+   have hs0_step : ∀ (t : ℕ) (ht : t + 1 < (sr 0).length),
+-      (sr 0)[t + 1]'ht = xor ((sr 0)[t]'(by omega)) κ := by
+-    intro t ht
++      (sr 0)[t + 1]'ht = xor ((sr 0)[t]'(by omega)) κ := fun t ht ↦ by
+     rw [← hκ, fact_paramPeriod_getElem hh0 (by omega)]
+-  have hα_eq : αb = bitMul a κ := by
+-    have ha_lt : 0 + a < (sr 0).length := by rw [hsr_len]; omega
+-    have h1 := isParamPeriodWith_xorPerm_iterate hs0_step a 0 ha_lt
+-    have h2 : (sr 0)[0 + a]'ha_lt = xor ((sr 0)[0]'(by omega)) αb :=
+-      (fact_paramPeriod_getElem (hsr_a 0 hd_pos) (i := 0) (by rw [hsr_len]; omega)).symm
++  have hbit : ∀ {k : ℕ} {γ : Bool}, k < m 0 → IsParamPeriodWith (sr 0) (xorPerm γ) k →
++      γ = bitMul k κ := fun {k γ} hk hper ↦ by
++    have hk' : 0 + k < (sr 0).length := by rw [hsr_len]; omega
++    have h1 := isParamPeriodWith_xorPerm_iterate hs0_step k 0 hk'
++    have h2 : (sr 0)[0 + k]'hk' = xor ((sr 0)[0]'(by omega)) γ :=
++      (fact_paramPeriod_getElem hper (i := 0) (by rw [hsr_len]; omega)).symm
+     exact xor_cancel_left _ _ _ (h2.symm.trans h1)
+-  have hβ_eq : βb = bitMul b κ := by
+-    have hb_lt : 0 + b < (sr 0).length := by rw [hsr_len]; omega
+-    have h1 := isParamPeriodWith_xorPerm_iterate hs0_step b 0 hb_lt
+-    have h2 : (sr 0)[0 + b]'hb_lt = xor ((sr 0)[0]'(by omega)) βb :=
+-      (fact_paramPeriod_getElem (hsr_b 0 hd_pos) (i := 0) (by rw [hsr_len]; omega)).symm
+-    exact xor_cancel_left _ _ _ (h2.symm.trans h1)
++  have hα_eq : αb = bitMul a κ := hbit (by omega) (hsr_a 0 hd_pos)
++  have hβ_eq : βb = bitMul b κ := hbit (by omega) (hsr_b 0 hd_pos)
+   have hsr_step : ∀ r < d, ∀ (t : ℕ) (ht : t + 1 < m r),
+       (sr r)[t + 1]'(by rw [hsr_len]; exact ht) =
+         xor ((sr r)[t]'(by rw [hsr_len]; omega)) κ := by
+     intro r hr
+     let vr : List Bool :=
+-      List.ofFn fun t : Fin (m r) ↦
+-        xor ((sr r)[t.1]'(by rw [hsr_len]; exact t.2)) (bitMul t.1 κ)
++      List.ofFn fun t : Fin (m r) ↦ xor ((sr r)[t.1]'(by rw [hsr_len]; exact t.2)) (bitMul t.1 κ)
+     have hvr_len : vr.length = m r := by simp only [vr, List.length_ofFn]
+     have hvr_get : ∀ (t : ℕ) (ht : t < m r),
+         vr[t]'(by rw [hvr_len]; exact ht) =
+           xor ((sr r)[t]'(by rw [hsr_len]; exact ht)) (bitMul t κ) := fun t ht ↦ by
+       simp only [vr, List.getElem_ofFn]
+-    have hmr : a + b - 1 ≤ m r := hm_ge r hr
+-    have hvr_a : IsPeriod vr a := by
+-      rw [isPeriod_iff_getElem]
+-      refine ⟨ha_pos, by rw [hvr_len]; omega, fun t ht ↦ ?_⟩
++    have hmr := hm_ge r hr
++    have hvr_per : ∀ {k : ℕ} {γ : Bool}, 1 ≤ k → k ≤ m r → γ = bitMul k κ →
++        IsParamPeriodWith (sr r) (xorPerm γ) k → IsPeriod vr k := by
++      intro k γ hk1 hkm hγ hper
++      refine isPeriod_iff_getElem.2 ⟨hk1, by rw [hvr_len]; exact hkm, fun t ht ↦ ?_⟩
+       rw [hvr_len] at ht
+-      rw [hvr_get t (by omega), hvr_get (t + a) ht]
+-      have hstep : (sr r)[t + a]'(by rw [hsr_len]; exact ht) =
+-          xor ((sr r)[t]'(by rw [hsr_len]; omega)) αb :=
+-        (fact_paramPeriod_getElem (hsr_a r hr) (i := t) (by rw [hsr_len]; omega)).symm
+-      rw [hstep, hα_eq, bitMul_add]
+-      exact (xor_shift_period _ _ _).symm
+-    have hvr_b : IsPeriod vr b := by
+-      rw [isPeriod_iff_getElem]
+-      refine ⟨hb_pos, by rw [hvr_len]; omega, fun t ht ↦ ?_⟩
+-      rw [hvr_len] at ht
+-      rw [hvr_get t (by omega), hvr_get (t + b) ht]
+-      have hstep : (sr r)[t + b]'(by rw [hsr_len]; exact ht) =
+-          xor ((sr r)[t]'(by rw [hsr_len]; omega)) βb :=
+-        (fact_paramPeriod_getElem (hsr_b r hr) (i := t) (by rw [hsr_len]; omega)).symm
+-      rw [hstep, hβ_eq, bitMul_add]
+-      exact (xor_shift_period _ _ _).symm
++      rw [hvr_get t (by omega), hvr_get (t + k) ht]
++      have hstep : (sr r)[t + k]'(by rw [hsr_len]; exact ht) =
++          xor ((sr r)[t]'(by rw [hsr_len]; omega)) γ :=
++        (fact_paramPeriod_getElem hper (i := t) (by rw [hsr_len]; omega)).symm
++      rw [hstep, hγ, bitMul_add]; exact (xor_shift_period _ _ _).symm
+     have hvr_1 : IsPeriod vr 1 := by
+       rw [← hab_cop]
+-      exact lemma_periodicity hvr_a hvr_b (by rw [hvr_len, hab_cop]; exact hmr)
++      exact lemma_periodicity (hvr_per ha_pos (by omega) hα_eq (hsr_a r hr))
++        (hvr_per hb_pos (by omega) hβ_eq (hsr_b r hr)) (by rw [hvr_len, hab_cop]; exact hmr)
+     intro t ht
+-    have hveq : vr[t]'(by rw [hvr_len]; omega) = vr[t + 1]'(by rw [hvr_len]; exact ht) :=
+-      (isPeriod_iff_getElem.1 hvr_1).2.2 t (by rw [hvr_len]; exact ht)
++    have hveq := (isPeriod_iff_getElem.1 hvr_1).2.2 t (by rw [hvr_len]; exact ht)
+     rw [hvr_get t (by omega), hvr_get (t + 1) ht] at hveq
+     exact xor_eq_of_xor_eq _ _ _ _ κ hveq (bitMul_xor_succ t κ)
+   refine isParamPeriod_iff.2
+-    ⟨xorPerm κ, isParamPeriodWith_iff_getElem.2 ⟨hd_pos, hd_le_p.trans hf.le_length, ?_⟩⟩
+-  intro i hi
+-  set r := i % d
+-  set t := i / d
++    ⟨xorPerm κ, isParamPeriodWith_iff_getElem.2 ⟨hd_pos, hd_le_p.trans hf.le_length, fun i hi ↦ ?_⟩⟩
++  set r := i % d; set t := i / d
+   have hr : r < d := Nat.mod_lt i hd_pos
+-  have hir : r + t * d = i := by
+-    have := Nat.mod_add_div i d
+-    rw [Nat.mul_comm] at this
+-    exact this
+-  have hird : r + (t + 1) * d = i + d := by
+-    rw [Nat.succ_mul]
+-    omega
++  have hir : r + t * d = i := by rw [Nat.mul_comm]; exact Nat.mod_add_div i d
++  have hird : r + (t + 1) * d = i + d := by rw [Nat.succ_mul]; omega
+   have ht1_lt : t + 1 < m r := by
+-    dsimp only [m]
+-    have hle : t + 1 ≤ (n - 1 - r) / d := by
+-      rw [Nat.le_div_iff_mul_le hd_pos]
+-      omega
+-    omega
++    have := (Nat.le_div_iff_mul_le hd_pos).2 (show (t + 1) * d ≤ n - 1 - r by omega)
++    dsimp only [m]; omega
+   have hstep := hsr_step r hr t ht1_lt
+   rw [hsr_get r hr (t + 1) ht1_lt, hsr_get r hr t (by omega)] at hstep
+-  have hs1 : s[r + t * d]'(hidx_lt r hr t (by omega)) = s[i]'(by omega) := by
+-    congr 1
+-  have hs2 : s[r + (t + 1) * d]'(hidx_lt r hr (t + 1) ht1_lt) = s[i + d]'hi := by
+-    congr 1
+-  rw [hs1, hs2] at hstep
+-  exact hstep.symm
++  simpa [xorPerm, hir, hird] using hstep.symm
+ 
+ /-- **Theorem 1 (binary case, Section 3.1)**:
+ if `s` contains exactly `2` distinct letters, `p ∥ s`, `q ∥ s`, and
+@@ -351,42 +265,28 @@
+     (hlen : p + q - Nat.gcd p q + 1 ≤ s.length) :
+     IsParamPeriod s (Nat.gcd p q) := by
+   have : Finite (stringAlphabet s) := (finite_stringAlphabet s).to_subtype
+-  have hcard : Nat.card (stringAlphabet s) = Nat.card Bool := by
+-    simpa [Set.ncard_def, Nat.card_coe_set_eq] using hσ
+-  obtain ⟨e⟩ := Finite.card_eq.1 hcard
++  obtain ⟨e⟩ := Finite.card_eq.1 (show Nat.card (stringAlphabet s) = Nat.card Bool by
++    simpa [Set.ncard_def, Nat.card_coe_set_eq] using hσ)
+   let sb : List Bool :=
+     List.ofFn fun i : Fin s.length ↦ e ⟨s[i.1]'i.2, getElem_mem_stringAlphabet i.2⟩
+   have hsb_len : sb.length = s.length := by simp [sb]
+-  have hsb_get : ∀ (i : ℕ) (hi : i < s.length),
+-      sb[i]'(by rw [hsb_len]; exact hi) =
+-        e ⟨s[i]'hi, getElem_mem_stringAlphabet hi⟩ := fun i hi ↦ by
+-    simp [sb]
+-  have transport : ∀ r, IsParamPeriod s r → IsParamPeriod sb r := by
+-    intro r hr
++  have transport : ∀ r, IsParamPeriod s r → IsParamPeriod sb r := fun r hr ↦ by
+     obtain ⟨f₀, hf₀, _⟩ := fact_restrict_alphabet hr
+-    let fb : Equiv.Perm Bool := e.symm.trans (f₀.trans e)
+-    refine isParamPeriod_iff.2 ⟨fb, isParamPeriodWith_iff_getElem.2
+-      ⟨hr.pos, by rw [hsb_len]; exact hr.le_length, fun i hi ↦ ?_⟩⟩
++    refine isParamPeriod_iff.2 ⟨e.symm.trans (f₀.trans e),
++      isParamPeriodWith_iff_getElem.2 ⟨hr.pos, hsb_len.symm ▸ hr.le_length, fun i hi ↦ ?_⟩⟩
+     rw [hsb_len] at hi
+-    rw [hsb_get i (by omega), hsb_get (i + r) hi]
+-    have hval : f₀ ⟨s[i]'(by omega), getElem_mem_stringAlphabet (by omega)⟩ =
+-        ⟨s[i + r]'hi, getElem_mem_stringAlphabet hi⟩ := by
+-      ext
+-      exact hf₀ i hi
+-    simp [fb, hval]
+-  have hd_sb : IsParamPeriod sb (Nat.gcd p q) :=
+-    binary_periodicity_bool (transport p hp) (transport q hq) (by rw [hsb_len]; exact hlen)
+-  obtain ⟨hb, hhb⟩ := hd_sb.exists_perm
++    simp only [sb, List.getElem_ofFn, Equiv.trans_apply, Equiv.symm_apply_apply]
++    congr 1; exact Subtype.ext (hf₀ i hi)
++  obtain ⟨hb, hhb⟩ := (binary_periodicity_bool (transport p hp) (transport q hq)
++    (hsb_len.symm ▸ hlen)).exists_perm
+   let h₀ : Equiv.Perm (stringAlphabet s) := e.trans (hb.trans e.symm)
+   refine isParamPeriod_iff.2 ⟨combinePerm (stringAlphabet s) h₀ 1,
+-    isParamPeriodWith_iff_getElem.2 ⟨hhb.pos, by rw [← hsb_len]; exact hhb.le_length, ?_⟩⟩
+-  intro i hi
++    isParamPeriodWith_iff_getElem.2 ⟨hhb.pos, hsb_len ▸ hhb.le_length, fun i hi ↦ ?_⟩⟩
+   rw [combinePerm_apply_of_mem h₀ 1 (getElem_mem_stringAlphabet (by omega))]
+   have hstep := fact_paramPeriod_getElem hhb (i := i) (by rw [hsb_len]; omega)
+-  rw [hsb_get i (by omega), hsb_get (i + Nat.gcd p q) hi] at hstep
++  simp only [sb, List.getElem_ofFn] at hstep
+   have heq : h₀ ⟨s[i]'(by omega), getElem_mem_stringAlphabet (by omega)⟩ =
+-      ⟨s[i + Nat.gcd p q]'hi, getElem_mem_stringAlphabet hi⟩ := by
+-    simp [h₀, hstep]
++      ⟨s[i + Nat.gcd p q]'hi, getElem_mem_stringAlphabet hi⟩ := by simp [h₀, hstep]
+   exact congrArg Subtype.val heq
+ 
+ end BinaryCase
+@@ -431,27 +331,20 @@
+     (hlen : p + q ≤ s.length) :
+     ∀ t, (stepPerm f g p q i t) (s[i]'(by omega)) =
+       s[stepPos p q i t]'(by have := stepPos_lt (q := q) hp hi t; omega) := by
+-  intro t
+-  induction t with
++  intro t; induction t with
+   | zero => simp [stepPerm, stepPos]
+   | succ t ih =>
+     have hat_lt : stepPos p q i t < p := stepPos_lt hp hi t
+     have hdiv_eq : stepPos p q i (t + 1) + stepQuot p q i t * p = stepPos p q i t + q := by
+       change (stepPos p q i t + q) % p + ((stepPos p q i t + q) / p) * p = stepPos p q i t + q
+       rw [Nat.mul_comm, Nat.mod_add_div]
+-    have hsum_lt : stepPos p q i t + q < s.length := by omega
+-    have hg_step : g (s[stepPos p q i t]'(by omega)) = s[stepPos p q i t + q]'hsum_lt :=
+-      fact_paramPeriod_getElem hgq (by omega)
+     have hf_iter : (f ^ stepQuot p q i t) (s[stepPos p q i (t + 1)]'(by omega)) =
+-        s[stepPos p q i t + q]'hsum_lt := by
+-      have h1 := hfp.iterate_getElem (stepQuot p q i t) (i := stepPos p q i (t + 1)) (by omega)
+-      simpa [hdiv_eq] using h1
+-    have hstep : (f⁻¹ ^ stepQuot p q i t * g) (s[stepPos p q i t]'(by omega)) =
+-        s[stepPos p q i (t + 1)]'(by omega) := by
+-      rw [Equiv.Perm.mul_apply, hg_step, ← hf_iter, inv_pow, ← Equiv.Perm.mul_apply,
+-        inv_mul_cancel, Equiv.Perm.one_apply]
++        s[stepPos p q i t + q]'(by omega) := by
++      simpa [hdiv_eq] using hfp.iterate_getElem (stepQuot p q i t) (i := stepPos p q i (t + 1))
++        (by omega)
+     change ((f⁻¹ ^ stepQuot p q i t * g) * stepPerm f g p q i t) (s[i]'(by omega)) = _
+-    rw [Equiv.Perm.mul_apply, ih, hstep]
++    rw [Equiv.Perm.mul_apply, ih, Equiv.Perm.mul_apply, fact_paramPeriod_getElem hgq (by omega),
++      ← hf_iter, inv_pow, ← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
+ 
+ /-- **Lemma 7** (`lem:period-d`, Section 3.2, generalized to omit the unused `p ≤ q` assumption):
+ given permutations `f`, `g` of `α`, `1 ≤ p`, any `q : ℕ` with `d = gcd p q`, and any
+@@ -467,41 +360,23 @@
+   set d := Nat.gcd p q
+   have hd_pos : 0 < d := Nat.gcd_pos_of_pos_left q hp
+   have hd_dvd_p : d ∣ p := Nat.gcd_dvd_left p q
+-  have hd_dvd_q : d ∣ q := Nat.gcd_dvd_right p q
+-  have hd_lt_p : d < p := by omega
+   have hn_gt_one : 1 < p / d := by
+     have hmul : d * (p / d) = p := Nat.mul_div_cancel' hd_dvd_p
+-    by_contra hle
+-    have : p / d ≤ 1 := by omega
+-    have : d * (p / d) ≤ d * 1 := Nat.mul_le_mul_left d this
+-    omega
+-  have hcop : Nat.Coprime (q / d) (p / d) := (coprime_div_gcd_div_gcd hp).symm
+-  obtain ⟨T, _, hTmod⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hn_gt_one
++    by_contra hle; have := Nat.mul_le_mul_left d (show p / d ≤ 1 by omega); omega
++  obtain ⟨T, _, hTmod⟩ :=
++    Nat.exists_mul_mod_eq_one_of_coprime (coprime_div_gcd_div_gcd hp).symm hn_gt_one
+   have hTq_mod : T * q % p = d := by
+-    have hq_eq : q = d * (q / d) := (Nat.mul_div_cancel' hd_dvd_q).symm
+-    have hp_eq : p = d * (p / d) := (Nat.mul_div_cancel' hd_dvd_p).symm
+-    have hTq_eq : T * q = d * ((q / d) * T) :=
+-      calc
+-        T * q = T * (d * (q / d)) := congrArg (T * ·) hq_eq
+-        _ = d * ((q / d) * T) := by rw [Nat.mul_comm T, Nat.mul_assoc]
+-    calc
+-      T * q % p = (d * ((q / d) * T)) % (d * (p / d)) := by
+-        rw [hTq_eq]
+-        exact congrArg (_ % ·) hp_eq
+-      _ = d * (((q / d) * T) % (p / d)) := Nat.mul_mod_mul_left d ((q / d) * T) (p / d)
+-      _ = d := by rw [hTmod, Nat.mul_one]
++    have hTq : T * q = d * ((q / d) * T) := by
++      rw [← Nat.mul_assoc, Nat.mul_div_cancel' (Nat.gcd_dvd_right p q), Nat.mul_comm]
++    rw [hTq, ← Nat.mul_div_cancel' hd_dvd_p, Nat.mul_mod_mul_left, hTmod, Nat.mul_one]
+   have haT : stepPos p q i T = i + d := by
+-    have hlt1 : stepPos p q i T < p := stepPos_lt (q := q) hp (by omega) T
+-    have hlt2 : i + d < p := by omega
+     have hmod : stepPos p q i T % p = (i + d) % p := by
+       rw [stepPos_modEq, Nat.add_mod, hTq_mod, Nat.mod_add_mod]
+-    rw [Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt hlt2] at hmod
+-    exact hmod
++    rwa [Nat.mod_eq_of_lt (stepPos_lt (q := q) hp (by omega) T),
++      Nat.mod_eq_of_lt (by omega)] at hmod
+   refine ⟨stepPerm f g p q i T, fun s hfp hgq hlen hi_s hid_s ↦ ?_⟩
+-  have h1 := stepPerm_apply_getElem (i := i) hp (by omega) hfp hgq hlen T
+-  rw [h1]
+-  congr 1
+-  exact haT.symm
++  rw [stepPerm_apply_getElem (i := i) hp (by omega) hfp hgq hlen T]
++  congr 1; exact haT.symm
+ 
+ private theorem theorem_periodicity_ge_three_le {s : List α} {p q : ℕ}
+     (hσ : 3 ≤ (stringAlphabet s).ncard)
+@@ -511,8 +386,7 @@
+   set σ := (stringAlphabet s).ncard
+   set d := Nat.gcd p q
+   by_cases hdvd : p ∣ q
+-  · have hdp : d = p := Nat.gcd_eq_left hdvd
+-    rwa [hdp]
++  · have hdp : d = p := Nat.gcd_eq_left hdvd; rwa [hdp]
+   obtain ⟨f₀, _, hf⟩ := fact_restrict_alphabet hp
+   obtain ⟨g₀, _, hg⟩ := fact_restrict_alphabet hq
+   set f : Equiv.Perm α := combinePerm (stringAlphabet s) f₀ 1
+@@ -520,321 +394,188 @@
+   have hp_pos : 1 ≤ p := hp.pos
+   have hd_pos : 0 < d := Nat.gcd_pos_of_pos_left q hp_pos
+   have hd_dvd_p : d ∣ p := Nat.gcd_dvd_left p q
+-  have hd_lt_p : d < p := by
+-    have hle : d ≤ p := Nat.gcd_le_left q hp_pos
+-    by_contra hge
+-    have heq : d = p := by omega
+-    exact hdvd (heq ▸ Nat.gcd_dvd_right p q)
++  have hd_lt_p : d < p := lt_of_le_of_ne (Nat.gcd_le_left q hp_pos)
++    (fun h ↦ hdvd (h ▸ Nat.gcd_dvd_right p q))
+   have hpd_ge : 2 ≤ p / d := by
+     have hmul : d * (p / d) = p := Nat.mul_div_cancel' hd_dvd_p
+     by_contra hlt
+-    have : p / d ≤ 1 := by omega
+-    have : d * (p / d) ≤ d * 1 := Nat.mul_le_mul_left d this
++    have : d * (p / d) ≤ d * 1 := Nat.mul_le_mul_left d (by omega)
+     omega
+   set x := d * (σ - 3) + 1
+   by_cases hcomm0 : ((f₀ : stringAlphabet s → stringAlphabet s) ∘ g₀) =
+       ((g₀ : stringAlphabet s → stringAlphabet s) ∘ f₀)
+-  · have hcomm : ((f : α → α) ∘ g) = ((g : α → α) ∘ f) := by
+-      have hmul0 : f₀ * g₀ = g₀ * f₀ := by
+-        ext u
+-        exact congrArg Subtype.val (congrFun hcomm0 u)
+-      have hmul : f * g = g * f := by
+-        change combinePerm (stringAlphabet s) f₀ 1 * combinePerm (stringAlphabet s) g₀ 1 =
+-          combinePerm (stringAlphabet s) g₀ 1 * combinePerm (stringAlphabet s) f₀ 1
+-        rw [combinePerm_mul, combinePerm_mul, hmul0]
+-      funext a
+-      exact DFunLike.congr_fun hmul a
+-    exact lemma_prev_p_perlem1 hf hg (by omega) hcomm
+-  -- Step 1: Bound `|Σ_{s₀}| ≤ σ - 3` for `s₀ = s[0..x)`.
++  · have hmul0 : f₀ * g₀ = g₀ * f₀ := by
++      ext u; exact congrArg Subtype.val (congrFun hcomm0 u)
++    have hmul : f * g = g * f := by
++      simp only [f, g, combinePerm_mul, hmul0]
++    exact lemma_prev_p_perlem1 hf hg (by omega) (funext (DFunLike.congr_fun hmul))
+   exfalso
++  have take_pref : ∀ (l : List α) {u v : ℕ}, u ≤ v → l.take u <+: l.take v := fun l {u v} h ↦ by
++    simpa [List.take_take, Nat.min_eq_left h] using List.take_prefix u (l.take v)
+   let s₀ : List α := s.take x
+-  have hs₀_len : s₀.length = x := by
+-    rw [List.length_take]
+-    omega
++  have hs₀_len : s₀.length = x := by rw [List.length_take]; omega
+   have hs₀_comm : ∀ a ∈ stringAlphabet s₀, f (g a) = g (f a) := by
+     intro a ha
+-    rw [mem_stringAlphabet_iff] at ha
+-    obtain ⟨i, hi_len, rfl⟩ := List.getElem_of_mem ha
++    obtain ⟨i, hi_len, rfl⟩ := List.getElem_of_mem (mem_stringAlphabet_iff.1 ha)
+     rw [hs₀_len] at hi_len
+-    rw [List.getElem_take]
+-    have h1 : g (s[i]'(by omega)) = s[i + q]'(by omega) := fact_paramPeriod_getElem hg (by omega)
+-    have h2 : f (s[i + q]'(by omega)) = s[i + q + p]'(by omega) :=
+-      fact_paramPeriod_getElem hf (by omega)
+-    have h3 : f (s[i]'(by omega)) = s[i + p]'(by omega) := fact_paramPeriod_getElem hf (by omega)
+-    have h4 : g (s[i + p]'(by omega)) = s[i + p + q]'(by omega) :=
+-      fact_paramPeriod_getElem hg (by omega)
+-    rw [h1, h2, h3, h4]
+-    congr 1
+-    omega
++    rw [List.getElem_take, fact_paramPeriod_getElem hg (by omega),
++      fact_paramPeriod_getElem hf (by omega), fact_paramPeriod_getElem hf (by omega),
++      fact_paramPeriod_getElem hg (by omega)]
++    congr 1; omega
+   have : Finite (stringAlphabet s) := (finite_stringAlphabet s).to_subtype
+-  have hcard_sub : Nat.card (stringAlphabet s) = σ := by
+-    simp [σ, Set.ncard_def]
+   let S₀ : Set (stringAlphabet s) := {u | u.1 ∈ stringAlphabet s₀}
+   have hS₀_card : S₀.ncard = (stringAlphabet s₀).ncard := by
+-    have himg : Subtype.val '' S₀ = stringAlphabet s₀ := by
+-      ext a
+-      constructor
+-      · rintro ⟨u, hu, rfl⟩
+-        exact hu
+-      · intro ha
+-        exact ⟨⟨a, stringAlphabet_take_subset s x ha⟩, ha, rfl⟩
++    have himg : Subtype.val '' S₀ = stringAlphabet s₀ :=
++      Set.ext fun a ↦ ⟨fun ⟨_, hu, h⟩ ↦ h ▸ hu, fun ha ↦ ⟨⟨a, stringAlphabet_take_subset s x ha⟩,
++        ha, rfl⟩⟩
+     rw [← himg, Set.ncard_image_of_injective S₀ Subtype.val_injective]
+   have hS₀_comm : ∀ u ∈ S₀,
+       ((f₀ : stringAlphabet s → stringAlphabet s) ∘ g₀) u =
+-        ((g₀ : stringAlphabet s → stringAlphabet s) ∘ f₀) u := by
+-    intro u hu
++        ((g₀ : stringAlphabet s → stringAlphabet s) ∘ f₀) u := fun u hu ↦ by
+     ext
+     have h1 : (f₀ (g₀ u) : α) = f (g u.1) := by
+-      change (f₀ (g₀ u) : α) =
+-        combinePerm (stringAlphabet s) f₀ 1 (combinePerm (stringAlphabet s) g₀ 1 u.1)
+-      rw [combinePerm_apply_of_mem g₀ 1 u.2, combinePerm_apply_of_mem f₀ 1 (g₀ u).2]
++      simp only [f, g, combinePerm_apply_of_mem g₀ 1 u.2, combinePerm_apply_of_mem f₀ 1 (g₀ u).2]
+     have h2 : (g₀ (f₀ u) : α) = g (f u.1) := by
+-      change (g₀ (f₀ u) : α) =
+-        combinePerm (stringAlphabet s) g₀ 1 (combinePerm (stringAlphabet s) f₀ 1 u.1)
+-      rw [combinePerm_apply_of_mem f₀ 1 u.2, combinePerm_apply_of_mem g₀ 1 (f₀ u).2]
++      simp only [f, g, combinePerm_apply_of_mem f₀ 1 u.2, combinePerm_apply_of_mem g₀ 1 (f₀ u).2]
+     exact h1.trans ((hs₀_comm u.1 hu).trans h2.symm)
+   have hs₀_bound : (stringAlphabet s₀).ncard + 3 ≤ σ := by
++    have hcard_sub : Nat.card (stringAlphabet s) = σ := by simp [σ, Set.ncard_def]
+     rw [← hS₀_card, ← hcard_sub]
+     exact ncard_le_sub_three_of_not_commute (by omega) hS₀_comm hcomm0
+   have hs₀_pos : 1 ≤ (stringAlphabet s₀).ncard :=
+     stringAlphabet_ncard_pos_of_length_pos (by omega)
+-  have hσ4 : 4 ≤ σ := by omega
+-  -- Step 2: Propagate `Σ_{s₀}` across `y_i = s[i*d .. i*d + x + d)` for `0 ≤ i ≤ p/d - 2`.
+   let si : ℕ → List α := fun i ↦ (s.drop (i * d)).take x
+   let yi : ℕ → List α := fun i ↦ (s.drop (i * d)).take (x + d)
+   have hpd_mul : (p / d - 2) * d + 2 * d = p := by
+     have h1 : (p / d - 2 + 2) * d = p := by
+       rw [Nat.sub_add_cancel hpd_ge, Nat.div_mul_cancel hd_dvd_p]
+     rwa [Nat.add_mul] at h1
+-  have hid_bound : ∀ i ≤ p / d - 2, i * d < p - d := by
+-    intro i hi
+-    have hle : i * d ≤ (p / d - 2) * d := Nat.mul_le_mul_right d hi
+-    omega
+-  have hyi_end : ∀ i ≤ p / d - 2, i * d + x + d ≤ x + p - d := by
+-    intro i hi
+-    have hle : i * d ≤ (p / d - 2) * d := Nat.mul_le_mul_right d hi
+-    omega
+-  have hsi_len : ∀ i ≤ p / d - 2, (si i).length = x := by
+-    intro i hi
+-    have hend := hyi_end i hi
+-    simp only [si, List.length_take, List.length_drop]
+-    omega
+-  have hyi_len : ∀ i ≤ p / d - 2, (yi i).length = x + d := by
+-    intro i hi
+-    have hend := hyi_end i hi
+-    simp only [yi, List.length_take, List.length_drop]
+-    omega
++  have hid_bound : ∀ i ≤ p / d - 2, i * d < p - d := fun i hi ↦ by
++    have := Nat.mul_le_mul_right d hi; omega
++  have hsi_len : ∀ i ≤ p / d - 2, (si i).length = x := fun i hi ↦ by
++    have := hid_bound i hi; simp only [si, List.length_take, List.length_drop]; omega
++  have hyi_len : ∀ i ≤ p / d - 2, (yi i).length = x + d := fun i hi ↦ by
++    have := hid_bound i hi; simp only [yi, List.length_take, List.length_drop]; omega
+   have hyi_per : ∀ i ≤ p / d - 2, ∃ h : Equiv.Perm α, IsParamPeriodWith (yi i) h d := by
+     intro i hi
+     obtain ⟨h, hh⟩ := lemma_period_d f g hp_pos (i * d) (hid_bound i hi)
+-    refine ⟨h, isParamPeriodWith_iff_getElem.2 ⟨hd_pos, by rw [hyi_len i hi]; omega, ?_⟩⟩
+-    intro b hb
++    refine ⟨h, isParamPeriodWith_iff_getElem.2 ⟨hd_pos, by rw [hyi_len i hi]; omega, fun b hb ↦ ?_⟩⟩
+     rw [hyi_len i hi] at hb
+-    have hsb_len : p + q ≤ (s.drop b).length := by
+-      rw [List.length_drop]
+-      omega
+-    have hsb_f : IsParamPeriodWith (s.drop b) f p := hf.drop (by omega)
+-    have hsb_g : IsParamPeriodWith (s.drop b) g q := hg.drop (by omega)
+-    have hstep := hh (s.drop b) hsb_f hsb_g hsb_len
+-      (by rw [List.length_drop]; have := hid_bound i hi; omega)
+-      (by rw [List.length_drop]; have := hyi_end i hi; omega)
+-    simp only [yi, List.getElem_take, List.getElem_drop]
+-    simp only [List.getElem_drop] at hstep
++    have hq_pos := hq.pos
++    have hle : i * d ≤ (p / d - 2) * d := Nat.mul_le_mul_right d hi
++    have hbound := hid_bound i hi
++    have hyi_end : i * d + x + d ≤ x + p - d := by omega
++    have hsb_len : p + q ≤ (s.drop b).length := by rw [List.length_drop]; omega
++    have hstep := hh (s.drop b) (hf.drop (by omega)) (hg.drop (by omega)) hsb_len
++      (by rw [List.length_drop]; omega) (by rw [List.length_drop]; omega)
++    simp only [yi, List.getElem_take, List.getElem_drop] at hstep ⊢
+     have h1 : b + i * d = i * d + b := by omega
+-    have h2 : b + (i * d + Nat.gcd p q) = i * d + (b + d) := by omega
+-    simpa [h1, h2] using hstep.symm
++    have h2 : b + (i * d + d) = i * d + (b + d) := by omega
++    simpa [d, h1, h2] using hstep.symm
+   have hsi_card : ∀ i ≤ p / d - 2, (stringAlphabet (si i)).ncard = (stringAlphabet s₀).ncard := by
+-    intro i
+-    induction i with
+-    | zero =>
+-      intro _
+-      simp [si, s₀]
++    intro i; induction i with
++    | zero => intro _; simp [si, s₀]
+     | succ i ih =>
+       intro hi
+       obtain ⟨h, hh⟩ := hyi_per i (by omega)
+       have hmap : (si i).map h = si (i + 1) := by
+         rw [List.ext_getElem_iff]
+-        refine ⟨by rw [List.length_map, hsi_len i (by omega), hsi_len (i + 1) hi], ?_⟩
+-        intro b hb1 hb2
++        refine ⟨by rw [List.length_map, hsi_len i (by omega), hsi_len (i + 1) hi], fun b hb1 _ ↦ ?_⟩
+         rw [List.length_map, hsi_len i (by omega)] at hb1
+         rw [List.getElem_map]
+-        simp only [si, List.getElem_take, List.getElem_drop]
+         have hstep := fact_paramPeriod_getElem hh (i := b) (by rw [hyi_len i (by omega)]; omega)
+-        simp only [yi, List.getElem_take, List.getElem_drop] at hstep
+-        have hidx : i * d + (b + d) = (i + 1) * d + b := by
+-          rw [Nat.succ_mul]
+-          omega
++        simp only [si, yi, List.getElem_take, List.getElem_drop] at hstep ⊢
++        have hidx : i * d + (b + d) = (i + 1) * d + b := by rw [Nat.succ_mul]; omega
+         simpa [hidx] using hstep
+       rw [← hmap, stringAlphabet_ncard_map_of_injective h.injective, ih (by omega)]
+   have hyi_card : ∀ i ≤ p / d - 2, (stringAlphabet (yi i)).ncard = (stringAlphabet s₀).ncard := by
+     intro i hi
+-    have hsi_sub_yi : si i <:+: yi i := by
+-      have hpref : si i <+: yi i := by
+-        simp only [si, yi]
+-        have heq : ((s.drop (i * d)).take (x + d)).take x = (s.drop (i * d)).take x := by
+-          rw [List.take_take, Nat.min_eq_left (Nat.le_add_right x d)]
+-        rw [← heq]
+-        exact List.take_prefix _ _
+-      exact hpref.isInfix
++    have hsub : si i <:+: yi i := (take_pref _ (Nat.le_add_right x d)).isInfix
+     have hge : (stringAlphabet s₀).ncard ≤ (stringAlphabet (yi i)).ncard := by
+       rw [← hsi_card i hi]
+-      exact Set.ncard_le_ncard (stringAlphabet_subset_of_infix hsi_sub_yi)
+-        (finite_stringAlphabet _)
++      exact Set.ncard_le_ncard (stringAlphabet_subset_of_infix hsub) (finite_stringAlphabet _)
+     by_contra hne
+-    have hgt : (stringAlphabet (si i)).ncard + 1 ≤ (stringAlphabet (yi i)).ncard := by
+-      rw [hsi_card i hi]
+-      omega
+     obtain ⟨_, hh⟩ := hyi_per i hi
+-    have hocc := lemma_substr_character_occ hh.isParamPeriod hsi_sub_yi
+-      (k := (stringAlphabet (si i)).ncard + 1) (by omega) hgt (by
++    have hocc := lemma_substr_character_occ hh.isParamPeriod hsub
++      (k := (stringAlphabet (si i)).ncard + 1) (by omega) (by rw [hsi_card i hi]; omega) (by
+         rw [hsi_len i hi, Nat.add_sub_cancel, hsi_card i hi]
+-        have hmul : d * (stringAlphabet s₀).ncard ≤ d * (σ - 3) :=
+-          Nat.mul_le_mul_left d (by omega)
+-        omega)
++        have := Nat.mul_le_mul_left d (show (stringAlphabet s₀).ncard ≤ σ - 3 by omega); omega)
+     omega
+   have hyi_eq : ∀ i ≤ p / d - 2, stringAlphabet (yi i) = stringAlphabet s₀ := by
+-    intro i
+-    induction i with
++    intro i; induction i with
+     | zero =>
+       intro hi
+-      have hsub : stringAlphabet s₀ ⊆ stringAlphabet (yi 0) := by
+-        have hpref : s₀ <+: yi 0 := by
+-          simp only [s₀, yi, Nat.zero_mul, List.drop_zero]
+-          have heq : (s.take (x + d)).take x = s.take x := by
+-            rw [List.take_take, Nat.min_eq_left (Nat.le_add_right x d)]
+-          rw [← heq]
+-          exact List.take_prefix _ _
+-        exact stringAlphabet_subset_of_infix hpref.isInfix
++      have hsub : stringAlphabet s₀ ⊆ stringAlphabet (yi 0) :=
++        stringAlphabet_subset_of_infix (by simpa [s₀,
++          yi] using (take_pref s (Nat.le_add_right x d)).isInfix)
+       exact (Set.eq_of_subset_of_ncard_le hsub (by rw [hyi_card 0 hi])
+         (finite_stringAlphabet _)).symm
+     | succ i ih =>
+       intro hi
+-      have hsi1_sub_yi : stringAlphabet (si (i + 1)) ⊆ stringAlphabet (yi i) := by
+-        have hdrop : (yi i).drop d = si (i + 1) := by
+-          simp only [yi, si, List.drop_take, List.drop_drop]
+-          have h1 : x + d - d = x := by omega
+-          have h2 : i * d + d = (i + 1) * d := by rw [Nat.succ_mul]
+-          rw [h1, h2]
+-        rw [← hdrop]
+-        exact stringAlphabet_drop_subset _ d
+-      have hsi1_sub_yi1 : stringAlphabet (si (i + 1)) ⊆ stringAlphabet (yi (i + 1)) := by
+-        have hpref : si (i + 1) <+: yi (i + 1) := by
+-          simp only [si, yi]
+-          have heq : ((s.drop ((i + 1) * d)).take (x + d)).take x =
+-              (s.drop ((i + 1) * d)).take x := by
+-            rw [List.take_take, Nat.min_eq_left (Nat.le_add_right x d)]
+-          rw [← heq]
+-          exact List.take_prefix _ _
+-        exact stringAlphabet_subset_of_infix hpref.isInfix
++      have hdrop : (yi i).drop d = si (i + 1) := by
++        simp only [yi, si, List.drop_take, List.drop_drop, show x + d - d = x by omega,
++          show i * d + d = (i + 1) * d by rw [Nat.succ_mul]]
+       have heq1 : stringAlphabet (si (i + 1)) = stringAlphabet (yi i) :=
+-        Set.eq_of_subset_of_ncard_le hsi1_sub_yi
++        Set.eq_of_subset_of_ncard_le (hdrop ▸ stringAlphabet_drop_subset _ d)
+           (by rw [hyi_card i (by omega), hsi_card (i + 1) hi]) (finite_stringAlphabet _)
+       have heq2 : stringAlphabet (si (i + 1)) = stringAlphabet (yi (i + 1)) :=
+-        Set.eq_of_subset_of_ncard_le hsi1_sub_yi1
++        Set.eq_of_subset_of_ncard_le
++          (stringAlphabet_subset_of_infix (take_pref _ (Nat.le_add_right x d)).isInfix)
+           (by rw [hyi_card (i + 1) hi, hsi_card (i + 1) hi]) (finite_stringAlphabet _)
+       rw [← heq2, heq1, ih (by omega)]
+-  have hprefix_mem : ∀ (t : ℕ) (ht : t < x + p - d),
+-      s[t]'(by omega) ∈ stringAlphabet s₀ := by
++  have hprefix_mem : ∀ (t : ℕ) (ht : t < x + p - d), s[t]'(by omega) ∈ stringAlphabet s₀ := by
+     intro t ht
+     let i := min (t / d) (p / d - 2)
+     have hi_le : i ≤ p / d - 2 := Nat.min_le_right _ _
+-    have hi_mul_le : i * d ≤ t := by
+-      have h1 : i ≤ t / d := Nat.min_le_left _ _
+-      exact (Nat.mul_le_mul_right d h1).trans (Nat.div_mul_le_self t d)
++    have hi_mul_le : i * d ≤ t :=
++      (Nat.mul_le_mul_right d (Nat.min_le_left _ _)).trans (Nat.div_mul_le_self t d)
+     have ht_lt_end : t < i * d + (x + d) := by
+       by_cases hcmp : t / d ≤ p / d - 2
+-      · have hi_eq : i = t / d := Nat.min_eq_left hcmp
+-        rw [hi_eq]
+-        have hlt : t < (t / d) * d + d := by
+-          have hmod := Nat.mod_lt t hd_pos
+-          have hdiv := Nat.div_add_mod t d
+-          rw [Nat.mul_comm d (t / d)] at hdiv
+-          omega
+-        omega
+-      · have hi_eq : i = p / d - 2 := Nat.min_eq_right (by omega)
+-        rw [hi_eq]
+-        have hsub : (p / d - 2) * d + d = p - d := by omega
+-        omega
++      · rw [show i = t / d from Nat.min_eq_left hcmp]
++        have hmod := Nat.mod_lt t hd_pos
++        have hdiv := Nat.div_add_mod t d
++        rw [Nat.mul_comm d (t / d)] at hdiv; omega
++      · rw [show i = p / d - 2 from Nat.min_eq_right (by omega)]; omega
+     rw [← hyi_eq i hi_le, mem_stringAlphabet_iff]
+-    have hpos : t - i * d < (yi i).length := by
+-      rw [hyi_len i hi_le]
+-      omega
+-    have hmem := List.getElem_mem hpos
++    have hmem := List.getElem_mem (show t - i * d < (yi i).length by rw [hyi_len i hi_le]; omega)
+     simp only [yi, List.getElem_take, List.getElem_drop] at hmem
+-    have hidx : i * d + (t - i * d) = t := by omega
+-    simpa [hidx] using hmem
+-  -- Step 3: Show `f` preserves `Σ_{s₀}`, hence `Σ_s ⊆ Σ_{s₀}`, contradicting `|Σ_{s₀}| ≤ σ - 3`.
++    simpa [show i * d + (t - i * d) = t by omega] using hmem
+   let z : List α := s.take (x - d)
+-  have hz_len : z.length = x - d := by
+-    rw [List.length_take]
+-    omega
+-  have hz_sub_s₀ : stringAlphabet z ⊆ stringAlphabet s₀ := by
+-    have hpref : z <+: s₀ := by
+-      simp only [z, s₀]
+-      have heq : (s.take x).take (x - d) = s.take (x - d) := by
+-        rw [List.take_take, Nat.min_eq_left (Nat.sub_le x d)]
+-      rw [← heq]
+-      exact List.take_prefix _ _
+-    exact stringAlphabet_subset_of_infix hpref.isInfix
+-  have hz_sub_y₀ : z <:+: yi 0 := by
+-    have hpref : z <+: yi 0 := by
+-      simp only [z, yi, Nat.zero_mul, List.drop_zero]
+-      have heq : (s.take (x + d)).take (x - d) = s.take (x - d) := by
+-        rw [List.take_take, Nat.min_eq_left (by omega)]
+-      rw [← heq]
+-      exact List.take_prefix _ _
+-    exact hpref.isInfix
++  have hz_len : z.length = x - d := by rw [List.length_take]; omega
+   have hz_eq : stringAlphabet z = stringAlphabet s₀ := by
+     obtain ⟨_, hh0⟩ := hyi_per 0 (Nat.zero_le _)
+-    have hge := lemma_substr_character_occ hh0.isParamPeriod hz_sub_y₀
++    have hge := lemma_substr_character_occ hh0.isParamPeriod
++      (by simpa [z, yi] using (take_pref s (by omega : x - d ≤ x + d)).isInfix)
+       (k := (stringAlphabet s₀).ncard) hs₀_pos (by rw [hyi_card 0 (Nat.zero_le _)]) (by
+         rw [hz_len]
+-        have h1 : d * ((stringAlphabet s₀).ncard - 1) ≤ d * (σ - 4) :=
+-          Nat.mul_le_mul_left d (by omega)
+-        have h2 : d * (σ - 4) + d = d * (σ - 3) := by
+-          rw [← Nat.mul_succ]
+-          congr 1
+-          omega
++        have := Nat.mul_le_mul_left d (show (stringAlphabet s₀).ncard - 1 ≤ σ - 4 by omega)
++        have h2 : d * (σ - 4) + d = d * (σ - 3) := by rw [← Nat.mul_succ]; congr 1; omega
+         omega)
+-    exact Set.eq_of_subset_of_ncard_le hz_sub_s₀ hge (finite_stringAlphabet _)
++    exact Set.eq_of_subset_of_ncard_le
++      (stringAlphabet_subset_of_infix (take_pref s (Nat.sub_le x d)).isInfix)
++      hge (finite_stringAlphabet _)
++  have hxd : d < x := by
++    have : d * 1 ≤ d * (σ - 3) := Nat.mul_le_mul_left d (by omega); omega
+   have hf_pres : ∀ a ∈ stringAlphabet s₀, f a ∈ stringAlphabet s₀ := by
+     intro a ha
+-    rw [← hz_eq, mem_stringAlphabet_iff] at ha
+-    obtain ⟨t, ht_len, rfl⟩ := List.getElem_of_mem ha
++    obtain ⟨t, ht_len, rfl⟩ := List.getElem_of_mem (mem_stringAlphabet_iff.1 (hz_eq.symm ▸ ha))
+     rw [hz_len] at ht_len
+-    rw [List.getElem_take]
+-    have htp : t + p < x + p - d := by
+-      have hxd : d < x := by
+-        have : d * 1 ≤ d * (σ - 3) := Nat.mul_le_mul_left d (by omega)
+-        omega
+-      omega
+-    have hstep : f (s[t]'(by omega)) = s[t + p]'(by omega) := fact_paramPeriod_getElem hf (by omega)
+-    rw [hstep]
+-    exact hprefix_mem (t + p) htp
++    rw [List.getElem_take, fact_paramPeriod_getElem hf (by omega)]
++    exact hprefix_mem (t + p) (by omega)
+   have hall_mem : ∀ t, (ht : t < s.length) → s[t]'ht ∈ stringAlphabet s₀ := by
+-    intro t
+-    induction t using Nat.strong_induction_on with
++    intro t; induction t using Nat.strong_induction_on with
+     | ind t ih =>
+       intro ht
+       by_cases hpre : t < x + p - d
+       · exact hprefix_mem t hpre
+-      · have hxd : d < x := by
+-          have : d * 1 ≤ d * (σ - 3) := Nat.mul_le_mul_left d (by omega)
+-          omega
+-        have htp_ge : p ≤ t := by omega
+-        have hprev : s[t - p]'(by omega) ∈ stringAlphabet s₀ := ih (t - p) (by omega) (by omega)
+-        have hstep : f (s[t - p]'(by omega)) = s[t]'ht := by
+-          have hidx : t - p + p = t := by omega
+-          simpa [hidx] using fact_paramPeriod_getElem hf (i := t - p) (by omega)
+-        rw [← hstep]
+-        exact hf_pres _ hprev
+-  have hall_sub : stringAlphabet s ⊆ stringAlphabet s₀ := by
+-    intro a ha
+-    rw [mem_stringAlphabet_iff] at ha
+-    obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem ha
++      · have hstep := fact_paramPeriod_getElem hf (i := t - p) (by omega)
++        have hidx : t - p + p = t := by omega
++        rw [← (by simpa [hidx] using hstep : f (s[t - p]'(by omega)) = s[t]'ht)]
++        exact hf_pres _ (ih (t - p) (by omega) (by omega))
++  have hall_sub : stringAlphabet s ⊆ stringAlphabet s₀ := fun a ha ↦ by
++    obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem (mem_stringAlphabet_iff.1 ha)
+     exact hall_mem t ht
+-  have hle : σ ≤ (stringAlphabet s₀).ncard :=
+-    Set.ncard_le_ncard hall_sub (finite_stringAlphabet s₀)
++  have := Set.ncard_le_ncard hall_sub (finite_stringAlphabet s₀)
+   omega
+ 
+ /-- **Theorem 1 (general case, Section 3.2)**:
+@@ -865,7 +606,6 @@
+   · exact isParamPeriod_of_stringAlphabet_ncard_eq_one h1 hd_pos hd_le
+   · by_cases h2 : (stringAlphabet s).ncard = 2
+     · apply theorem_periodicity_binary h2 hp hq
+-      have hd_le_p : Nat.gcd p q ≤ p := Nat.gcd_le_left q hp.pos
+       rw [h2] at hlen
+       omega
+     · apply theorem_periodicity_ge_three (by omega) hp hq
+@@ -884,12 +624,7 @@
+ 
+ variable {α : Type*}
+ 
+-private theorem natCast_min (p q : ℕ) : ((min p q : ℕ) : ℤ) = min (p : ℤ) (q : ℤ) := by
+-  rcases le_total p q with hpq | hqp
+-  · have hz : (p : ℤ) ≤ (q : ℤ) := Int.ofNat_le.2 hpq
+-    rw [Nat.min_eq_left hpq, min_eq_left hz]
+-  · have hz : (q : ℤ) ≤ (p : ℤ) := Int.ofNat_le.2 hqp
+-    rw [Nat.min_eq_right hqp, min_eq_right hz]
++private theorem natCast_min (p q : ℕ) : ((min p q : ℕ) : ℤ) = min (p : ℤ) (q : ℤ) := by omega
+ 
+ /-- **Lemma 4** (`lem:prev-p-perlem2`, Lemma 5 of Ideguchi et al. 2023):
+ if `p ∥ s`, `q ∥ s`, and `p + q + min p q * (|Σ_s| - 1) ≤ s.length`, then `gcd p q ∥ s`. -/
+@@ -900,30 +635,21 @@
+   have hd_pos : 1 ≤ Nat.gcd p q := Nat.gcd_pos_of_pos_left q hp.pos
+   have hd_le_min : Nat.gcd p q ≤ min p q :=
+     le_min (Nat.gcd_le_left q hp.pos) (Nat.gcd_le_right p hq.pos)
+-  have hs_pos : 0 < s.length := Nat.lt_of_lt_of_le hp.pos hp.le_length
+-  have hσ_pos : 1 ≤ (stringAlphabet s).ncard := stringAlphabet_ncard_pos_of_length_pos hs_pos
++  have hσ_pos : 1 ≤ (stringAlphabet s).ncard :=
++    stringAlphabet_ncard_pos_of_length_pos (Nat.lt_of_lt_of_le hp.pos hp.le_length)
+   apply theorem_periodicity hp hq
+   have hmul : (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) ≤
+-      ((min p q : ℕ) : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) := by
+-    have hnn : (0 : ℤ) ≤ ((stringAlphabet s).ncard : ℤ) - 1 := by omega
+-    exact Int.mul_le_mul_of_nonneg_right (Int.ofNat_le.2 hd_le_min) hnn
+-  have hlen_z : (p : ℤ) + (q : ℤ) + ((min p q : ℕ) : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) ≤
+-      (s.length : ℤ) := by
+-    have hcast : (((stringAlphabet s).ncard - 1 : ℕ) : ℤ) =
+-        ((stringAlphabet s).ncard : ℤ) - 1 := Int.ofNat_sub hσ_pos
+-    have hnat : ((p + q + min p q * ((stringAlphabet s).ncard - 1) : ℕ) : ℤ) ≤ (s.length : ℤ) :=
+-      Int.ofNat_le.2 hlen
+-    simp only [Int.natCast_add, Int.natCast_mul, hcast] at hnat
+-    exact hnat
+-  have hdiff : (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) + 1 ≤
+-      (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) := by
+-    have h2 : (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) -
+-        (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) =
+-        2 * (Nat.gcd p q : ℤ) := by
+-      have : (((stringAlphabet s).ncard : ℤ) - 1) - (((stringAlphabet s).ncard : ℤ) - 3) = 2 := by
+-        omega
+-      rw [← Int.mul_sub, this, Int.mul_comm]
+-    omega
++      ((min p q : ℕ) : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) :=
++    Int.mul_le_mul_of_nonneg_right (Int.ofNat_le.2 hd_le_min) (by omega)
++  have hlen_z : (p : ℤ) + q +
++    ((min p q : ℕ) : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) ≤ s.length := by
++    simpa only [Int.natCast_add, Int.natCast_mul, Int.ofNat_sub hσ_pos,
++      Int.natCast_one] using Int.ofNat_le.2 hlen
++  have h2 : (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) -
++      (Nat.gcd p q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) = 2 * (Nat.gcd p q : ℤ) := by
++    rw [← Int.mul_sub,
++      show (((stringAlphabet s).ncard : ℤ) - 1) - (((stringAlphabet s).ncard : ℤ) - 3) = 2 by omega,
++      Int.mul_comm]
+   omega
+ 
+ /-- **Lemma 5** (`lem:prev-p-perlem3`, Lemma 6 of Hamai et al. 2024):
+@@ -938,62 +664,40 @@
+   have hd_pos : 1 ≤ d := Nat.gcd_pos_of_pos_left q hp.pos
+   by_cases hmin_eq : min p q = d
+   · rcases le_total p q with hpq | hqp
+-    · rw [Nat.min_eq_left hpq] at hmin_eq
+-      rwa [← hmin_eq]
+-    · rw [Nat.min_eq_right hqp] at hmin_eq
+-      rwa [← hmin_eq]
+-  · have hd_dvd_min : d ∣ min p q := by
+-      rcases le_total p q with hpq | hqp
+-      · rw [Nat.min_eq_left hpq]
+-        exact Nat.gcd_dvd_left p q
+-      · rw [Nat.min_eq_right hqp]
+-        exact Nat.gcd_dvd_right p q
+-    have h2d_le : 2 * d ≤ min p q := by
+-      rcases hd_dvd_min with ⟨c, hc⟩
+-      have hc2 : 2 ≤ c := by
+-        by_contra hlt
+-        have hc1 : c = 0 ∨ c = 1 := by omega
+-        rcases hc1 with rfl | rfl
+-        · have : 0 < min p q := lt_min hp.pos hq.pos
+-          omega
+-        · rw [Nat.mul_one] at hc
+-          exact hmin_eq hc
+-      calc
+-        2 * d = d * 2 := Nat.mul_comm 2 d
+-        _ ≤ d * c := Nat.mul_le_mul_left d hc2
+-        _ = min p q := hc.symm
+-    have hs_pos : 0 < s.length := Nat.lt_of_lt_of_le hp.pos hp.le_length
+-    have hσ_pos : 1 ≤ (stringAlphabet s).ncard := stringAlphabet_ncard_pos_of_length_pos hs_pos
+-    by_cases h1 : (stringAlphabet s).ncard = 1
+-    · exact isParamPeriod_of_stringAlphabet_ncard_eq_one h1 hd_pos
+-        ((Nat.gcd_le_left q hp.pos).trans hp.le_length)
+-    · apply theorem_periodicity hp hq
+-      have h2 : (0 : ℤ) ≤ ((stringAlphabet s).ncard : ℤ) - 2 := by omega
+-      have hmul : (2 * (d : ℤ)) * (((stringAlphabet s).ncard : ℤ) - 2) ≤
+-          min (p : ℤ) (q : ℤ) * (((stringAlphabet s).ncard : ℤ) - 2) := by
+-        have h2d_z : 2 * (d : ℤ) ≤ min (p : ℤ) (q : ℤ) := by
+-          rw [← natCast_min]
+-          omega
+-        exact Int.mul_le_mul_of_nonneg_right h2d_z h2
+-      have hbound : (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) + 1 ≤
+-          (2 * (d : ℤ)) * (((stringAlphabet s).ncard : ℤ) - 2) := by
+-        have hid : (2 * (d : ℤ)) * (((stringAlphabet s).ncard : ℤ) - 2) -
+-            (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) =
+-            (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) := by
+-          rw [Int.mul_assoc, Int.mul_left_comm 2 (d : ℤ), ← Int.mul_sub]
+-          congr 1
+-          omega
+-        have hpos_prod : (1 : ℤ) ≤ (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) := by
+-          have hd1 : (1 : ℤ) ≤ (d : ℤ) := Int.ofNat_le.2 hd_pos
+-          have hs1 : (1 : ℤ) ≤ ((stringAlphabet s).ncard : ℤ) - 1 := by omega
+-          calc
+-            (1 : ℤ) = 1 * 1 := rfl
+-            _ ≤ (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) :=
+-              Int.mul_le_mul hd1 hs1 (by omega) (by omega)
+-        omega
+-      change (p : ℤ) + (q : ℤ) + (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) + 1 ≤
+-        (s.length : ℤ)
+-      omega
++    · rw [Nat.min_eq_left hpq] at hmin_eq; rwa [← hmin_eq]
++    · rw [Nat.min_eq_right hqp] at hmin_eq; rwa [← hmin_eq]
++  have hd_dvd_min : d ∣ min p q := by
++    rcases le_total p q with hpq | hqp
++    · rw [Nat.min_eq_left hpq]; exact Nat.gcd_dvd_left p q
++    · rw [Nat.min_eq_right hqp]; exact Nat.gcd_dvd_right p q
++  have h2d_le : 2 * d ≤ min p q := by
++    rcases hd_dvd_min with ⟨c, hc⟩
++    have hc2 : 2 ≤ c := by
++      by_contra hlt
++      rcases (show c = 0 ∨ c = 1 by omega) with rfl | rfl
++      · have : 0 < min p q := Nat.lt_min.2 ⟨hp.pos, hq.pos⟩; omega
++      · exact hmin_eq (by simpa using hc)
++    rw [hc, Nat.mul_comm]; exact Nat.mul_le_mul_left d hc2
++  have hσ_pos : 1 ≤ (stringAlphabet s).ncard :=
++    stringAlphabet_ncard_pos_of_length_pos (Nat.lt_of_lt_of_le hp.pos hp.le_length)
++  by_cases h1 : (stringAlphabet s).ncard = 1
++  · exact isParamPeriod_of_stringAlphabet_ncard_eq_one h1 hd_pos
++      ((Nat.gcd_le_left q hp.pos).trans hp.le_length)
++  apply theorem_periodicity hp hq
++  have h2d_z : 2 * (d : ℤ) ≤ ((min p q : ℕ) : ℤ) := by omega
++  have hmul : (2 * (d : ℤ)) * (((stringAlphabet s).ncard : ℤ) - 2) ≤
++      ((min p q : ℕ) : ℤ) * (((stringAlphabet s).ncard : ℤ) - 2) :=
++    Int.mul_le_mul_of_nonneg_right h2d_z (by omega)
++  have hid : (2 * (d : ℤ)) * (((stringAlphabet s).ncard : ℤ) - 2) -
++      (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) =
++      (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) := by
++    rw [Int.mul_assoc, Int.mul_left_comm 2 (d : ℤ), ← Int.mul_sub]; congr 1; omega
++  have hpos : (1 : ℤ) ≤ (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 1) :=
++    Int.mul_le_mul (Int.ofNat_le.2 hd_pos)
++      (show (1 : ℤ) ≤ ((stringAlphabet s).ncard : ℤ) - 1 by omega) (by omega) (by omega)
++  change (p : ℤ) + q + (d : ℤ) * (((stringAlphabet s).ncard : ℤ) - 3) + 1 ≤ s.length
++  rw [← natCast_min] at hlen
++  omega
+ 
+ end PriorBounds
+ 

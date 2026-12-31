@@ -1,0 +1,155 @@
+--- a/Papers/arxiv_2608_21912/Defs.lean
++++ b/Papers/arxiv_2608_21912/Defs.lean
+@@ -63,8 +63,7 @@
+   {a : α | a ∈ s}
+ 
+ @[simp]
+-theorem mem_stringAlphabet_iff {s : List α} {a : α} : a ∈ stringAlphabet s ↔ a ∈ s :=
+-  Iff.rfl
++theorem mem_stringAlphabet_iff {s : List α} {a : α} : a ∈ stringAlphabet s ↔ a ∈ s := by rfl
+ 
+ /-- Every character at a valid index of `s` belongs to `stringAlphabet s`. -/
+ theorem getElem_mem_stringAlphabet {s : List α} {i : ℕ} (hi : i < s.length) :
+@@ -110,9 +109,7 @@
+ 
+ /-- Mapping a string by a function `f` maps its alphabet by `f`. -/
+ theorem stringAlphabet_map {β : Type*} (f : α → β) (s : List α) :
+-    stringAlphabet (s.map f) = f '' stringAlphabet s := by
+-  ext b
+-  simp [stringAlphabet]
++    stringAlphabet (s.map f) = f '' stringAlphabet s := by aesop
+ 
+ /-- Applying an injective function preserves the number of distinct letters in a string. -/
+ theorem stringAlphabet_ncard_map_of_injective {β : Type*} {f : α → β} (hf : Function.Injective f)
+@@ -121,15 +118,11 @@
+ 
+ /-- The alphabet of a singleton string `[a]` is `{a}`. -/
+ @[simp]
+-theorem stringAlphabet_singleton (a : α) : stringAlphabet [a] = {a} := by
+-  ext x
+-  simp [stringAlphabet]
++theorem stringAlphabet_singleton (a : α) : stringAlphabet [a] = {a} := by ext; simp
+ 
+ /-- The alphabet of a concatenation is the union of the alphabets. -/
+ theorem stringAlphabet_append (s t : List α) :
+-    stringAlphabet (s ++ t) = stringAlphabet s ∪ stringAlphabet t := by
+-  ext x
+-  simp [stringAlphabet]
++    stringAlphabet (s ++ t) = stringAlphabet s ∪ stringAlphabet t := by aesop
+ 
+ /-- The alphabet of `s.take k` is nonempty whenever `1 ≤ k` and `1 ≤ s.length`. -/
+ theorem stringAlphabet_take_ncard_pos {s : List α} {k : ℕ} (hk : 1 ≤ k) (hs : 1 ≤ s.length) :
+@@ -420,7 +413,6 @@
+   rw [isParamPeriodWith_iff_getElem] at h ⊢
+   refine ⟨h.1, hb, fun i hi ↦ ?_⟩
+   rw [List.length_drop] at hi
+-  simp only [List.getElem_drop]
+   have h1 := h.2.2 (b + i) (by omega)
+   have hidx : b + i + p = b + (i + p) := by omega
+   simpa [hidx] using h1
+@@ -530,77 +522,45 @@
+   let B : Set α := stringAlphabet (s.drop p)
+   have hA_sub : A ⊆ stringAlphabet s := stringAlphabet_take_subset s (s.length - p)
+   have hB_sub : B ⊆ stringAlphabet s := stringAlphabet_drop_subset s p
+-  have hf_img : f '' A = B := by
+-    have hmap : (s.take (s.length - p)).map f = s.drop p := hf.2.2
+-    rw [← stringAlphabet_map f (s.take (s.length - p)), hmap]
+-  have hcard_AB : A.ncard = B.ncard := by
+-    rw [← hf_img, Set.ncard_image_of_injective A f.injective]
++  have hf_img : f '' A = B := by rw [← stringAlphabet_map f, hf.2.2]
+   have hcard_diff : (stringAlphabet s \ A).ncard = (stringAlphabet s \ B).ncard := by
+-    have h1 : (stringAlphabet s \ A).ncard + A.ncard = (stringAlphabet s).ncard :=
+-      Set.ncard_sdiff_add_ncard_of_subset hA_sub hfin
+-    have h2 : (stringAlphabet s \ B).ncard + B.ncard = (stringAlphabet s).ncard :=
+-      Set.ncard_sdiff_add_ncard_of_subset hB_sub hfin
++    have h1 := Set.ncard_sdiff_add_ncard_of_subset hA_sub hfin
++    have h2 := Set.ncard_sdiff_add_ncard_of_subset hB_sub hfin
++    have h3 : A.ncard = B.ncard := by rw [← hf_img, Set.ncard_image_of_injective A f.injective]
+     omega
+   have : Finite (stringAlphabet s \ A : Set α) := (hfin.subset Set.sdiff_subset).to_subtype
+   have : Finite (stringAlphabet s \ B : Set α) := (hfin.subset Set.sdiff_subset).to_subtype
+-  have hnat_diff : Nat.card (stringAlphabet s \ A : Set α) =
+-      Nat.card (stringAlphabet s \ B : Set α) := by
+-    simpa [Set.ncard_def, Nat.card_coe_set_eq] using hcard_diff
+-  obtain ⟨eDiff⟩ := Finite.card_eq.1 hnat_diff
++  obtain ⟨eDiff⟩ := Finite.card_eq.1 (show Nat.card (stringAlphabet s \ A : Set α) =
++      Nat.card (stringAlphabet s \ B : Set α) by simpa [Set.ncard_def,
++        Nat.card_coe_set_eq] using hcard_diff)
+   let eAB : (A : Set α) ≃ (B : Set α) :=
+-    { toFun := fun x ↦ ⟨f x.1, hf_img ▸ Set.mem_image_of_mem f x.2⟩
+-      invFun := fun y ↦
+-        ⟨f⁻¹ y.1, by
+-          have hy : y.1 ∈ f '' A := hf_img.symm ▸ y.2
+-          rcases hy with ⟨a, ha, hfa⟩
+-          have : f⁻¹ y.1 = a := by rw [← hfa]; simp
+-          rw [this]
+-          exact ha⟩
++    { toFun := fun x ↦ ⟨f x.1, by rw [← hf_img]; exact Set.mem_image_of_mem f x.2⟩
++      invFun := fun y ↦ ⟨f⁻¹ y.1, by
++        have hy : y.1 ∈ f '' A := by rw [hf_img]; exact y.2
++        rcases hy with ⟨a, ha, hfa⟩; simpa [← hfa] using ha⟩
+       left_inv := fun x ↦ by ext; simp
+       right_inv := fun y ↦ by ext; simp }
+-  let eSplitA : (stringAlphabet s : Set α) ≃ (A : Set α) ⊕ (stringAlphabet s \ A : Set α) :=
+-    { toFun := fun x ↦
+-        if hx : x.1 ∈ A then Sum.inl ⟨x.1, hx⟩ else Sum.inr ⟨x.1, ⟨x.2, hx⟩⟩
+-      invFun := fun y ↦
+-        match y with
+-        | Sum.inl a => ⟨a.1, hA_sub a.2⟩
+-        | Sum.inr a => ⟨a.1, a.2.1⟩
+-      left_inv := fun x ↦ by
+-        by_cases hx : x.1 ∈ A <;> simp [hx]
+-      right_inv := fun y ↦ by
+-        cases y with
+-        | inl a => simp [a.2]
+-        | inr a => simp [a.2.2] }
+-  let eSplitB : (B : Set α) ⊕ (stringAlphabet s \ B : Set α) ≃ (stringAlphabet s : Set α) :=
+-    { toFun := fun y ↦
+-        match y with
+-        | Sum.inl b => ⟨b.1, hB_sub b.2⟩
+-        | Sum.inr b => ⟨b.1, b.2.1⟩
+-      invFun := fun x ↦
+-        if hx : x.1 ∈ B then Sum.inl ⟨x.1, hx⟩ else Sum.inr ⟨x.1, ⟨x.2, hx⟩⟩
+-      left_inv := fun y ↦ by
+-        cases y with
+-        | inl b => simp [b.2]
+-        | inr b => simp [b.2.2]
+-      right_inv := fun x ↦ by
+-        by_cases hx : x.1 ∈ B <;> simp [hx] }
+-  let f₀ : Equiv.Perm (stringAlphabet s) := eSplitA.trans ((Equiv.sumCongr eAB eDiff).trans eSplitB)
+-  have hf₀_on_A : ∀ (a : α) (ha : a ∈ A), (f₀ ⟨a, hA_sub ha⟩ : α) = f a := by
+-    intro a ha
+-    simp [f₀, eSplitA, eSplitB, eAB, ha]
++  let mkSplit : ∀ {T : Set α}, T ⊆ stringAlphabet s →
++      (stringAlphabet s : Set α) ≃ (T : Set α) ⊕ (stringAlphabet s \ T : Set α) :=
++    fun {T} hT ↦
++      { toFun := fun x ↦ if hx : x.1 ∈ T then Sum.inl ⟨x.1, hx⟩ else Sum.inr ⟨x.1, ⟨x.2, hx⟩⟩
++        invFun := fun y ↦ Sum.elim (fun a ↦ ⟨a.1, hT a.2⟩) (fun a ↦ ⟨a.1, a.2.1⟩) y
++        left_inv := fun x ↦ by by_cases hx : x.1 ∈ T <;> simp [hx]
++        right_inv := fun y ↦ by cases y with | inl a => simp [a.2] | inr a => simp [a.2.2] }
++  let f₀ : Equiv.Perm (stringAlphabet s) :=
++    (mkSplit hA_sub).trans ((Equiv.sumCongr eAB eDiff).trans (mkSplit hB_sub).symm)
+   have hpoint : ∀ (i : ℕ) (h : i + p < s.length),
+       (f₀ ⟨s[i]'(by omega), getElem_mem_stringAlphabet (by omega)⟩ : α) = s[i + p]'h := by
+     intro i hi
+     have hiA : s[i]'(by omega) ∈ A := by
+-      have hlen_take : i < (s.take (s.length - p)).length := by
+-        rw [List.length_take]
+-        omega
+-      have hmem : (s.take (s.length - p))[i]'hlen_take ∈ s.take (s.length - p) :=
+-        List.getElem_mem hlen_take
+-      rw [List.getElem_take] at hmem
+-      exact hmem
+-    rw [hf₀_on_A (s[i]'(by omega)) hiA]
+-    exact fact_paramPeriod_getElem hf (by omega)
++      have hmem :=
++        List.getElem_mem (show i < (s.take (s.length - p)).length by rw [List.length_take]; omega)
++      rwa [List.getElem_take] at hmem
++    have hval : (f₀ ⟨s[i]'(by omega), getElem_mem_stringAlphabet (by omega)⟩ : α) =
++      f (s[i]'(by omega)) := by
++      simp only [f₀, Equiv.trans_apply, mkSplit, Equiv.coe_fn_mk, dite_eq_left hiA,
++        Equiv.sumCongr_apply, Sum.map_inl, Equiv.symm_mk, Sum.elim_inl, eAB]
++    exact hval.trans (fact_paramPeriod_getElem hf (by omega))
+   refine ⟨f₀, hpoint, isParamPeriodWith_iff_getElem.2 ⟨hf.1, hf.2.1, fun i hi ↦ ?_⟩⟩
+   rw [combinePerm_apply_of_mem f₀ 1 (getElem_mem_stringAlphabet (by omega))]
+   exact hpoint i hi

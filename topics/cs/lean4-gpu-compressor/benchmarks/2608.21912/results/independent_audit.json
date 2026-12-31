@@ -1,0 +1,63 @@
+{
+  "apply": {
+    "files_patched": [
+      "Papers/arxiv_2608_21912/Defs.lean",
+      "Papers/arxiv_2608_21912/Preliminaries.lean",
+      "Papers/arxiv_2608_21912/Periodicity.lean",
+      "Papers/arxiv_2608_21912/Tightness.lean"
+    ],
+    "declarations_checked": 99,
+    "declarations_modified": 24,
+    "all_headers_byte_identical": true,
+    "combined_patch": "/content/compressor/benchmarks/2608.21912/patches/arxiv_2608_21912_compressed.patch"
+  },
+  "modules": [
+    "Papers.arxiv_2608_21912.Defs",
+    "Papers.arxiv_2608_21912.Preliminaries",
+    "Papers.arxiv_2608_21912.Periodicity",
+    "Papers.arxiv_2608_21912.Tightness"
+  ],
+  "commands": {
+    "lake_build": {
+      "cmd": "lake build",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 14.08,
+      "stdout": "✔ [2142/2150] Built Papers.arxiv_2608_21912.Defs (1.8s)\n✔ [2144/2150] Built Papers.arxiv_2608_21912.Preliminaries (1.9s)\n✔ [2146/2150] Built Papers.arxiv_2608_21912.Periodicity (4.6s)\n✔ [2148/2150] Built Papers.arxiv_2608_21912.Tightness (3.1s)\nBuild completed successfully (2150 jobs).",
+      "stderr": ""
+    },
+    "lake_axioms": {
+      "cmd": "lake exe axioms --root Papers",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 4.12,
+      "stdout": "duplicate-declarations: checked 4 local modules and 2720 dependency modules; no duplicate declarations.\naxioms: audited 468 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).\naxioms-used: [\"propext\",\"Classical.choice\",\"Quot.sound\"]",
+      "stderr": ""
+    },
+    "lake_module_system": {
+      "cmd": "lake exe module-system Papers.arxiv_2608_21912.Defs Papers.arxiv_2608_21912.Preliminaries Papers.arxiv_2608_21912.Periodicity Papers.arxiv_2608_21912.Tightness",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 2.31,
+      "stdout": "module-system: all 4 module(s) under [Papers.arxiv_2608_21912.Defs, Papers.arxiv_2608_21912.Preliminaries, Papers.arxiv_2608_21912.Periodicity, Papers.arxiv_2608_21912.Tightness] opt into the module system.",
+      "stderr": ""
+    },
+    "lake_runLinter": {
+      "cmd": "lake exe runLinter --no-build Papers.arxiv_2608_21912.Defs Papers.arxiv_2608_21912.Preliminaries Papers.arxiv_2608_21912.Periodicity Papers.arxiv_2608_21912.Tightness",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.72,
+      "stdout": "[Papers.arxiv_2608_21912.Periodicity, Papers.arxiv_2608_21912.Defs, Papers.arxiv_2608_21912.Preliminaries, Papers.arxiv_2608_21912.Tightness] Axiom audit: 468 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]\n-- Linting passed for Papers.arxiv_2608_21912.Periodicity, Papers.arxiv_2608_21912.Defs, Papers.arxiv_2608_21912.Preliminaries, Papers.arxiv_2608_21912.Tightness.",
+      "stderr": ""
+    },
+    "print_axioms": {
+      "cmd": "lake env lean <print_axioms_probe>",
+      "returncode": 0,
+      "ok": true,
+      "elapsed_sec": 3.75,
+      "stdout": "'Papers.arxiv_2608_21912.lemma_substr_character_occ' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.fact_restrict_alphabet' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.lemma_permutation' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.lemma_prev_p_perlem3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.theorem_tightness_parametric' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.witness_theorem_periodicity_nonvacuous' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Papers.arxiv_2608_21912.theorem_periodicity_binary' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.lemma_period_d' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.lemma_prev_p_perlem2' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Papers.arxiv_2608_21912.witness_theorem_periodicity_binary_nonvacuous' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]",
+      "stderr": ""
+    }
+  },
+  "all_passed": true
+}

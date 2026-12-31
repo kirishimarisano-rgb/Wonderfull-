@@ -1,0 +1,232 @@
+--- a/Papers/arxiv_2608_16777/ArrowAllegory.lean
++++ b/Papers/arxiv_2608_16777/ArrowAllegory.lean
+@@ -260,29 +260,17 @@
+     ArrowOperations.up (ArrowOperations.down Q ≫ R') ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C)) =
+       ArrowOperations.down Q ≫
+         ArrowOperations.up (R' ⊓ ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C))) := by
+-  have h := up_comp_down hB hA (HeytingAllegory.conv R') (HeytingAllegory.conv Q)
+-  have hconv := congrArg HeytingAllegory.conv h
+-  have hlhs :
+-      HeytingAllegory.conv
+-          (ArrowOperations.up (HeytingAllegory.conv R' ≫
+-              ArrowOperations.down (HeytingAllegory.conv Q)) ⊓
+-            ((⊤ : C ⟶ B) ≫ (⊤ : B ⟶ A))) =
+-        ArrowOperations.up (ArrowOperations.down Q ≫ R') ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C)) := by
+-    rw [← ArrowOperations.conv_down Q, ← HeytingAllegory.conv_comp (ArrowOperations.down Q) R',
+-        ArrowOperations.up_conv, HeytingAllegory.conv_inf, HeytingAllegory.conv_conv,
+-        HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
+-  have hrhs :
+-      HeytingAllegory.conv
+-          (ArrowOperations.up (HeytingAllegory.conv R' ⊓ ((⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B))) ≫
+-            ArrowOperations.down (HeytingAllegory.conv Q)) =
+-        ArrowOperations.down Q ≫
+-          ArrowOperations.up (R' ⊓ ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C))) := by
+-    have htop : (⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B) =
+-        HeytingAllegory.conv ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C)) := by
+-      rw [HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
+-    rw [htop, ← HeytingAllegory.conv_inf, ArrowOperations.up_conv, ← ArrowOperations.conv_down Q,
+-        HeytingAllegory.conv_comp, HeytingAllegory.conv_conv, HeytingAllegory.conv_conv]
+-  exact hlhs.symm.trans (hconv.trans hrhs)
++  have h := congrArg HeytingAllegory.conv
++    (up_comp_down hB hA (HeytingAllegory.conv R') (HeytingAllegory.conv Q))
++  have htop : (⊤ : C ⟶ A) ≫ (⊤ : A ⟶ B) =
++      HeytingAllegory.conv ((⊤ : B ⟶ A) ≫ (⊤ : A ⟶ C)) := by
++    rw [HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top]
++  rw [← ArrowOperations.conv_down Q, ← HeytingAllegory.conv_comp (ArrowOperations.down Q) R',
++    ArrowOperations.up_conv, HeytingAllegory.conv_inf, HeytingAllegory.conv_conv,
++    HeytingAllegory.conv_comp, HeytingAllegory.conv_top, HeytingAllegory.conv_top,
++    htop, ← HeytingAllegory.conv_inf, ArrowOperations.up_conv, HeytingAllegory.conv_comp,
++    HeytingAllegory.conv_conv, HeytingAllegory.conv_conv] at h
++  exact h
+ 
+ /-- `Lem:ArrowBasics` (6): if `A` and `B` are uniform objects and `Q : A ⟶ B` is a non-zero ideal,
+ then `up Q = ⊤` (`JowkarWinter.tex`, lines 1039–1040 and 1074–1103). -/
+@@ -292,56 +280,38 @@
+     {Q : A ⟶ B} (hQ : HeytingAllegory.IsIdeal Q) (hne : Q ≠ ⊥) :
+     ArrowOperations.up Q = ⊤ := by
+   set u : unit ⟶ unit := (⊤ : unit ⟶ A) ≫ Q ≫ (⊤ : B ⟶ unit)
+-  have hu_ne : u ≠ ⊥ := by
+-    intro hu0
+-    apply hne
+-    calc Q = (⊤ : A ⟶ A) ≫ Q ≫ (⊤ : B ⟶ B) := hQ.symm
+-      _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ Q ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A,
+-                ← HeytingAllegory.top_eq_top_unit_comp hunit B B]
+-      _ = (⊤ : A ⟶ unit) ≫ u ≫ (⊤ : unit ⟶ B) := by simp only [u, Category.assoc]
+-      _ = (⊤ : A ⟶ unit) ≫ (⊥ : unit ⟶ unit) ≫ (⊤ : unit ⟶ B) := by rw [hu0]
+-      _ = ⊥ := by simp
+-  have hup_u : ArrowOperations.up u = (⊤ : unit ⟶ unit) :=
+-    up_unit_eq_top (unit := unit) u hu_ne
++  have hu_ne : u ≠ ⊥ := fun h0 ↦ hne <| by
++    rw [← hQ, HeytingAllegory.top_eq_top_unit_comp hunit A A,
++      HeytingAllegory.top_eq_top_unit_comp hunit B B]
++    have hq : (⊤ : unit ⟶ A) ≫ Q ≫ (⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B) =
++        u ≫ (⊤ : unit ⟶ B) := by simp only [u, Category.assoc]
++    simp only [Category.assoc, hq, h0, HeytingAllegory.bot_comp, HeytingAllegory.comp_bot]
+   set X : A ⟶ unit := ((⊤ : A ⟶ A) ≫ Q) ≫ (⊤ : B ⟶ unit)
+   have hQ_eq : Q = X ≫ ArrowOperations.down (⊤ : unit ⟶ B) := by
+-    calc Q = (⊤ : A ⟶ A) ≫ Q ≫ (⊤ : B ⟶ B) := hQ.symm
+-      _ = (⊤ : A ⟶ A) ≫ Q ≫ ((⊤ : B ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit B B]
+-      _ = X ≫ (⊤ : unit ⟶ B) := by simp only [X, Category.assoc]
+-      _ = X ≫ ArrowOperations.down (⊤ : unit ⟶ B) := by rw [down_top unit unit B]
++    rw [down_top unit unit B, ← hQ, HeytingAllegory.top_eq_top_unit_comp hunit B B]
++    simp only [X, Category.assoc]
++  have hX_eq : X = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by
++    rw [down_top unit A unit]
++    simp only [X, u, HeytingAllegory.top_eq_top_unit_comp hunit A A, Category.assoc]
+   have hX_inf : X ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit)) = X :=
+     inf_eq_left.mpr (HeytingAllegory.comp_mono_left le_top (⊤ : B ⟶ unit))
+-  have hX_eq : X = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by
+-    calc X = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) ≫ Q ≫ (⊤ : B ⟶ unit) := by
+-            rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A]
+-            simp only [X, Category.assoc]
+-      _ = (⊤ : A ⟶ unit) ≫ u := by simp only [u, Category.assoc]
+-      _ = ArrowOperations.down (⊤ : A ⟶ unit) ≫ u := by rw [down_top unit A unit]
+   have hu_inf : u ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) = u :=
+     inf_eq_left.mpr (HeytingAllegory.comp_mono_right (⊤ : unit ⟶ A) le_top)
+-  have hunit_unif : IsUniformObject unit unit := isUniformObject_unit unit
++  have hU := isUniformObject_unit unit
+   calc ArrowOperations.up Q
+       = ArrowOperations.up (X ≫ ArrowOperations.down (⊤ : unit ⟶ B)) ⊓
+           ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ B)) := by
+             rw [← hQ_eq, ← HeytingAllegory.top_eq_top_unit_comp hunit A B, inf_top_eq]
+-    _ = ArrowOperations.up (X ⊓ ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ unit))) ≫
+-          ArrowOperations.down (⊤ : unit ⟶ B) :=
+-            up_comp_down hunit_unif hB X (⊤ : unit ⟶ B)
+     _ = ArrowOperations.up X ≫ (⊤ : unit ⟶ B) := by
+-          rw [hX_inf, down_top unit unit B]
++          rw [up_comp_down hU hB X ⊤, hX_inf, down_top unit unit B]
+     _ = (ArrowOperations.up (ArrowOperations.down (⊤ : A ⟶ unit) ≫ u) ⊓
+           ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ unit))) ≫ (⊤ : unit ⟶ B) := by
+             rw [← hX_eq, HeytingAllegory.top_comp_top_right, inf_top_eq]
+-    _ = (ArrowOperations.down (⊤ : A ⟶ unit) ≫
+-          ArrowOperations.up (u ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)))) ≫ (⊤ : unit ⟶ B) := by
+-            rw [up_down_comp hA hunit_unif (⊤ : A ⟶ unit) u]
+-    _ = ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ unit)) ≫ (⊤ : unit ⟶ B) := by
+-          rw [down_top unit A unit, hu_inf, hup_u]
+     _ = (⊤ : A ⟶ B) := by
+-          rw [HeytingAllegory.top_comp_top_right,
+-              ← HeytingAllegory.top_eq_top_unit_comp hunit A B]
++          rw [up_down_comp hA hU ⊤ u, down_top unit A unit, hu_inf,
++            up_unit_eq_top (unit := unit) u hu_ne,
++            HeytingAllegory.top_comp_top_right,
++            ← HeytingAllegory.top_eq_top_unit_comp hunit A B]
+ 
+ end Basics
+ 
+@@ -363,48 +333,33 @@
+           ArrowOperations.up (Q ⊓ ((⊤ : A ⟶ C) ≫ (⊤ : C ⟶ B))) ≫ ArrowOperations.down R') ∧
+       (∀ {A B : R} (Q : A ⟶ B),
+         HeytingAllegory.IsIdeal Q → Q ≠ ⊥ → ArrowOperations.up Q = ⊤) := by
+-  refine ⟨fun ⟨hlu, harrows⟩ ↦ ?_, fun ⟨ha, hb, hc⟩ ↦ ?_⟩
+-  · refine ⟨harrows.up_id, fun Q R' ↦ harrows.up_comp_down (hlu _) (hlu _) Q R',
+-      fun Q hQ hne ↦ ?_⟩
+-    exact @IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal R _ _ unit hunit harrows _ _
+-      (hlu _) (hlu _) Q hQ hne
+-  · have hup_top : ∀ A B : R, ArrowOperations.up (⊤ : A ⟶ B) = ⊤ := by
+-      intro A B
+-      by_cases h : (⊤ : A ⟶ B) = ⊥
+-      · rw [h, ArrowOperations.up_bot]
+-      · exact hc (⊤ : A ⟶ B) (HeytingAllegory.isIdeal_top A B) h
+-    have harrows : IsHeytingAllegoryWithArrows unit :=
+-      { up_id := ha
+-        up_top := hup_top
+-        up_comp_down := fun _ _ Q R' ↦ hb Q R'
+-        up_unit_eq_top := fun Q hne ↦ hc Q (HeytingAllegory.isIdeal_of_unit hunit Q) hne }
+-    refine ⟨fun A v hv ↦ ?_, harrows⟩
+-    have hv_top_ne : v ≫ (⊤ : A ⟶ unit) ≠ ⊥ := by
+-      intro h0
+-      apply hv
+-      refine le_bot_iff.mp ?_
+-      calc v = v ≫ 𝟙 A := (Category.comp_id v).symm
+-        _ ≤ v ≫ (⊤ : A ⟶ A) := HeytingAllegory.comp_mono_right v le_top
+-        _ = v ≫ ((⊤ : A ⟶ unit) ≫ (⊤ : unit ⟶ A)) := by
+-              rw [← HeytingAllegory.top_eq_top_unit_comp hunit A A]
+-        _ = (v ≫ (⊤ : A ⟶ unit)) ≫ (⊤ : unit ⟶ A) := (Category.assoc _ _ _).symm
+-        _ = (⊥ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A) := by rw [h0]
+-        _ = ⊥ := HeytingAllegory.bot_comp _
+-    have hup_vtop : ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) = (⊤ : unit ⟶ unit) :=
+-      hc (v ≫ (⊤ : A ⟶ unit)) (HeytingAllegory.isIdeal_of_unit hunit _) hv_top_ne
+-    have hdown_top : ArrowOperations.down (⊤ : A ⟶ unit) = (⊤ : A ⟶ unit) :=
+-      @IsHeytingAllegoryWithArrows.down_top R _ _ unit harrows A unit
+-    calc ArrowOperations.up v ≫ (⊤ : A ⟶ unit)
+-        = ArrowOperations.up (v ⊓ ((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A))) ≫
+-            ArrowOperations.down (⊤ : A ⟶ unit) := by
+-              rw [HeytingAllegory.top_comp_top_left, inf_top_eq, hdown_top]
+-      _ = ArrowOperations.up (v ≫ ArrowOperations.down (⊤ : A ⟶ unit)) ⊓
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) :=
+-              (hb v (⊤ : A ⟶ unit)).symm
+-      _ = ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) ⊓
+-            ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by rw [hdown_top]
+-      _ = (⊤ : unit ⟶ unit) ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by rw [hup_vtop]
+-      _ = (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) := top_inf_eq _
++  classical
++  refine ⟨fun ⟨hlu, harrows⟩ ↦ ⟨harrows.up_id,
++      fun Q R' ↦ harrows.up_comp_down (hlu _) (hlu _) Q R',
++      fun Q hQ hne ↦ @IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal R _ _ unit hunit
++        harrows _ _ (hlu _) (hlu _) Q hQ hne⟩,
++    fun ⟨ha, hb, hc⟩ ↦ ?_⟩
++  have harrows : IsHeytingAllegoryWithArrows unit :=
++    { up_id := ha
++      up_top := fun A B ↦ if h : (⊤ : A ⟶ B) = ⊥ then h ▸ ArrowOperations.up_bot A B
++        else hc ⊤ (HeytingAllegory.isIdeal_top A B) h
++      up_comp_down := fun _ _ Q R' ↦ hb Q R'
++      up_unit_eq_top := fun Q hne ↦ hc Q (HeytingAllegory.isIdeal_of_unit hunit Q) hne }
++  refine ⟨fun A v hv ↦ ?_, harrows⟩
++  have hv_ne : v ≫ (⊤ : A ⟶ unit) ≠ ⊥ := fun h0 ↦ hv <| le_bot_iff.mp <| by
++    refine (Category.comp_id v ▸ HeytingAllegory.comp_mono_right v (le_top : 𝟙 A ≤ ⊤)).trans_eq ?_
++    rw [HeytingAllegory.top_eq_top_unit_comp hunit A A, ← Category.assoc, h0,
++      HeytingAllegory.bot_comp]
++  have hdown : ArrowOperations.down (⊤ : A ⟶ unit) = ⊤ :=
++    @IsHeytingAllegoryWithArrows.down_top R _ _ unit harrows A unit
++  calc ArrowOperations.up v ≫ (⊤ : A ⟶ unit)
++      = ArrowOperations.up (v ⊓ ((⊤ : unit ⟶ unit) ≫ (⊤ : unit ⟶ A))) ≫
++          ArrowOperations.down (⊤ : A ⟶ unit) := by
++            rw [HeytingAllegory.top_comp_top_left, inf_top_eq, hdown]
++    _ = ArrowOperations.up (v ≫ (⊤ : A ⟶ unit)) ⊓ ((⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)) := by
++          rw [← hb v ⊤, hdown]
++    _ = (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit) := by
++          rw [hc _ (HeytingAllegory.isIdeal_of_unit hunit _) hv_ne, top_inf_eq]
+ 
+ /-- Theorem (`JowkarWinter.tex`, lines 1155–1180): in a locally uniform Heyting allegory with
+ arrows satisfying `(⊤ : A ⟶ B) ≠ ⊥` for all objects `A, B`, uniformity of `R` is equivalent to the
+@@ -421,30 +376,17 @@
+   · have h := IsHeytingAllegoryWithArrows.up_comp_down (hlu B) (hlu C) Q R'
+     rwa [hunif A B C, hunif A C B, inf_top_eq, inf_top_eq] at h
+   · refine ((HeytingAllegory.isUniformAllegory_tfae hunit).out 2 1).mp fun A B ↦ ?_
+-    have htop_ne : (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≠ ⊥ := by
+-      intro h0
+-      apply hne A B
+-      refine le_bot_iff.mp ?_
+-      calc (⊤ : A ⟶ B)
+-          ≤ (⊤ : A ⟶ B) ≫ HeytingAllegory.conv (⊤ : A ⟶ B) ≫ (⊤ : A ⟶ B) :=
+-              HeytingAllegory.le_comp_conv_comp (⊤ : A ⟶ B)
+-        _ = ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) ≫ (⊤ : A ⟶ B) := by
+-              rw [HeytingAllegory.conv_top, Category.assoc]
+-        _ = (⊥ : A ⟶ A) ≫ (⊤ : A ⟶ B) := by rw [h0]
+-        _ = ⊥ := HeytingAllegory.bot_comp _
+-    have htop_ideal : HeytingAllegory.IsIdeal ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) :=
+-      (HeytingAllegory.isIdeal_top A B).comp (HeytingAllegory.isIdeal_top B A)
+-    have hup_top_comp : ArrowOperations.up ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) = (⊤ : A ⟶ A) :=
+-      IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal hunit (hlu A) (hlu A) htop_ideal htop_ne
++    have htop_ne : (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A) ≠ ⊥ := fun h0 ↦ hne A B <| le_bot_iff.mp <| by
++      refine (HeytingAllegory.le_comp_conv_comp (⊤ : A ⟶ B)).trans_eq ?_
++      rw [HeytingAllegory.conv_top, ← Category.assoc, h0, HeytingAllegory.bot_comp]
+     calc (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)
+         = ArrowOperations.up (⊤ : A ⟶ B) ≫ ArrowOperations.down (⊤ : B ⟶ A) := by
+-            rw [IsHeytingAllegoryWithArrows.up_top (unit := unit) A B,
+-                IsHeytingAllegoryWithArrows.down_top unit B A]
+-      _ = ArrowOperations.up ((⊤ : A ⟶ B) ≫ ArrowOperations.down (⊤ : B ⟶ A)) :=
+-            (hcomp (⊤ : A ⟶ B) (⊤ : B ⟶ A)).symm
++            rw [IsHeytingAllegoryWithArrows.up_top (unit := unit),
++              IsHeytingAllegoryWithArrows.down_top unit]
+       _ = ArrowOperations.up ((⊤ : A ⟶ B) ≫ (⊤ : B ⟶ A)) := by
+-            rw [IsHeytingAllegoryWithArrows.down_top unit B A]
+-      _ = (⊤ : A ⟶ A) := hup_top_comp
++            rw [← hcomp, IsHeytingAllegoryWithArrows.down_top unit]
++      _ = ⊤ := IsHeytingAllegoryWithArrows.up_eq_top_of_isIdeal hunit (hlu A) (hlu A)
++            ((HeytingAllegory.isIdeal_top A B).comp (HeytingAllegory.isIdeal_top B A)) htop_ne
+ 
+ /-- Instantiation of `isUniformAllegory_iff_up_comp_down` on the standard arrow allegory `H-Rel`
+ for any complete Heyting algebra `H`: when `H` is nontrivial, all hypotheses (`IsUnit`,

@@ -1,0 +1,12 @@
+--- a/Papers/arxiv_2608_16777/Examples.lean
++++ b/Papers/arxiv_2608_16777/Examples.lean
+@@ -223,8 +223,7 @@
+   · exact le_sup_right
+ 
+ private lemma iSup_pUnit {H : Type*} [CompleteLattice H] (f : PUnit → H) :
+-    (⨆ u : PUnit, f u) = f ⟨⟩ :=
+-  le_antisymm (iSup_le fun ⟨⟩ ↦ le_rfl) (le_iSup f ⟨⟩)
++    (⨆ u : PUnit, f u) = f ⟨⟩ := by simp
+ 
+ /-! ### Counterexample to the Literal Statement of `Lem:RelHobjectuniform` -/
+ 
