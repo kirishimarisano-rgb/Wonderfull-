@@ -1,6 +1,8 @@
 # 丟勒猜想（Dürer's Conjecture）計算幾何與結構分析研究報告
 
-## 1. 問題狀態確認（截至 2026 年 11 月）
+> **2026-12-31 更新**：丟勒猜想已被推翻（Barish，2026-11-27）。下面第 1 節寫於反例公布之前，「未解決」已過時。出處見 [LITERATURE_CHECK_2026-12-31.md](LITERATURE_CHECK_2026-12-31.md)。
+
+## 1. 問題狀態確認（截至 2026 年 11 月，已過時）
 **丟勒猜想（Dürer's Conjecture / Shephard's Conjecture, 1525 / 1975）** 至今仍**未解決（Open）**：
 - **命題**：是否每一個三維凸多面體（convex polyhedron）都存在至少一棵邊界剪開生成樹（edge-unfolding spanning tree），使其表面能沿著邊剪開並等距攤平（isometrically unfolded）到二維平面上，成為單一相連且內部互不重疊的多邊形網格（net）？
 - **最新文獻脈絡**：包括 Ghomi（2014）的仿射變換展開定理、Barvinok–Ghomi（2019/2020）的擬邊（pseudo-edge）反例，以及 MIT CompGeom 團隊（Akitaya, Demaine, Frei, Langerman, Lubiw, O'Rourke, arXiv:2607.09606, 2026 年 7 月）對任意重疊厚度展開的研究，但原版嚴格沿邊展開猜想仍既未被證明，也尚未找到反例。

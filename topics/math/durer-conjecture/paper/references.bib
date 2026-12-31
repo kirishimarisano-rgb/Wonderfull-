@@ -49,12 +49,19 @@
   year      = {2007}
 }
 
-@article{demaine2010zipper,
-  author    = {Erik D. Demaine and Anna Lubiw and Joseph O'Rourke},
+@inproceedings{demaine2010zipper,
+  author    = {Erik D. Demaine and Martin L. Demaine and Anna Lubiw and Arlo Shallit and Jonah L. Shallit},
+  title     = {Zipper unfoldings of polyhedral complexes},
+  booktitle = {Proceedings of the 22nd Canadian Conference on Computational Geometry (CCCG)},
+  year      = {2010}
+}
+
+@inproceedings{demaine2013domes,
+  author    = {Erik D. Demaine and Martin L. Demaine and Ryuhei Uehara},
   title     = {Zipper unfolding of domes and prismoids},
-  journal   = {Computational Geometry: Theory and Applications},
-  year      = {2010},
-  note      = {See also Demaine, Martin, O'Rourke, CCCG 2010}
+  booktitle = {Proceedings of the 25th Canadian Conference on Computational Geometry (CCCG)},
+  pages     = {43--48},
+  year      = {2013}
 }
 
 @mastersthesis{schlickenrieder1997,
@@ -69,8 +76,8 @@
   title     = {Local overlaps in special unfoldings of convex polyhedra},
   journal   = {Computational Geometry: Theory and Applications},
   volume    = {42},
-  number    = {9},
-  pages     = {858--872},
+  number    = {5},
+  pages     = {495--504},
   year      = {2009}
 }
 
@@ -89,30 +96,9 @@
   title     = {Pseudo-edge unfoldings of convex polyhedra},
   journal   = {Discrete \& Computational Geometry},
   volume    = {64},
+  number    = {3},
   pages     = {671--689},
   year      = {2020}
-}
-
-@inproceedings{orourke2013,
-  author    = {Joseph O'Rourke},
-  title     = {Unfolding prismatoids as nets},
-  booktitle = {Proceedings of the 25th Canadian Conference on Computational Geometry (CCCG)},
-  year      = {2013}
-}
-
-@inproceedings{horiyama2024,
-  author    = {Takashi Horiyama and others},
-  title     = {The number of non-overlapping edge unfoldings in convex regular-faced polyhedra},
-  booktitle = {European Workshop on Computational Geometry (EuroCG)},
-  year      = {2024}
-}
-
-@misc{akitaya2026,
-  author    = {Hugo A. Akitaya and Erik D. Demaine and Fabian Frei and Stefan Langerman and Anna Lubiw and Joseph O'Rourke},
-  title     = {Overlapping Unfoldings of Cones and Convex Polyhedra},
-  year      = {2026},
-  eprint    = {2607.09606},
-  archivePrefix = {arXiv}
 }
 
 @book{santalo1976,
@@ -120,4 +106,83 @@
   title     = {Integral Geometry and Geometric Probability},
   publisher = {Addison-Wesley},
   year      = {1976}
+}
+
+@misc{barish2026,
+  author       = {Robert D. Barish},
+  title        = {Durer-Counterexample-Lean4: Convex polyhedra with no edge unfolding},
+  year         = {2026},
+  howpublished = {Lean 4 formalization, \url{https://github.com/RBarish-UTokyo/Durer-Counterexample-Lean4}},
+  note         = {Released November 27, 2026}
+}
+
+@misc{demaine2026ununfoldable,
+  author       = {Erik D. Demaine},
+  title        = {Ununfoldable convex polyhedra: More counterexamples to {D}{\"u}rer's conjecture},
+  year         = {2026},
+  howpublished = {\url{https://github.com/edemaine/ununfoldable-convex}}
+}
+
+@misc{shiota2026convex,
+  author       = {Takumi Shiota and Tonan Kamata},
+  title        = {Convex ununfoldable polyhedra},
+  year         = {2026},
+  howpublished = {Zenodo, \url{https://doi.org/10.5281/zenodo.25617597}}
+}
+
+@misc{demaine2026prismatoids,
+  author        = {Erik D. Demaine and Joseph O'Rourke},
+  title         = {Edge unfolding and continuous blooming of convex prismatoids},
+  year          = {2026},
+  eprint        = {2612.32785},
+  archivePrefix = {arXiv},
+  note          = {arXiv:2612.32785}
+}
+
+@misc{demaine2025updates,
+  author       = {Erik D. Demaine and Joseph O'Rourke},
+  title        = {Updates to {C}hapter 22, {S}ection 22.5: Special classes of edge-unfoldable polyhedra},
+  year         = {2025},
+  howpublished = {\url{https://gfalop.org/updates/22.5.pdf}}
+}
+
+@misc{dibiase1990,
+  author       = {Julie DiBiase},
+  title        = {Polytope Unfolding},
+  year         = {1990},
+  howpublished = {Undergraduate thesis, Smith College}
+}
+
+@misc{schevon1987,
+  author       = {Catherine Schevon},
+  title        = {Unfolding polyhedra},
+  year         = {1987},
+  howpublished = {Usenet posting reporting joint work with Joseph O'Rourke, preserved at \url{https://ics.uci.edu/~eppstein/gina/unfold.html}}
+}
+
+@article{aronov1992,
+  author    = {Boris Aronov and Joseph O'Rourke},
+  title     = {Nonoverlap of the star unfolding},
+  journal   = {Discrete \& Computational Geometry},
+  volume    = {8},
+  number    = {3},
+  pages     = {219--250},
+  year      = {1992}
+}
+
+@inproceedings{orourke2023overlap,
+  author    = {Joseph O'Rourke},
+  title     = {Every combinatorial polyhedron can unfold with overlap},
+  booktitle = {Proceedings of the 35th Canadian Conference on Computational Geometry (CCCG)},
+  year      = {2023},
+  note      = {arXiv:2212.14721}
+}
+
+@misc{orourke2022quasi,
+  author        = {Joseph O'Rourke},
+  title         = {Hamiltonian quasigeodesics yield nets},
+  year          = {2022},
+  eprint        = {2206.05353},
+  archivePrefix = {arXiv},
+  note          = {arXiv:2206.05353}
 }
