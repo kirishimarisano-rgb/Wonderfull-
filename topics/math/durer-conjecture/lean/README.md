@@ -10,9 +10,7 @@ status: verified
 
 **結論：定理 1 和定理 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/theorem1_original_proof.tex)，沒有被 Lean 檢查過。
-
-**定理 2 的 Lean 證明和論文不同**：論文用 Pólya 定理和 Crofton 單調性（引理 3），這裡只用 Rolle 定理、連通性和角度的三角不等式。論文裡的那份證明本身沒有被 Lean 檢查。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 和 Theorem 2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -119,5 +117,9 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem2.py
 | 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
 | `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
 | Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |
+| Lemma 5（凸鏈收縮） | `chain_le` |
+| Theorem 2 的 Step 1（方向一致） | `planar_ne_zero`、`MonotoneECT.vol_ne_zero`、`MonotoneECT.exists_orientation` |
+| Theorem 2 的 Step 2（割線斜率） | `exists_slope_sign`、`slope_mul_slope_nonneg`、`vol_crv_eq` |
+| Theorem 2 的 Step 3（角落） | `det3_dir`、`monotone_chain_lt_pi` |
 | Theorem 2 | `ect_curve_unfolding`、`monotone_ect_unfolding` |
 | Theorem 2 的推論 | `Families.lean` 的五條定理 |
