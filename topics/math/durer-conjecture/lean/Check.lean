@@ -23,6 +23,17 @@ open CyclicUnfolding
 #print axioms affine_breakdown_five
 #print axioms IsUnfolding.unique
 #print axioms IsSimpleNet.isUnfolding
+-- Proposition 1
+#print axioms spanning_star
+#print axioms cone_star
+#print axioms IsStarUnfolding.expand
+-- Proposition 2
+#print axioms bridge_separation
+#print axioms IsZipper.noOverlap
+#print axioms exists_lowerFan
+#print axioms exists_upperFan
+#print axioms Bistar.frontier_eq_fans
+#print axioms Alternating.bistar
 -- the surface of the polytope
 #print axioms frontier_eq_fans
 -- the hypotheses can be satisfied
@@ -38,3 +49,16 @@ example : ∃ P Q : ℕ → ℂ, IsSimpleNet 3 (fun i => !₂[1 * Real.cos (i : 
     2 * (i : ℝ)]) P Q :=
   (half_turn_helix_unfolding (θ := fun i => (i : ℝ)) one_pos two_pos le_rfl
     (fun _ _ _ _ h => Nat.cast_lt.2 h) (by simpa using le_of_lt Real.pi_gt_three)).2.2
+-- a vertex of a tetrahedron is adjacent to all others
+example : AdjacentToAll 0 {!₂[1, 0, 0], !₂[0, 1, 0], !₂[0, 0, 1]} := by
+  let f (i j : Fin 3) : E3 →ₗ[ℝ] ℝ :=
+    { toFun := fun x => -x i - x j
+      map_add' := fun x y => by simp only [PiLp.add_apply]; ring
+      map_smul' := fun r x => by simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
+  have hf (i j : Fin 3) (x : E3) : f i j x = -x i - x j := rfl
+  intro x hx
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+  rcases hx with rfl | rfl | rfl
+  · refine ⟨f 1 2, by simp [hf], ?_⟩; simp [hf]
+  · refine ⟨f 0 2, by simp [hf], ?_⟩; simp [hf]
+  · refine ⟨f 0 1, by simp [hf], ?_⟩; simp [hf]

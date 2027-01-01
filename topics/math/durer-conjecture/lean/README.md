@@ -1,18 +1,18 @@
 ---
-title: 論文四個定理的 Lean 4 形式化驗證
+title: 論文四個定理與兩個命題的 Lean 4 形式化驗證
 date: 2027-01-01
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 論文四個定理的 Lean 4 驗證
+# 論文四個定理與兩個命題的 Lean 4 驗證
 
 （編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例。）
 
-**結論：定理 1 到 4 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+**結論：定理 1 到 4、命題 1 和命題 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 4 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)），沒有被 Lean 檢查過。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 4 和 Proposition 1、2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)、[命題 1](../paper/archive/proposition1_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -57,9 +57,35 @@ status: verified
 
 例子和 2026-12-31 版論文的不同，原因見 [`../docs/ERRATA_2027-01-01.md`](../docs/ERRATA_2027-01-01.md)。
 
+### 命題 1（星狀引理）
+
+設凸多面體的頂點 `D` 和其他所有頂點都相鄰，`V` 是其他頂點的集合（至少 3 個）。條件 [`AdjacentToAll`](CyclicUnfolding/Star.lean) 的意思是：對每個 `x ∈ V`，都有一個線性函數恰好只在 `D` 和 `x` 取到最大值，也就是線段 `D x` 是一條邊。
+
+主定理 [`spanning_star`](CyclicUnfolding/Star.lean) 證明：
+
+1. **順序**：`V` 可以列成 `w 0, …, w m`，繞著 `D` 排一圈。
+2. **表面**：三角形 `w l, D, w (l+1)`，加上不含 `D` 的那些面的一個三角剖分 `T`，恰好是整個表面，而且彼此沒有共同的內部點。面不必是三角形。
+3. **可以攤平**：剪開 `D` 的所有邊後，攤平的方式存在（`IsStarUnfolding`）。
+4. **不重疊**：**每一種**攤平方式裡，任兩個三角形的內部都不相交。
+
+過程中證明了更強的 [`IsStarUnfolding.expand`](CyclicUnfolding/StarNet.lean)：攤平後，表面上任兩點的平面距離都不小於原本的空間距離。
+
+### 命題 2（橋接分離）
+
+設 `n ≥ 3`，`v 0, …, v n` 中所有含 `v 0` 或 `v n` 的遞增四點組方向都一致（[`Bistar`](CyclicUnfolding/Bridge.lean)）。`Bistar.frontier_eq_fans` 證明這時表面恰好是上下兩扇三角形。循環多胞體和它的任何仿射像都符合（`Alternating.bistar`）。
+
+沿環 `v 0, v 1, …, v n, v 0` 剪開，只留一條邊 `e`。主定理 [`bridge_separation`](CyclicUnfolding/Bridge.lean)：如果 `e` 在兩扇各自攤平後的凸包邊界上，那麼
+
+- 兩扇可以沿 `e` 接起來，一扇在一側；
+- 不管怎麼接，全部 `2(n-1)` 個三角形的內部兩兩不相交。
+
+`exists_lowerFan` 和 `exists_upperFan` 證明兩扇各自的攤平方式存在。扇角可以超過 180°。
+
 ## 沒有涵蓋的部分
 
-- 論文的命題 1（星狀引理）、命題 2（橋接分離）和 Bistar-Bridge 猜想都不在這裡。
+- Bistar-Bridge 猜想（一定有某條邊能橋接成功）還沒有人證明，命題 2 只說「凸包條件成立時會成功」。
+- 命題 1、2 的「不重疊」是指內部不相交，攤平後的邊界可能互相碰到。定理 1 到 4 的 `IsSimpleNet` 比較強，連邊界都不碰。
+- 「面恰好是那兩扇三角形」反過來推出 `Bistar` 條件，只在論文用一句話說明，沒有在 Lean 證明。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
 - 相變閾值 β* 只是數值結果，不在這裡。
 - 定理 3 的上界不是最好的。數值上，半圈螺旋線的扇角上確界是 90°（`c/R → 0` 時趨近），沒有證明。
@@ -96,6 +122,21 @@ status: verified
 3. **重疊**：寫出一個點在兩個三角形裡的重心座標，全部嚴格為正。
 4. **橋接展開圖**：每一對三角形都給一條分離直線，它和兩個三角形最多只碰在共用的頂點或邊。
 
+## 命題 1 的證明概要
+
+論文原本引用 Aronov–O'Rourke 的星狀展開定理再取極限。這裡換成直接的證明：
+
+1. **化為頂點**：兩點用重心座標表示時，「平面距離平方減空間距離平方」是各對頂點的同一個量的加權和，權重非負。所以只要檢查頂點對頂點。
+2. **切一刀**：取通過 `D` 和兩個頂點的平面（其中一點是 `D` 的像時，改成通過 `D`、那條底邊的中點和另一個頂點）。這個平面和剪開的邊只交在 `D` 或那兩個頂點，所以截面多邊形上有一段弧完全留在展開圖裡。
+3. **攤平只會變直**：弧在空間中是凸的。攤平後每段長度不變，每個轉角的大小不超過原本的轉角，因為方向和邊的夾角不變，再用角度的三角不等式。
+4. **臂引理**：轉角變小（允許反向，但不超過原本大小）時，兩端距離不會變短。這是 Cauchy 臂引理的推廣，O'Rourke 2001 年的論文有這個版本，這裡在 `Arm.lean` 另外寫了證明。
+5. **所以不重疊**：如果攤平後兩點重合，空間中也重合，那就是同一個三角形。
+
+## 命題 2 的證明概要
+
+1. **一扇自己不重疊**：下扇是「剪開 `v n` 的所有邊」那個展開圖的一部分，上扇是 `v 0` 的。所以直接用命題 1 的距離不等式。
+2. **兩扇互不重疊**：`e` 在凸包邊界上，所以整扇都在 `e` 所在直線的同一側。兩扇分在兩側，內部就不相交。
+
 ## 表面的證明概要
 
 [`frontier_eq_fans`](CyclicUnfolding/Boundary.lean)：表面上的點有支撐平面（Hahn–Banach 定理）。平面碰到的頂點不超過三個；碰到三個就是面；碰到兩個時，五點的仿射相依關係排除「兩個都不是端點、又不相鄰」的情形，其餘情形都落在某個三角形裡。
@@ -120,6 +161,13 @@ status: verified
 | `Layout.lean` | 可能重疊的攤平方式、全等意義下的唯一性 |
 | `Overlap.lean` | 「剪法失敗」和橋接展開圖的定義與工具 |
 | `Affine.lean` | 定理 4 的兩個例子 |
+| `Arm.lean` | 臂引理的推廣，寫成沿著弧前進時保持的不變量 |
+| `StarArc.lean` | 弧穿過一個三角形 |
+| `StarExpand.lean` | 弧穿過整個三角剖分，頂點之間的距離不變短 |
+| `StarFaces.lean` | 不含 `D` 的面的三角剖分存在、所有三角形合起來是表面 |
+| `StarNet.lean` | 任兩點的距離不變短、不重疊、攤平方式存在 |
+| `Star.lean` | 頂點的環狀順序、命題 1 |
+| `Bridge.lean` | 命題 2 |
 
 ## 重現
 
@@ -162,14 +210,31 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
 python3 topics/math/durer-conjecture/tests/sanity_lean_theorem4.py
 ```
 
+兩個命題也有一支（約 45 秒）：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_propositions.py
+```
+
+- 命題 1：約 3.8 萬個隨機多面體，沒有重疊，也沒有任何頂點距離變短。對照組：同樣的多面體改用隨機生成樹剪開，有 1,203 個重疊。
+- 命題 2：約 4.7 萬條符合凸包條件的邊，全部不重疊，其中 1,543 條的扇角超過 180°，671 條來自「雙星但不是循環順序」的多面體。對照組：不符合凸包條件的 3.7 萬條邊裡有 1,553 條重疊。
+
+每次跑的數量會隨機器速度變動。
+
 ## 論文與 Lean 的對照
 
 | 論文 | Lean |
 |---|---|
+| Proposition 1 的環狀順序 | `exists_cyclic_order` |
+| Proposition 1 的化為頂點 | `norm_bary_le` |
+| Proposition 1 的截面和臂引理 | `Inv.start`、`Inv.step`、`Inv.finish`、`Triang.expand_vertex`、`Triang.expand_flap`、`Triang.expand_root` |
+| Proposition 1 | `cone_star`、`spanning_star` |
+| Proposition 2 | `IsLowerFan.disjoint`、`IsUpperFan.disjoint`、`exists_hinge`、`bridge_separation` |
 | Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar`、`frontier_eq_fans` |
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
-| 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
-| 式 (2)（反餘切加法） | `acot_add_acot_le` |
+| 式 (1)（距離不變短） | `IsStarUnfolding.corner_le`、`IsStarUnfolding.expand` |
+| 式 (2)（同平面角度相加） | `angle_add_eq_of_between` |
+| 式 (3)（反餘切加法） | `acot_add_acot_le` |
 | Lemma 3（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
 | 情況 `a ≥ 0` | `H_lt_pi` |
 | 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |

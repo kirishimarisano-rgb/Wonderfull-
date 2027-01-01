@@ -28,6 +28,7 @@ D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asserted that ever
 (2) The same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings. The proof uses only Rolle's theorem and the triangle inequality for angles, and has also been verified in Lean~4.
 (3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches. The proof uses the same tools and has also been verified in Lean~4.
 (4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit affine cyclic counterexamples with integer vertices and rational planar layouts, verified in Lean~4, already for tetrahedra ($n=4$, the minimal size) and for $n=5$, and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
+The two general non-overlap results that we use, for cuts along all edges at one vertex and for two fans hinged at a common convex-hull edge, are proved here by elementary means and verified in Lean~4.
 \end{abstract}
 
 \section{Introduction}
@@ -41,10 +42,26 @@ A \emph{Hamiltonian} or \emph{zipper} edge unfolding~\cite{shephard1975,demaine2
 If a vertex $v$ of a convex polyhedron $P$ is adjacent to all other vertices, then cutting all edges at $v$ yields an unfolding without overlap of face interiors.
 \end{proposition}
 \begin{proof}
-Each edge $vw$ is a line segment, hence the unique shortest path on $\partial P$ from $v$ to $w$. For a generic point $x$ near $v$, cutting the shortest paths from $x$ to all vertices gives the star unfolding, which does not overlap by Aronov and O'Rourke~\cite{aronov1992}. As $x\to v$ these cuts converge to the edges at $v$, and an overlap of interiors in the limit would persist for $x$ near $v$.
+Let $w_0,\dots,w_m$ be the other vertices in cyclic order around $v$, with indices modulo $m+1$, and triangulate the faces that do not contain $v$. After the cuts the surface is a disc: a triangulated polygon $w_0w_1\cdots w_m$ with a triangle $w_lvw_{l+1}$ attached to each side. In the layout $v$ has $m+1$ images. Write $\bar p$ for a position in the layout of a point $p$ of the surface. We show that
+\begin{equation}\label{eq:expand}
+|\bar p-\bar q|\ \ge\ |p-q|\qquad\text{for all $p$, $q$ and all their positions.}
+\end{equation}
+This proves the proposition: a common interior point of two triangles of the layout would be $\bar p=\bar q$ with $p$ and $q$ interior points of two different triangles of the surface, so $p\ne q$.
+
+\emph{Reduction to corners.} Let $p=\sum a_iP_i$ and $q=\sum b_jQ_j$ in barycentric coordinates of two triangles. Then
+\[
+|\bar p-\bar q|^2-|p-q|^2=\sum_{i,j}a_ib_j\left(|\bar P_i-\bar Q_j|^2-|P_i-Q_j|^2\right),
+\]
+because the terms with two corners of the same triangle cancel. So it suffices to prove \eqref{eq:expand} for corners. If both are images of $v$, the right side is $0$. So let $q=w_j$, and let $p$ be another $w_i$ or the image of $v$ in a triangle $w_lvw_{l+1}$. If $p$ and $q$ are corners of a common triangle at $v$, equality holds.
+
+\emph{A plane section.} Otherwise let $\Pi$ be the plane through $v$, $w_j$ and $w_i$, or through $v$, $w_j$ and the midpoint of $w_lw_{l+1}$. The edges at $v$ span the extreme rays of a convex cone, and a plane through the apex contains at most two of them, so $\Pi$ meets the other edges at $v$ only in $v$. Hence the boundary of the convex polygon $\Pi\cap P$ contains an arc $p=c_0,c_1,\dots,c_r=q$ that does not cross a cut edge: between $w_i$ and $w_j$ it is the arc that avoids $v$, and in the other case it starts at $v$ in the triangle $w_lvw_{l+1}$. This arc is a convex chain. Its image in the layout has the same side lengths. Let $u$ and $u'$ be the directions before and after $c_s$, let $\tau=\angle(u,u')$ be the turning angle, and let $g$ be the direction of the edge that contains $c_s$. In the layout both directions keep their angles with $g$ and the arc crosses from one side of this edge to the other, so the turning angle there is at most
+\[
+|\angle(u,g)-\angle(u',g)|\le\angle(u,u')=\tau
+\]
+in absolute value. By the extension of Cauchy's arm lemma to turning angles in $[-\tau,\tau]$, due to O'Rourke~\cite[Theorem~1]{orourke2001arm} and close to a theorem of Schur, the distance of the end points does not decrease. This is \eqref{eq:expand}.
 \end{proof}
 
-By Lemma~1 below, $v_1$ and $v_n$ are adjacent to all other vertices of a cyclic polytope. So every polytope considered in this paper, including every affine image, has a net. Our results concern the much more restrictive doubly Hamiltonian unfoldings. We found no earlier proof of Theorems~1--3 in the literature, but the search was not exhaustive.
+By Lemma~1 below, $v_1$ and $v_n$ are adjacent to all other vertices of a cyclic polytope. So every polytope considered in this paper, including every affine image, has a net. The lemma also follows from the non-overlap of the star unfolding~\cite{aronov1992}, by moving its source point to $v$; the proof above is more direct. O'Rourke~\cite{orourke2001arm} used the same arm lemma to show that plane sections of a polytope develop without self-intersection. Our results concern the much more restrictive doubly Hamiltonian unfoldings. We found no earlier proof of Theorems~1--3 in the literature, but the search was not exhaustive.
 
 \section{Preliminaries and Elementary Lemmas}
 
@@ -56,6 +73,8 @@ U_i=\triangle(v_i,v_{i+1},v_n)\quad(1\le i\le n-2).
 \]
 The complement of the curve Hamiltonian path $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$ in the dual graph $G^*$ is the single Hamiltonian path $L_2-\dots-L_{n-1}\leftrightarrow U_1-\dots-U_{n-2}$ joined across the spine edge $(v_1,v_n)$.
 \end{lemma}
+
+We call a convex polyhedron whose vertices can be numbered such that its facets are these $2n-4$ triangles a \emph{bistar polyhedron}. Its \emph{fans} $S_L$ and $S_U$ are the unions of the $L_i$ and of the $U_i$.
 
 \begin{lemma}[Half-Plane Separation for Bistar Polyhedra]
 Let $\Theta_L=\sum_{i=2}^{n-1}\angle(v_i v_1 v_{i+1})$ and $\Theta_U=\sum_{i=1}^{n-2}\angle(v_i v_n v_{i+1})$. If $\Theta_L<\pi$ and $\Theta_U<\pi$, then unfolding $P$ along $G^*\setminus T_{\mathrm{curve}}$ with $(v_1,v_n)$ placed on $[0,D]\times\{0\}$ places $L_2,\dots,L_{n-1}$ strictly in $\{y\ge 0\}$ and $U_1,\dots,U_{n-2}$ strictly in $\{y\le 0\}$, touching $y=0$ only along $[0,D]\times\{0\}$. Thus the net is a strictly simple polygon.
@@ -156,7 +175,7 @@ so $A_1\le\operatorname{arccot}\frac32$. Next, $\cot^2A_2=\frac{16+9c^4}{25c^2}\
 \end{proof}
 
 \begin{remark}[Formal verification]\label{rem:lean}
-Theorems~1--4, including the bound in Theorem~3, and the five curve families of Corollary~1 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. They use only the three standard axioms of Lean. The propositions, the conjecture and the numerical values in this paper have not been formalized.
+Theorems~1--4, including the bound in Theorem~3, the five curve families of Corollary~1, and Propositions~1 and~2 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. For Proposition~1 the formal hypothesis is that the segment from $v$ to every other vertex is an edge; the cyclic order, the triangulation, inequality~\eqref{eq:expand}, the arm lemma and the existence of the layout are proved, and the conclusion holds for every layout. For Proposition~2 the hypothesis is that all quadruples $v_i,v_j,v_k,v_l$ with $i<j<k<l$ that contain $v_1$ or $v_n$ have the same orientation. This holds for every affine image of a cyclic polytope and describes the bistar polyhedra: it says that $v_2,\dots,v_n$ are in cyclic order around $v_1$ and $v_1,\dots,v_{n-1}$ around $v_n$. The formal proofs use only the three standard axioms of Lean. The Bistar-Bridge conjecture and the numerical values in this paper have not been formalized.
 \end{remark}
 
 \begin{remark}
@@ -343,8 +362,15 @@ On the generalized moment curve $(t,\beta t^2,t^3)$, $\sup_{t_1}L_\beta(t_1)$ cr
 Joining the two halves of $\partial P$ on either side of a Hamiltonian cycle across one shared edge was used by O'Rourke~\cite{orourke2022quasi} when the cycle is a quasigeodesic, so that both halves unfold to convex polygons. The fans below need not be convex.
 
 \begin{proposition}[Common Convex-Hull Bridge Separation]
-If an edge $e$ of the Hamiltonian cycle $C_n$ lies on the 2D convex hull boundary of both unfolded fans $S_L$ and $S_U$, then hinging $S_L$ and $S_U$ across $e$ (and cutting the remaining $n-1$ edges of $C_n$) yields a non-overlapping zipper unfolding.
+Let $P$ be a bistar polyhedron and $C_n=v_1v_2\cdots v_nv_1$. If an edge $e$ of $C_n$ lies on the boundary of the 2D convex hull of each of the unfolded fans $S_L$ and $S_U$, then hinging $S_L$ and $S_U$ across $e$ (and cutting the remaining $n-1$ edges of $C_n$) yields a zipper unfolding without overlap of face interiors.
 \end{proposition}
+\begin{proof}
+A single fan does not overlap itself: $v_n$ is adjacent to all other vertices, and $S_L$ is a part of the surface that stays connected when all edges at $v_n$ are cut, because the edges between consecutive $L_i$ are $v_1v_3,\dots,v_1v_{n-1}$. So the unfolded $S_L$ is a part of an unfolding as in Proposition~1. The same holds for $S_U$ and $v_1$.
+
+A supporting line of the convex hull of the unfolded $S_L$ at the midpoint of $e$ contains $e$. So $S_L$ lies on one closed side of the line through $e$, and so does $S_U$. In the hinged layout the two triangles at $e$ are on opposite sides of $e$, hence so are the two fans. The interiors of their triangles lie in the two open half-planes, so they are disjoint.
+\end{proof}
+
+The fans may have angles above $\pi$, and the two fans may touch along the line through $e$.
 
 Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in all $2{,}996$ cases. The same holds for $20{,}000$ random tetrahedra ($n=4$). This leads us to conjecture:
 

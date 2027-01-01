@@ -3,7 +3,7 @@
 ## math
 | 主題 | 路徑 | 來源 | 最後更新 | 狀態 |
 |---|---|---|---|---|
-| Dürer 猜想（凸多面體邊展開） | [topics/math/durer-conjecture](topics/math/durer-conjecture/) | Antigravity | 2026-12-31 | raw · 猜想本身已於 2026-11 被推翻；論文的四個定理都已由 Lean 4 驗證，其餘 AI 複查過、測試通過 |
+| Dürer 猜想（凸多面體邊展開） | [topics/math/durer-conjecture](topics/math/durer-conjecture/) | Antigravity | 2027-01-01 | raw · 猜想本身已於 2026-11 被推翻；論文的四個定理和兩個命題都已由 Lean 4 驗證，其餘 AI 複查過、測試通過 |
 | 橫截細胞層多代理放大與最優重啟理論 | [topics/math/orthogonal-sheaf-agents](topics/math/orthogonal-sheaf-agents/) | Antigravity | 2026-12-13 | raw · 檔案已上傳、測試與全軌道重現通過 |
 
 ## cs
