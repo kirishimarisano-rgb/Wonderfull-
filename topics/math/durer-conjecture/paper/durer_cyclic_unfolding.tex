@@ -16,7 +16,7 @@
 
 \title{Doubly Hamiltonian Edge Unfoldings of 3D Cyclic,\\ Chebyshev, and Helical Polytopes}
 \author{Computational \& Geometric Discovery Workspace}
-\date{December 2026}
+\date{January 2027}
 
 \begin{document}
 \maketitle
@@ -25,7 +25,7 @@
 D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asserted that every 3-dimensional convex polyhedron can be cut along a spanning tree of its edges and unfolded flat into a single non-overlapping planar polygon. Barish refuted it in November 2026, which leaves the question of which polyhedra unfold, and how. We study \emph{doubly Hamiltonian} unfoldings, in which the cut is a Hamiltonian path of edges and the faces form a chain; which convex polyhedra have one was posed as an open problem by Demaine et al.\ in 2010. We give infinite families that do:
 (1) Every canonical 3D cyclic polytope $C(t_1,\dots,t_n)$ on the moment curve $\gamma(t)=(t,t^2,t^3)$ admits a strictly simple \emph{doubly Hamiltonian} (zipper) edge unfolding along $T_{\mathrm{curve}}=\{(v_1,v_2),\dots,(v_{n-1},v_n)\}$, with both fan angles strictly less than $\pi$. The proof is elementary, based on the triangle inequality for angles, and has been verified in Lean~4. Numerically the supremum of the fan angle is about $146.33^\circ$.
 (2) The same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings. The proof uses only Rolle's theorem and the triangle inequality for angles, and has also been verified in Lean~4.
-(3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches.
+(3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches. The proof uses the same tools and has also been verified in Lean~4.
 (4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit exact-integer affine cyclic counterexamples, checked by an independent verifier, already for tetrahedra ($n=4$, the minimal size) and for $n=5$ ($V=5,F=6$), and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
 \end{abstract}
 
@@ -59,16 +59,6 @@ The complement of the curve Hamiltonian path $T_{\mathrm{curve}}=\{(v_1,v_2),\do
 \begin{lemma}[Half-Plane Separation for Bistar Polyhedra]
 Let $\Theta_L=\sum_{i=2}^{n-1}\angle(v_i v_1 v_{i+1})$ and $\Theta_U=\sum_{i=1}^{n-2}\angle(v_i v_n v_{i+1})$. If $\Theta_L<\pi$ and $\Theta_U<\pi$, then unfolding $P$ along $G^*\setminus T_{\mathrm{curve}}$ with $(v_1,v_n)$ placed on $[0,D]\times\{0\}$ places $L_2,\dots,L_{n-1}$ strictly in $\{y\ge 0\}$ and $U_1,\dots,U_{n-2}$ strictly in $\{y\le 0\}$, touching $y=0$ only along $[0,D]\times\{0\}$. Thus the net is a strictly simple polygon.
 \end{lemma}
-
-\begin{lemma}[Spherical Convex-Arc Monotonicity]
-Let $H\subset\mathbb{R}^3$ be a plane with $0\notin H$, and identify $H$ with an open hemisphere of $S^2$ by radial projection, so that directions of $H$ become points of the boundary great circle. Let $\Gamma$ be a strictly convex arc in $H$ from $A$ to $B$, where $B$ may be a direction at infinity, and let $\Pi$ be a polygonal chain from $A$ to $B$ (vertices at infinity allowed) such that $\Pi$ and the chord $AB$ bound a convex region containing $\Gamma$. Then for any partition $s_0<\dots<s_m$ along $\Gamma$,
-\[
-\sum_{j=1}^m d_{S^2}(\hat{\Gamma}(s_{j-1}),\hat{\Gamma}(s_j)) < \operatorname{len}_{S^2}(\hat{\Pi}).
-\]
-\end{lemma}
-\begin{proof}
-Radial projection maps lines to great circles, hence convex sets of $H$ to convex subsets of a closed hemisphere. Let $K$ be the convex hull of the points $\hat{\Gamma}(s_j)$ together with $\hat{A},\hat{B}$, and let $K'\supset K$ be the region bounded by $\hat{\Pi}$ and the chord. By the Cauchy--Crofton formula on $S^2$~\cite{santalo1976}, the length of a curve is a constant multiple of the integral, over all great circles, of the number of intersection points. Almost every great circle meets $\partial K$, respectively $\partial K'$, in $0$ or $2$ points, and every great circle that meets $K$ also meets $K'$; since $\Gamma$ is strictly convex, $K\ne K'$ and an open set of great circles meets $K'$ but not $K$. Hence $\operatorname{len}\partial K<\operatorname{len}\partial K'$. Subtracting the common chord $\hat{A}\hat{B}$ bounds the inscribed chain through $\hat{A},\hat{\Gamma}(s_0),\dots,\hat{\Gamma}(s_m),\hat{B}$, which is at least as long as the sum on the left.
-\end{proof}
 
 \section{Theorem 1: Universal Unfolding of 3D Cyclic Polytopes}
 
@@ -165,7 +155,7 @@ so $A_1\le\operatorname{arccot}\frac32$. Next, $\cot^2A_2=\frac{16+9c^4}{25c^2}\
 \end{proof}
 
 \begin{remark}[Formal verification]\label{rem:lean}
-Theorem~1, Theorem~2 and the five curve families of Corollary~1 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1 and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. They use only the three standard axioms of Lean. That the facets make up the whole boundary of the polytope is not part of the formal statements. Theorems~3 and~4 have not been formalized.
+Theorems~1--3, including the bound in Theorem~3, and the five curve families of Corollary~1 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1 and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. They use only the three standard axioms of Lean. That the facets make up the whole boundary of the polytope is not part of the formal statements. Theorem~4 has not been formalized.
 \end{remark}
 
 \begin{remark}
@@ -178,7 +168,7 @@ For fixed $t_1$, the supremum of $\Theta_L$ over all $t_2<\dots<t_n$ is the sphe
 Let $\gamma:I\to\mathbb{R}^3$ be a $C^3$ curve which, in some orthogonal coordinate system, has the form $\gamma(x)=(x,f(x),g(x))$ on an interval $I\subseteq\mathbb{R}$ where $f',g'$ do not change sign, $f''\neq 0$, $g''\neq 0$, and $W_3(x)=f''(x)g'''(x)-f'''(x)g''(x)\neq 0$ throughout $I$. Then for every $n\ge 4$, every $x_1<\dots<x_n\in I$, and every invertible diagonal scaling $\operatorname{diag}(\alpha,\beta,\lambda)$, cutting $\operatorname{conv}\{\gamma(x_i)\}$ along $T_{\mathrm{curve}}$ yields a strictly simple doubly Hamiltonian unfolding.
 \end{theorem}
 
-The proof replaces the comparison of arc lengths in Lemma~3 by a discrete statement about chains of vectors. We write $[u,v,w]$ for the determinant of $u,v,w\in\mathbb{R}^3$.
+The fan angles are bounded with a discrete statement about chains of vectors, which is also used for Theorem~3. We write $[u,v,w]$ for the determinant of $u,v,w\in\mathbb{R}^3$.
 
 \begin{lemma}[Convex chains contract]\label{lem:convex}
 Let $m\ge 1$ and $p_0,\dots,p_m,P\in\mathbb{R}^3$ be such that the determinants
@@ -244,12 +234,27 @@ For every $n\ge 4$, every $R,c>0$, and every $\theta_1<\dots<\theta_n$ with $\th
 \]
 \end{theorem}
 
+The fan angles are bounded with Lemma~\ref{lem:convex}, applied to a corner that does not depend on the vertices: the horizontal direction from $v_1$ to the axis of the helix.
+
 \begin{proof}
-By rotational symmetry set $\theta_1=0$, so $\theta_i\in[0,\pi]$. Dividing the secant vectors $(\cos\theta-1,\sin\theta,\frac{c}{R}\theta)$ by their positive last coordinate gives the arc
+\textbf{Step 1: orientation.} For real $y_1,\dots,y_4$ let $\Delta(y_1,\dots,y_4)$ be the determinant of the $4\times4$ matrix with the rows $(1,y_i,\cos y_i,\sin y_i)$. We claim that $\Delta>0$ whenever $y_1<\dots<y_4\le y_1+\pi$. Adding a constant to all $y_i$ does not change $\Delta$, by the addition formulas, so we may assume $y_i\in[-\frac\pi2,\frac\pi2]$. On this interval Step~1 in the proof of Theorem~2 applies to $f=\cos$ and $g=\sin$. Indeed, it uses the conditions on $f''$ and $W_3$ only at points given by Rolle's theorem, which lie in the interior of the interval, and there $f''=-\cos\ne 0$ and $W_3=\cos^2+\sin^2=1$; the other hypotheses of Theorem~2 are not used. So $\Delta$ has a constant sign, which is positive because $\Delta(-\frac\pi2,-\frac\pi3,\frac\pi3,\frac\pi2)=\pi\left(\frac{\sqrt3}2-\frac23\right)>0$. In particular any four points of the half turn are affinely independent, and Lemma~1 applies.
+
+\textbf{Step 2: directions.} A rotation about the axis followed by a translation along it gives $\theta_1=0$, so $\theta_i\in(0,\pi]$ for $i\ge 2$. The vertex at $\theta$ minus $v_1$ is $\theta\,\mathbf{q}(\theta)$ with
 \[
-p(\theta)=\frac{R}{c}\left(\frac{\cos\theta-1}{\theta},\frac{\sin\theta}{\theta}\right)
+\mathbf{q}(\theta)=\left(R\,\frac{\cos\theta-1}{\theta},\;R\,\frac{\sin\theta}{\theta},\;c\right),
 \]
-in the plane $z=1$, from $A=\frac{R}{c}(0,1)$ (as $\theta\to 0$) to $B=\frac{R}{c}(-\frac{2}{\pi},0)$ at $\theta=\pi$. Its second coordinate is strictly decreasing, and no three of its points are collinear because $\{1,\theta,\cos\theta,\sin\theta\}$ is a Chebyshev system on a half turn, so the arc is strictly convex. It lies in the strip $0\le y\le\frac{R}{c}$ and on the side $x\to-\infty$ of the chord $AB$ (check $\theta=\frac{\pi}{2}$). It is therefore enclosed by the chain $A\to D\to B$, where $D=(-1,0,0)$ is the direction at infinity common to the two boundary lines of the strip. Since $A\perp D$, the first side has length $\frac{\pi}{2}$; the second has length $\arctan(\frac{c\pi}{2R})$. For $\theta_n<\pi$ only a part of the arc is used. By Lemma~3, $\Theta_L<\frac{\pi}{2}+\arctan(\frac{c\pi}{2R})<\pi$. The screw-reversal isometry $\Psi(x,y,z)=(x,-y,-z)$ maps $\theta\mapsto-\theta$, yielding the same bound for $\Theta_U$.
+hence $\Theta_L=\sum_{i=2}^{n-1}\angle(\mathbf{q}(\theta_i),\mathbf{q}(\theta_{i+1}))$. Let $D=(-1,0,0)$, the direction from $v_1=(R,0,0)$ to the axis. For $0<\theta<\eta<\zeta\le\pi$ we have
+\begin{align*}
+[\mathbf{q}(\theta),\mathbf{q}(\eta),\mathbf{q}(\zeta)]&=\frac{R^2c}{\theta\eta\zeta}\,\Delta(0,\theta,\eta,\zeta)>0,\\
+[\mathbf{q}(\theta),D,\mathbf{q}(\eta)]&=Rc\left(\frac{\sin\theta}{\theta}-\frac{\sin\eta}{\eta}\right)>0,
+\end{align*}
+the second because $\sin$ is strictly concave on $[0,\pi]$, so that its secant slopes $\frac{\sin\theta}\theta$ from the origin are strictly decreasing.
+
+\textbf{Step 3: the bound.} If $\theta_n<\pi$, append $\mathbf{q}(\pi)$ to the chain $\mathbf{q}(\theta_2),\dots,\mathbf{q}(\theta_n)$; this does not decrease the sum of consecutive angles. By Step~2 the chain and $P=D$ satisfy the hypotheses of Lemma~\ref{lem:convex}, so
+\[
+\Theta_L\le\angle(\mathbf{q}(\theta_2),D)+\angle(D,\mathbf{q}(\pi)).
+\]
+The first angle is less than $\frac\pi2$, because $\mathbf{q}(\theta_2)\cdot D=R\,\frac{1-\cos\theta_2}{\theta_2}>0$. Since $\mathbf{q}(\pi)=(-\frac{2R}\pi,0,c)$, the second angle is $\arctan(\frac{c\pi}{2R})<\frac\pi2$. This proves the bound for $\Theta_L$. The rotation $\Psi(x,y,z)=(x,-y,-z)$ maps the point at $\theta$ to the point at $-\theta$ and exchanges the two fans, so the same bound holds for $\Theta_U$. Lemma~2 completes the proof.
 \end{proof}
 
 \section{Theorem 4: Metric Sharpness and Affine Counterexamples}

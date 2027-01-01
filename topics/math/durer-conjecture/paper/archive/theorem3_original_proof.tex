@@ -1,0 +1,28 @@
+% title: Original proof of Theorem 3, with Lemma 3 (archived)
+% date: 2027-01-01
+% superseded_by: ../durer_cyclic_unfolding.tex (Section "Theorem 3")
+%
+% These are the spherical arc lemma (Lemma 3 of the paper until 2027-01-01) and the proof of
+% Theorem 3 that used it. They were replaced by the lemma "Convex chains contract", which needs only
+% the triangle inequality for angles and is also verified in Lean 4 (see ../../lean/README.md).
+% The archived proofs of Theorems 1 and 2 refer to this Lemma 3 as well.
+% The two proofs below were NOT checked in Lean. No error is known.
+% This is a fragment and does not compile on its own.
+
+\begin{lemma}[Spherical Convex-Arc Monotonicity]
+Let $H\subset\mathbb{R}^3$ be a plane with $0\notin H$, and identify $H$ with an open hemisphere of $S^2$ by radial projection, so that directions of $H$ become points of the boundary great circle. Let $\Gamma$ be a strictly convex arc in $H$ from $A$ to $B$, where $B$ may be a direction at infinity, and let $\Pi$ be a polygonal chain from $A$ to $B$ (vertices at infinity allowed) such that $\Pi$ and the chord $AB$ bound a convex region containing $\Gamma$. Then for any partition $s_0<\dots<s_m$ along $\Gamma$,
+\[
+\sum_{j=1}^m d_{S^2}(\hat{\Gamma}(s_{j-1}),\hat{\Gamma}(s_j)) < \operatorname{len}_{S^2}(\hat{\Pi}).
+\]
+\end{lemma}
+\begin{proof}
+Radial projection maps lines to great circles, hence convex sets of $H$ to convex subsets of a closed hemisphere. Let $K$ be the convex hull of the points $\hat{\Gamma}(s_j)$ together with $\hat{A},\hat{B}$, and let $K'\supset K$ be the region bounded by $\hat{\Pi}$ and the chord. By the Cauchy--Crofton formula on $S^2$~\cite{santalo1976}, the length of a curve is a constant multiple of the integral, over all great circles, of the number of intersection points. Almost every great circle meets $\partial K$, respectively $\partial K'$, in $0$ or $2$ points, and every great circle that meets $K$ also meets $K'$; since $\Gamma$ is strictly convex, $K\ne K'$ and an open set of great circles meets $K'$ but not $K$. Hence $\operatorname{len}\partial K<\operatorname{len}\partial K'$. Subtracting the common chord $\hat{A}\hat{B}$ bounds the inscribed chain through $\hat{A},\hat{\Gamma}(s_0),\dots,\hat{\Gamma}(s_m),\hat{B}$, which is at least as long as the sum on the left.
+\end{proof}
+
+\begin{proof}
+By rotational symmetry set $\theta_1=0$, so $\theta_i\in[0,\pi]$. Dividing the secant vectors $(\cos\theta-1,\sin\theta,\frac{c}{R}\theta)$ by their positive last coordinate gives the arc
+\[
+p(\theta)=\frac{R}{c}\left(\frac{\cos\theta-1}{\theta},\frac{\sin\theta}{\theta}\right)
+\]
+in the plane $z=1$, from $A=\frac{R}{c}(0,1)$ (as $\theta\to 0$) to $B=\frac{R}{c}(-\frac{2}{\pi},0)$ at $\theta=\pi$. Its second coordinate is strictly decreasing, and no three of its points are collinear because $\{1,\theta,\cos\theta,\sin\theta\}$ is a Chebyshev system on a half turn, so the arc is strictly convex. It lies in the strip $0\le y\le\frac{R}{c}$ and on the side $x\to-\infty$ of the chord $AB$ (check $\theta=\frac{\pi}{2}$). It is therefore enclosed by the chain $A\to D\to B$, where $D=(-1,0,0)$ is the direction at infinity common to the two boundary lines of the strip. Since $A\perp D$, the first side has length $\frac{\pi}{2}$; the second has length $\arctan(\frac{c\pi}{2R})$. For $\theta_n<\pi$ only a part of the arc is used. By Lemma~3, $\Theta_L<\frac{\pi}{2}+\arctan(\frac{c\pi}{2R})<\pi$. The screw-reversal isometry $\Psi(x,y,z)=(x,-y,-z)$ maps $\theta\mapsto-\theta$, yielding the same bound for $\Theta_U$.
+\end{proof}

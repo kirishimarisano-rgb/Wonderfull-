@@ -12,9 +12,7 @@ status: verified
 
 **結論：定理 1、定理 2 和定理 3 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 和 Theorem 2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)），沒有被 Lean 檢查過。
-
-**定理 3 的 Lean 證明和論文不同**：論文用 Crofton 單調性（引理 3），這裡用凸鏈收縮（論文的引理 5）。論文裡的那份證明本身沒有被 Lean 檢查。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1、2、3 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -139,16 +137,18 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
 | 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
 | 式 (2)（反餘切加法） | `acot_add_acot_le` |
-| Lemma 4（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
+| Lemma 3（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
 | 情況 `a ≥ 0` | `H_lt_pi` |
 | 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
 | `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
 | Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |
-| Lemma 5（凸鏈收縮） | `chain_le` |
+| Lemma 4（凸鏈收縮） | `chain_le` |
 | Theorem 2 的 Step 1（方向一致） | `planar_ne_zero`、`ChebyshevCurve.vol_ne_zero`、`ChebyshevCurve.exists_orientation` |
 | Theorem 2 的 Step 2（割線斜率） | `exists_slope_sign`、`slope_mul_slope_nonneg`、`vol_crv_eq` |
 | Theorem 2 的 Step 3（角落） | `det3_dir`、`monotone_chain_lt_pi` |
 | Theorem 2 | `ect_curve_unfolding`、`monotone_ect_unfolding` |
 | Theorem 2 的推論 | `Families.lean` 的五條定理 |
-| Theorem 3 的扇角上界 | `helix_lower_fan`、`helix_upper_fan`、`helix_bound_lt_pi` |
+| Theorem 3 的 Step 1（方向一致） | `chebyshevCurve_helix`、`vol_helix_pos` |
+| Theorem 3 的 Step 2（方向和 `D`） | `angle_helix`、`sinc_lt` |
+| Theorem 3 的 Step 3（上界） | `helix_chain_lt`、`helix_lower_fan`、`angle_helix_neg`、`helix_upper_fan`、`helix_bound_lt_pi` |
 | Theorem 3 | `half_turn_helix_unfolding` |
