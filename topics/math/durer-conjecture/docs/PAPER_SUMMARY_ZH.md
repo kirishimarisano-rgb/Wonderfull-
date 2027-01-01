@@ -21,6 +21,7 @@
 2. **定理 2（單調象限 ECT 凸曲線展開定理，純符號證明）**：
    - 修正為「存在某組正交座標系」之嚴謹敘述，結合 Pólya Wronskian 定理與初等球面凸弧單調性（2026-12-31 起改用 Rolle 定理與凸鏈收縮，並已用 Lean 4 完整驗證；原本的證明在 [`paper/archive/theorem2_original_proof.tex`](../paper/archive/theorem2_original_proof.tex)），一口氣涵蓋指數、正冪、雙曲、對數二次與四分之一圈螺旋線五大無窮家族（`1,500/1,500` 實測通過）。
 3. **定理 3（半圈圓柱螺旋線展開定理）**：
+   - **2026-12-31**：已用 Lean 4 完整驗證，包含扇角上界，見 [`../lean/README.md`](../lean/README.md)。論文在 2027-01-01 改用同一個證明（凸鏈收縮）；原本的證明在 [`paper/archive/theorem3_original_proof.tex`](../paper/archive/theorem3_original_proof.tex)。
    - 證明對任意半徑 $R>0$、螺距 $c>0$ 與張角 $\theta_n - \theta_1 \le \pi$ 之圓柱螺旋線，沿 $T_{\text{curve}}$ 剪開皆恆得嚴格無重疊展開圖（$\Theta_L, \Theta_U < \frac{\pi}{2} + \arctan(\frac{c\pi}{2R}) < \pi$），經 `1,000/1,000` 極端螺旋線驗證通過（[helix_halfturn_unfolding.svg](../results/helix_halfturn_unfolding.svg)）。
 4. **定理 4（仿射度量崩潰定理與整數反例）**：
    - 獨立驗證器認證 $n=4$（四面體，最小頂點數）與 $n=5$ ($V=5, F=6$) 精確整數仿射反例。

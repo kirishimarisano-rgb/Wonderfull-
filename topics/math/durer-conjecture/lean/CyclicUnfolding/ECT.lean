@@ -64,7 +64,7 @@ theorem MonotoneECT.unfolding (H : MonotoneECT I f f₁ f₂ f₃ g g₁ g₂ g�
       (crv α β γ f g (x (j + 1))) < π ∧
     ∑ j ∈ Finset.range (n - 1), ∠ (crv α β γ f g (x j)) (crv α β γ f g (x n))
       (crv α β γ f g (x (j + 1))) < π := by
-  obtain ⟨ε, hε, h⟩ := H.exists_orientation hα hβ hγ
+  obtain ⟨ε, hε, h⟩ := H.chebyshevCurve.exists_orientation hα hβ hγ
   have lt {i j : ℕ} (hij : i < j) (hj : j ≤ n) : x i < x j :=
     hmono (mem_Iic.2 (by omega)) (mem_Iic.2 hj) hij
   have hA : Alternating n ε fun i => crv α β γ f g (x i) := fun i j k l hij hjk hkl hl =>

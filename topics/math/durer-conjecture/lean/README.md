@@ -1,16 +1,18 @@
 ---
-title: 定理 1 與定理 2 的 Lean 4 形式化驗證
+title: 定理 1、2、3 的 Lean 4 形式化驗證
 date: 2026-12-31
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 定理 1 與定理 2 的 Lean 4 驗證
+# 定理 1、2、3 的 Lean 4 驗證
 
-**結論：定理 1 和定理 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+（編號照論文：定理 3 是半圈螺旋線。）
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 和 Theorem 2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文在 2026-12-31 之前的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)），沒有被 Lean 檢查過。
+**結論：定理 1、定理 2 和定理 3 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1、2、3 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -37,11 +39,18 @@ status: verified
 - `monotone_ect_unfolding` 是導數寫成明確函數的版本，條件更弱：不要求三階導數連續。
 - 論文推論的五個曲線族也都驗證了（[`Families.lean`](CyclicUnfolding/Families.lean)）：`power_unfolding`、`exp_unfolding`、`hyperbolic_unfolding`、`log_quadratic_unfolding`、`quarter_helix_unfolding`。這同時說明定理的條件真的有例子滿足。
 
+### 定理 3（半圈螺旋線）
+
+設 `R, c > 0`、`n ≥ 3`、`θ 0 < … < θ n`，而且 `θ n - θ 0 ≤ π`。頂點是 `(R cos θ i, R sin θ i, c·θ i)`。
+
+主定理 [`half_turn_helix_unfolding`](CyclicUnfolding/Helix.lean) 的結論和前兩個定理一樣。論文的扇角上界也一起驗證了：`helix_lower_fan` 和 `helix_upper_fan` 證明兩側扇角都嚴格小於 `π/2 + arctan(cπ/(2R))`，`helix_bound_lt_pi` 證明這個上界小於 `π`。
+
 ## 沒有涵蓋的部分
 
 - 「凸多胞體的表面就是所有面的聯集」以及「哪條邊由哪兩個面共用」是標準事實，寫在說明裡，沒有形式化。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
-- 半圈螺旋線（論文的定理 3）、仿射反例（論文的定理 4）和相變閾值 β* 都不在這裡。
+- 仿射反例（論文的定理 4）和相變閾值 β* 都不在這裡。
+- 定理 3 的上界不是最好的。數值上，半圈螺旋線的扇角上確界是 90°（`c/R → 0` 時趨近），沒有證明。
 
 ## 定理 1 的證明概要
 
@@ -59,7 +68,14 @@ status: verified
 2. **方向一致**：所有遞增的四點組構成一個凸集合，四面體的有號體積在上面連續而且沒有零點，所以符號固定。面的列表由此得到，不需要引用 Pólya 定理。
 3. **凸鏈收縮**（`chain_le`）：方向 `p 0, …, p m` 排成凸鏈，而且落在三角形 `p 0, P, p m` 裡，那麼相鄰夾角的和不超過 `∠(p 0, P) + ∠(P, p m)`。做法是對長度歸納：把線段 `p 0 → p 1` 延長到 `P` 到 `p m` 的邊上，交點當新的角落。只用角度的三角不等式和同平面角度相加，不需要積分。
 4. **選角落**：從一個頂點看出去，方向是 `(a, b·F, c·G)`，`F`、`G` 是割線斜率，嚴格單調而且不變號。外接矩形兩個角落的其中一個可以當 `P`。相關向量的內積都是正的，所以兩個角都小於 90°，總和小於 180°。
-5. **攤平**：`unfolding_of_alternating` 對任何「四點方向一致、兩側扇角小於 180°」的點列都成立，定理 1 和定理 2 共用。
+5. **攤平**：`unfolding_of_alternating` 對任何「四點方向一致、兩側扇角小於 180°」的點列都成立，三個定理共用。
+
+## 定理 3 的證明概要
+
+1. **方向一致**：把參數平移到以 0 為中心的半圈，`cos'' = -cos` 在區間內部沒有零點，`f''g''' - f'''g'' = 1`，所以定理 2 的 Rolle 論證可以直接用。那裡的非零條件只需要在區間內部成立。符號用一組對稱的點（±60°、±90°）算出來是正的。
+2. **角落是水平指向軸的方向**：設第一個頂點在 `θ = 0`。從它看出去，轉了 `φ` 的頂點方向是 `(R(cos φ - 1)/φ, R sin φ/φ, c)`。取 `D = (-1, 0, 0)` 當角落，也就是從第一個頂點水平指向螺旋軸的方向。因為 `sin φ/φ` 在 `(0, π]` 上嚴格遞減，凸鏈收縮引理的條件剛好都成立。
+3. **上界**：把鏈延長到 `φ = π`。第一段和 `D` 的夾角小於 90°，`D` 和終點方向的夾角恰好是 `arctan(cπ/(2R))`。
+4. **上扇**：由旋轉 `(x,y,z) ↦ (x,-y,-z)` 化為下扇。
 
 | 檔案 | 內容 |
 |---|---|
@@ -76,6 +92,7 @@ status: verified
 | `Chebyshev.lean` | Rolle 論證、方向一致、割線斜率單調 |
 | `ECT.lean` | 定理 2 |
 | `Families.lean` | 定理 2 推論的五個曲線族 |
+| `Helix.lean` | 定理 3 |
 
 ## 重現
 
@@ -104,6 +121,14 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem2.py
 
 它在五個曲線族上跑約 4 萬組隨機參數，檢查面的列表、扇角和重疊，沒有失敗。對照組：拿掉「單調」條件後，1,500 組裡有 82 組扇角達到或超過 180°；把兩個頂點對調，面的檢查也會失敗。
 
+定理 3 也有一支（約 25 秒）：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
+```
+
+它跑約 2.7 萬組隨機螺旋線，檢查面的列表、扇角上界和重疊，沒有失敗。對照組：跨度改成 1.8π 後，500 組全部超過上界。
+
 ## 論文與 Lean 的對照
 
 | 論文 | Lean |
@@ -112,14 +137,18 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem2.py
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
 | 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
 | 式 (2)（反餘切加法） | `acot_add_acot_le` |
-| Lemma 4（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
+| Lemma 3（切線鏈收縮） | `angle_add_G_le`、`angle_add_H_le` |
 | 情況 `a ≥ 0` | `H_lt_pi` |
 | 情況 `0 < c ≤ 1`、`c ≥ 1` | `start_lt_pi_of_le_one`、`start_lt_pi_of_one_le` |
 | `I(c) ≥ 0`、`J(c) ≥ 0` | `poly_I`、`poly_II` |
 | Theorem 1 | `lower_fan_angle_lt_pi`、`upper_fan_angle_lt_pi`、`moment_curve_unfolding` |
-| Lemma 5（凸鏈收縮） | `chain_le` |
-| Theorem 2 的 Step 1（方向一致） | `planar_ne_zero`、`MonotoneECT.vol_ne_zero`、`MonotoneECT.exists_orientation` |
+| Lemma 4（凸鏈收縮） | `chain_le` |
+| Theorem 2 的 Step 1（方向一致） | `planar_ne_zero`、`ChebyshevCurve.vol_ne_zero`、`ChebyshevCurve.exists_orientation` |
 | Theorem 2 的 Step 2（割線斜率） | `exists_slope_sign`、`slope_mul_slope_nonneg`、`vol_crv_eq` |
 | Theorem 2 的 Step 3（角落） | `det3_dir`、`monotone_chain_lt_pi` |
 | Theorem 2 | `ect_curve_unfolding`、`monotone_ect_unfolding` |
 | Theorem 2 的推論 | `Families.lean` 的五條定理 |
+| Theorem 3 的 Step 1（方向一致） | `chebyshevCurve_helix`、`vol_helix_pos` |
+| Theorem 3 的 Step 2（方向和 `D`） | `angle_helix`、`sinc_lt` |
+| Theorem 3 的 Step 3（上界） | `helix_chain_lt`、`helix_lower_fan`、`angle_helix_neg`、`helix_upper_fan`、`helix_bound_lt_pi` |
+| Theorem 3 | `half_turn_helix_unfolding` |

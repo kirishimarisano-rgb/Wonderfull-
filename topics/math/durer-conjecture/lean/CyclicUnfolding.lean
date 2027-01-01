@@ -13,3 +13,4 @@ public import CyclicUnfolding.MonotoneFan
 public import CyclicUnfolding.Chebyshev
 public import CyclicUnfolding.ECT
 public import CyclicUnfolding.Families
+public import CyclicUnfolding.Helix
