@@ -52,10 +52,12 @@ Let `n ≥ 3` and `t 0 < t 1 < … < t n`. Consider the cyclic polytope with the
 `γ (t 0), …, γ (t n)` on the moment curve `γ s = (s, s², s³)`.
 
 * Its facets are exactly the triangles `0, i, i + 1` and `i, i + 1, n`.
+* Its surface is the union of these triangles.
 * Cutting along the path `γ (t 0), γ (t 1), …, γ (t n)` unfolds these facets to a simple net. -/
 theorem moment_curve_unfolding (hn : 3 ≤ n) (ht : StrictMonoOn t (Set.Iic n)) :
     (∀ i j k, i < j → j < k → k ≤ n →
       (IsFacet n (fun i => γ (t i)) i j k ↔ (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+    frontier (convexHull ℝ ((fun i => γ (t i)) '' Set.Iic n)) = fans n (fun i => γ (t i)) ∧
     ∃ P Q : ℕ → ℂ, IsSimpleNet n (fun i => γ (t i)) P Q :=
   unfolding_of_alternating hn (alternating_γ ht) (lower_fan_angle_lt_pi ht)
     (upper_fan_angle_lt_pi ht)

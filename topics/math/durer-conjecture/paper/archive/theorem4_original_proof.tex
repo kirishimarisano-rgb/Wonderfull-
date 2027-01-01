@@ -1,0 +1,29 @@
+% title: Original statement and proof of Theorem 4 (archived)
+% date: 2027-01-01
+% superseded_by: ../durer_cyclic_unfolding.tex (Section "Theorem 4")
+%
+% This is the version that the paper used before 2027-01-01. It was replaced because of two problems
+% (see ../../docs/ERRATA_2027-01-01.md):
+% 1. For this tetrahedron the only inner edge of the curve is v_2 v_3, and the Bistar-Bridge cut
+%    across it DOES overlap. Only the cuts across v_1 v_2 and v_3 v_4 work. So the statement is
+%    wrong for n = 4 if "interior" means "not at an end of the curve".
+% 2. The vertices of the example with n = 5 were rounded to integers after the affine map, so it was
+%    not proved that they are exactly an affine image of points on the moment curve.
+% The overlaps themselves are correct. The new examples are exact and verified in Lean 4.
+% This is a fragment and does not compile on its own.
+
+\begin{theorem}[Affine Breakdown of $T_{\mathrm{curve}}$]
+The validity of $T_{\mathrm{curve}}$ is not affine-invariant. For $n=4$, the minimal size, and for $n=5$ there are exact-integer convex polyhedra $P=A\cdot C(t_1,\dots,t_n)$ with $\det A>0$ for which $T_{\mathrm{curve}}$ strictly self-overlaps, while a Bistar-Bridge cut across an interior curve edge unfolds $P$ without overlap.
+\end{theorem}
+
+\begin{proof}
+For $n=4$ take $(t_1,\dots,t_4)=(0,1,2,3)$ and
+\[
+A=\frac16\begin{pmatrix}91&-69&14\\ 80&-63&13\\ 18&-15&3\end{pmatrix},\qquad \det A=\tfrac16,
+\]
+so that the vertices are $v_1=(0,0,0)$, $v_2=(6,5,1)$, $v_3=(3,2,0)$, $v_4=(5,4,0)$. The squared edge lengths at $v_4$ are $|v_1v_4|^2=41$, $|v_2v_4|^2=3$, $|v_3v_4|^2=8$, and with $|v_1v_2|^2=62$, $|v_2v_3|^2=19$ the law of cosines gives
+\[
+\Theta_U=\arccos\frac{-18}{2\sqrt{123}}+\arccos\frac{-8}{2\sqrt{24}}\approx 144.2^\circ+144.7^\circ>\pi ,
+\]
+so Lemma~2 does not apply: Fan $U$ turns back across the line $v_1v_4$ and its last triangle meets the first triangle of Fan $L$ in an interior point (separating-axis penetration $0.596$). For $n=5$ the example has $V=5$, $E=9$, $F=6$ and penetration $9.5724$ at integer scale $S=100$. Both overlaps, and the absence of overlap for the Bistar-Bridge cuts, are confirmed by a second verifier that shares no code with the search.
+\end{proof}

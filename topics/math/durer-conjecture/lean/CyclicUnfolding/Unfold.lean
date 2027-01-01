@@ -1,6 +1,7 @@
 module
 
 public import CyclicUnfolding.Net
+public import CyclicUnfolding.Boundary
 
 /-!
 # The unfolding theorem for alternating point sequences
@@ -306,8 +307,9 @@ theorem unfolding_of_alternating (hn : 3 ≤ n) {ε : ℝ} (hv : Alternating n �
     (hU : ∑ j ∈ Finset.range (n - 1), ∠ (v j) (v n) (v (j + 1)) < π) :
     (∀ i j k, i < j → j < k → k ≤ n →
       (IsFacet n v i j k ↔ (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+    frontier (convexHull ℝ (v '' Set.Iic n)) = fans n v ∧
     ∃ P Q : ℕ → ℂ, IsSimpleNet n v P Q :=
-  ⟨fun _ _ _ h1 h2 h3 => isFacet_iff hn hv h1 h2 h3, _, _,
+  ⟨fun _ _ _ h1 h2 h3 => isFacet_iff hn hv h1 h2 h3, frontier_eq_fans hn hv, _, _,
     isSimpleNet (by omega) (hv.goodFans hn hL hU)⟩
 
 end CyclicUnfolding

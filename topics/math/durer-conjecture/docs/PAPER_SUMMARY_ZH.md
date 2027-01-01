@@ -24,6 +24,7 @@
    - **2026-12-31**：已用 Lean 4 完整驗證，包含扇角上界，見 [`../lean/README.md`](../lean/README.md)。論文在 2027-01-01 改用同一個證明（凸鏈收縮）；原本的證明在 [`paper/archive/theorem3_original_proof.tex`](../paper/archive/theorem3_original_proof.tex)。
    - 證明對任意半徑 $R>0$、螺距 $c>0$ 與張角 $\theta_n - \theta_1 \le \pi$ 之圓柱螺旋線，沿 $T_{\text{curve}}$ 剪開皆恆得嚴格無重疊展開圖（$\Theta_L, \Theta_U < \frac{\pi}{2} + \arctan(\frac{c\pi}{2R}) < \pi$），經 `1,000/1,000` 極端螺旋線驗證通過（[helix_halfturn_unfolding.svg](../results/helix_halfturn_unfolding.svg)）。
 4. **定理 4（仿射度量崩潰定理與整數反例）**：
+   - **2027-01-01**：換成兩個精確的整數例子（平面座標全是有理數），並用 Lean 4 完整驗證：沿曲線剪開怎麼攤都重疊，跨內部邊 v2v3 橋接則得到簡單展開圖。舊例子的問題見 [ERRATA_2027-01-01.md](ERRATA_2027-01-01.md)，舊證明在 [`paper/archive/theorem4_original_proof.tex`](../paper/archive/theorem4_original_proof.tex)。下一行說的是舊例子。
    - 獨立驗證器認證 $n=4$（四面體，最小頂點數）與 $n=5$ ($V=5, F=6$) 精確整數仿射反例。
 5. **命題 2 與 Bistar-Bridge Zipper 猜想**：
    - 證明「共同凸包橋接分離引理」，並基於 `2,996/2,996 (100%)` 極端仿射測試（$n\in[5,20]$）與 20,000 個隨機四面體（$n=4$）提出猜想。

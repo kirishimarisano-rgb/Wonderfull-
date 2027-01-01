@@ -8,7 +8,8 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 
 The vertices are `(R cos θ, R sin θ, c θ)` for parameters in an interval of length at most `π`.
 Seen from the first vertex, the others lie on a convex chain. It is enclosed by the corner in the
-horizontal direction that points from the first vertex to the axis of the helix. This gives the bound `π / 2 + arctan (c π / (2 R))` for both fan angles.
+horizontal direction that points from the first vertex to the axis of the helix. This gives the
+bound `π / 2 + arctan (c π / (2 R))` for both fan angles.
 -/
 
 @[expose] public section
@@ -278,6 +279,7 @@ Let `R, c > 0`, `n ≥ 3` and `θ 0 < … < θ n` with `θ n - θ 0 ≤ π`. Con
 vertices `(R cos (θ i), R sin (θ i), c θ i)`.
 
 * Its facets are exactly the triangles `0, i, i + 1` and `i, i + 1, n`.
+* Its surface is the union of these triangles.
 * Cutting along the path `0, 1, …, n` unfolds these facets to a simple net.
 
 The bounds for the fan angles are `helix_lower_fan` and `helix_upper_fan`. -/
@@ -286,6 +288,8 @@ theorem half_turn_helix_unfolding (hR : 0 < R) (hc : 0 < c) (hn : 3 ≤ n)
     (∀ i j k, i < j → j < k → k ≤ n →
       (IsFacet n (fun i => !₂[R * cos (θ i), R * sin (θ i), c * θ i]) i j k ↔
         (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+    frontier (convexHull ℝ ((fun i => !₂[R * cos (θ i), R * sin (θ i), c * θ i]) '' Iic n)) =
+      fans n (fun i => !₂[R * cos (θ i), R * sin (θ i), c * θ i]) ∧
     ∃ P Q : ℕ → ℂ, IsSimpleNet n (fun i => !₂[R * cos (θ i), R * sin (θ i), c * θ i]) P Q := by
   have le {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n) : θ i ≤ θ j :=
     hmono.monotoneOn (mem_Iic.2 (by omega)) (mem_Iic.2 hj) hij
@@ -304,13 +308,14 @@ theorem half_turn_helix_unfolding (hR : 0 < R) (hc : 0 < c) (hn : 3 ≤ n)
     rw [hv, hv, hv, vsub_eq_sub, vsub_eq_sub, vsub_eq_sub, vsub_eq_sub, ← map_sub, ← map_sub,
       angle_isometry]
   have hB := helix_bound_lt_pi R c
-  obtain ⟨h1, P, Q, h2⟩ := unfolding_of_alternating hn hA
+  obtain ⟨h1, h3, P, Q, h2⟩ := unfolding_of_alternating hn hA
     (by simp only [ang]; exact (helix_lower_fan hR hc hmono hspan).trans hB)
     (by simp only [ang]; exact (helix_upper_fan hR hc hmono hspan).trans hB)
   have e : (fun i => !₂[R * cos (θ i), R * sin (θ i), c * θ i]) =
       fun i => helixFrame (θ 0 + π / 2) (v i) := funext hv
   rw [e]
-  exact ⟨fun i j k hij hjk hk => (isFacet_isometry _).trans (h1 i j k hij hjk hk), P, Q,
+  exact ⟨fun i j k hij hjk hk => (isFacet_isometry _).trans (h1 i j k hij hjk hk),
+    frontier_eq_fans_isometry _ h3, P, Q,
     isSimpleNet_isometry _ h2⟩
 
 end CyclicUnfolding
