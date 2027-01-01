@@ -1,6 +1,6 @@
 module
 
-public import CyclicUnfolding.Fan
+public import CyclicUnfolding.Facets
 public import Mathlib.Geometry.Euclidean.Triangle
 public import Mathlib.Analysis.Convex.Join
 public import Mathlib.Analysis.Complex.Trigonometric
@@ -142,27 +142,27 @@ theorem fan_inter {O : ℂ} {F : ℕ → ℂ} {r θ : ℕ → ℝ} {σ : ℝ} {m
 
 /-! ### The net -/
 
-/-- `P` and `Q` are the planar positions of the vertices `γ (t 0), …, γ (t n)` in the lower and in
-the upper fan, after cutting along the path `γ (t 0), γ (t 1), …, γ (t n)`.
+/-- `P` and `Q` are the planar positions of the vertices `v 0, …, v n` in the lower and in the upper
+fan, after cutting along the path `v 0, v 1, …, v n`.
 
 The conditions say that every triangle is congruent to the corresponding face, that the two fans
 are glued along the edge from vertex `0` to vertex `n`, and that two triangles never meet outside
 the edge or the vertex that they share in the net. -/
-structure IsSimpleNet (n : ℕ) (t : ℕ → ℝ) (P Q : ℕ → ℂ) : Prop where
+structure IsSimpleNet (n : ℕ) (v : ℕ → E3) (P Q : ℕ → ℂ) : Prop where
   /-- The fans share the vertex `0` … -/
   glue_zero : P 0 = Q 0
   /-- … and the vertex `n`. -/
   glue_last : P n = Q n
   /-- The lower triangle `0, i, i + 1` is congruent to its face. -/
   lower_congr : ∀ i, 1 ≤ i → i < n →
-    dist (P 0) (P i) = dist (γ (t 0)) (γ (t i)) ∧
-    dist (P 0) (P (i + 1)) = dist (γ (t 0)) (γ (t (i + 1))) ∧
-    dist (P i) (P (i + 1)) = dist (γ (t i)) (γ (t (i + 1)))
+    dist (P 0) (P i) = dist (v 0) (v i) ∧
+    dist (P 0) (P (i + 1)) = dist (v 0) (v (i + 1)) ∧
+    dist (P i) (P (i + 1)) = dist (v i) (v (i + 1))
   /-- The upper triangle `i, i + 1, n` is congruent to its face. -/
   upper_congr : ∀ i, i + 1 < n →
-    dist (Q n) (Q i) = dist (γ (t n)) (γ (t i)) ∧
-    dist (Q n) (Q (i + 1)) = dist (γ (t n)) (γ (t (i + 1))) ∧
-    dist (Q i) (Q (i + 1)) = dist (γ (t i)) (γ (t (i + 1)))
+    dist (Q n) (Q i) = dist (v n) (v i) ∧
+    dist (Q n) (Q (i + 1)) = dist (v n) (v (i + 1)) ∧
+    dist (Q i) (Q (i + 1)) = dist (v i) (v (i + 1))
   /-- Lower triangles meet in their shared edge if they are neighbours, else only at the apex. -/
   lower_lower : ∀ i j, 1 ≤ i → i < j → j < n →
     tri (P 0) (P i) (P (i + 1)) ∩ tri (P 0) (P j) (P (j + 1)) =

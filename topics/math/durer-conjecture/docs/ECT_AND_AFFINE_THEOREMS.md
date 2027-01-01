@@ -2,6 +2,8 @@
 **The Monotone-Octant ECT Convex-Curve Edge-Unfolding Theorem & Sharp Affine Breakdown**
 
 > **2026-12-31 更正**：本檔有內容經複查後修改，原本的說法和修改原因見 [ERRATA_2026-12-31.md](ERRATA_2026-12-31.md)。
+>
+> **2026-12-31 Lean 驗證**：定理 2 和它的五個曲線族已用 Lean 4 完整驗證，見 [`../lean/README.md`](../lean/README.md)。Lean 用的是另一種證明（Rolle 定理＋凸鏈收縮，不需要 Pólya 定理和 Crofton 公式），論文也已改用這個證明。下面寫的是**原本的證明**，保留作紀錄，本身沒有被 Lean 檢查。
 
 繼 [CYCLIC_POLYTOPE_THEOREM.md](CYCLIC_POLYTOPE_THEOREM.md) 之後，我們進一步發現並嚴格證明了兩項原創數學成果：
 1. **定理 2（單調象限 ECT 凸曲線萬有展開定理）**：一條**無窮維、100% 純符號證明**的定理，將 $T_{\text{curve}}$ 無重疊展開定理從單一動差曲線推廣至所有具單調切線與非零 Wronskian 之空間凸曲線族（包含指數曲線、任意正冪曲線、雙曲曲線、對數二次曲線、以及四分之一圈圓柱螺旋線）。

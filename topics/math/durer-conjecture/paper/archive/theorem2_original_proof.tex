@@ -1,0 +1,15 @@
+% title: Original proof of Theorem 2 (archived)
+% date: 2026-12-31
+% superseded_by: ../durer_cyclic_unfolding.tex (Section "Theorem 2")
+%
+% This is the proof that the paper used before 2026-12-31. It relies on Polya's Wronskian theorem
+% and on Lemma 3 (Cauchy--Crofton). It was replaced by a proof that uses only Rolle's theorem and
+% the triangle inequality for angles, which is also verified in Lean 4 (see ../../lean/README.md).
+% The proof below was NOT checked in Lean. No error is known.
+% It is a fragment and does not compile on its own.
+
+\begin{proof}
+By P{\'o}lya's Wronskian theorem~\cite{polya1922,karlin1966}, $\{1,x,f(x),g(x)\}$ is an Extended Complete Chebyshev (ECT) system on $I$, so Lemma~1 applies. The hypotheses are invariant under diagonal scaling, and after reflecting the last two coordinates if necessary we may assume that $f$ and $g$ are increasing. For $s>x_1$ the secant vectors are $\mathbf{w}(s)=(\gamma(s)-\gamma(x_1))/(s-x_1)=(1,F(s),G(s))$ with $F,G>0$. Since $f''$ and $g''$ do not vanish, each of the divided differences $F$ and $G$ is strictly monotone in $s$ (one may increase while the other decreases, as for $(x,\ln x,x^2)$). Three points $(F(s_i),G(s_i))$ on a line would give four coplanar points of $\gamma$, so no three are collinear, and the arc $s\mapsto(F(s),G(s))$ is the graph of a strictly convex or strictly concave monotone function.
+
+Let $(F_0,G_0)$ and $(F_1,G_1)$ be its endpoints, $s\to x_1$ and $s=x_n$. The arc lies in the axis-parallel rectangle they span and on one side of its chord, so it is enclosed by the two rectangle sides through one of the corners $P=(1,F_1,G_0)$ or $P=(1,F_0,G_1)$. The three vectors $(1,F_0,G_0)$, $P$, $(1,F_1,G_1)$ lie in the closed positive octant and have first coordinate $1$, so their pairwise inner products are positive and each side has spherical length less than $\frac{\pi}{2}$. By Lemma~3, $\Theta_L<\pi$. The reflection $x\mapsto-x$ preserves the hypotheses ($f',g'$ and $W_3$ change sign, $f'',g''$ do not) and exchanges the two fans, giving $\Theta_U<\pi$. Lemma~2 completes the proof.
+\end{proof}
