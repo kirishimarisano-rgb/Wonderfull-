@@ -54,6 +54,8 @@ Robert D. Barish 在 2026-11-27 公布一個 276 個頂點、548 個面的凸多
 | `horiyama2024` | **題名和作者不對**：正式版是 Shiota 等七人的 "The number of non-overlapping unfoldings in convex polyhedra"（CCCG 2025，133–139 頁）。和論文主張無關，已移除 |
 | `akitaya2026` | **漏列團體作者** MIT CompGeom Group；它談的是重疊厚度，不是剪法失敗。已移除 |
 
+2027-01-01 新增：O'Rourke 2001（[臂引理的推廣](https://arxiv.org/abs/cs/0006035)，命題 1 的新證明用到；定理內容看過 arXiv 版，頁碼用 Crossref 核對）。
+
 新增：Barish 2026、Demaine 2026、Shiota–Kamata 2026、Demaine–O'Rourke 2025 和 2026、DiBiase 1990、Schevon 1987、Aronov–O'Rourke 1992、O'Rourke 2022 和 2023。
 
 DiBiase 1990 的原文沒有取得。[Langerman 的摘要](https://github.com/slef/EdgeUnfoldings)指出它只處理全三角形面的情形，有幾個引理以今天的標準不夠嚴謹，所以 $V=6$ 引用時要小心。$V=5$ 不依賴它。

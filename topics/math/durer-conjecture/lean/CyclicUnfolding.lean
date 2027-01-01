@@ -18,3 +18,10 @@ public import CyclicUnfolding.Helix
 public import CyclicUnfolding.Layout
 public import CyclicUnfolding.Overlap
 public import CyclicUnfolding.Affine
+public import CyclicUnfolding.Arm
+public import CyclicUnfolding.StarArc
+public import CyclicUnfolding.StarExpand
+public import CyclicUnfolding.StarFaces
+public import CyclicUnfolding.StarNet
+public import CyclicUnfolding.Star
+public import CyclicUnfolding.Bridge

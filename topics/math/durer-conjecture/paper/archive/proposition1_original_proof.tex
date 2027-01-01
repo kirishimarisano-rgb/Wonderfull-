@@ -1,0 +1,15 @@
+% title: Original proof of Proposition 1, the Spanning Star Lemma (archived)
+% date: 2027-01-01
+% superseded_by: ../durer_cyclic_unfolding.tex (Proposition 1)
+%
+% This is the proof that the paper used before 2027-01-01. No error is known in it. It was replaced by
+% a direct proof that does not need the star unfolding theorem of Aronov and O'Rourke and that has
+% been verified in Lean 4. The proof below has not been checked by Lean.
+% This is a fragment and does not compile on its own.
+
+\begin{proposition}[Spanning Star Lemma, Schevon and O'Rourke~\cite{schevon1987}]
+If a vertex $v$ of a convex polyhedron $P$ is adjacent to all other vertices, then cutting all edges at $v$ yields an unfolding without overlap of face interiors.
+\end{proposition}
+\begin{proof}
+Each edge $vw$ is a line segment, hence the unique shortest path on $\partial P$ from $v$ to $w$. For a generic point $x$ near $v$, cutting the shortest paths from $x$ to all vertices gives the star unfolding, which does not overlap by Aronov and O'Rourke~\cite{aronov1992}. As $x\to v$ these cuts converge to the edges at $v$, and an overlap of interiors in the limit would persist for $x$ near $v$.
+\end{proof}
