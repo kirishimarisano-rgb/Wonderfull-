@@ -18,11 +18,12 @@ open Real Set
 namespace CyclicUnfolding
 
 /-- The conclusion of the unfolding theorems: the facets of the polytope with vertices
-`v 0, …, v n` are the triangles `0, i, i + 1` and `i, i + 1, n`, and cutting along the path
-`0, 1, …, n` unfolds them to a simple net. -/
+`v 0, …, v n` are the triangles `0, i, i + 1` and `i, i + 1, n`, its surface is the union of
+these triangles, and cutting along the path `0, 1, …, n` unfolds them to a simple net. -/
 def Unfolds (n : ℕ) (v : ℕ → E3) : Prop :=
   (∀ i j k, i < j → j < k → k ≤ n →
     (IsFacet n v i j k ↔ (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+  frontier (convexHull ℝ (v '' Iic n)) = fans n v ∧
   ∃ P Q : ℕ → ℂ, IsSimpleNet n v P Q
 
 variable {n : ℕ} {a b c : ℝ} {x : ℕ → ℝ}

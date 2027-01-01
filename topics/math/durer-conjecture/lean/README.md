@@ -1,18 +1,18 @@
 ---
-title: 定理 1、2、3 的 Lean 4 形式化驗證
-date: 2026-12-31
+title: 論文四個定理的 Lean 4 形式化驗證
+date: 2027-01-01
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 定理 1、2、3 的 Lean 4 驗證
+# 論文四個定理的 Lean 4 驗證
 
-（編號照論文：定理 3 是半圈螺旋線。）
+（編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例。）
 
-**結論：定理 1、定理 2 和定理 3 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+**結論：定理 1 到 4 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1、2、3 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)），沒有被 Lean 檢查過。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 4 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -20,10 +20,11 @@ status: verified
 
 設 `n ≥ 3`、`t 0 < t 1 < … < t n`，頂點是動差曲線 `γ(s) = (s, s², s³)` 上的 `n + 1` 個點（注意：這裡編號從 0 開始，論文從 1 開始）。
 
-主定理是 [`moment_curve_unfolding`](CyclicUnfolding/Main.lean)，包含兩件事：
+主定理是 [`moment_curve_unfolding`](CyclicUnfolding/Main.lean)，包含三件事：
 
 1. **面**：多胞體的三角形面恰好是 `0, i, i+1`（下扇）和 `i, i+1, n`（上扇）。另外 `not_coplanar` 證明沒有四點共面，所以每個面都是三角形。
-2. **展開圖**：沿路徑 `γ(t 0), γ(t 1), …, γ(t n)` 剪開後，存在平面上的擺法 `P`、`Q`，滿足：
+2. **表面**：這兩扇三角形的聯集恰好是整個多胞體的表面（`frontier (convexHull …) = fans …`）。
+3. **展開圖**：沿路徑 `γ(t 0), γ(t 1), …, γ(t n)` 剪開後，存在平面上的擺法 `P`、`Q`，滿足：
    - 每個平面三角形都和對應的面全等。
    - 兩扇沿著邊 `0 n` 接在一起。
    - 任兩個三角形只在共用的邊或頂點相交，其他地方完全不碰。每一對的交集都有精確寫出，見 [`IsSimpleNet`](CyclicUnfolding/Net.lean)。
@@ -45,11 +46,22 @@ status: verified
 
 主定理 [`half_turn_helix_unfolding`](CyclicUnfolding/Helix.lean) 的結論和前兩個定理一樣。論文的扇角上界也一起驗證了：`helix_lower_fan` 和 `helix_upper_fan` 證明兩側扇角都嚴格小於 `π/2 + arctan(cπ/(2R))`，`helix_bound_lt_pi` 證明這個上界小於 `π`。
 
+### 定理 4（仿射反例）
+
+主定理 [`affine_breakdown_four` 和 `affine_breakdown_five`](CyclicUnfolding/Affine.lean) 各給出一個整數頂點的多胞體，它恰好是 `A · C(t)`，`det A > 0`，而且：
+
+- **沿曲線剪開必定重疊**（[`PathCutFails`](CyclicUnfolding/Overlap.lean)）：攤平的方式存在，而**每一種**攤平方式都有兩個三角形內部相交。所以不存在定理 1 那種簡單展開圖。
+- **跨內部邊橋接就成功**（[`IsSimpleBridgeNet`](CyclicUnfolding/Overlap.lean)）：改成沿邊 `1 2`（論文的 v2v3）接合兩扇，就得到簡單展開圖，任兩個三角形恰好交在它們共用頂點的凸包。
+
+「每一種」靠的是一條通用定理 [`IsUnfolding.unique`](CyclicUnfolding/Layout.lean)：同一種剪法的攤平方式在全等意義下唯一。
+
+例子和 2026-12-31 版論文的不同，原因見 [`../docs/ERRATA_2027-01-01.md`](../docs/ERRATA_2027-01-01.md)。
+
 ## 沒有涵蓋的部分
 
-- 「凸多胞體的表面就是所有面的聯集」以及「哪條邊由哪兩個面共用」是標準事實，寫在說明裡，沒有形式化。
+- 論文的命題 1（星狀引理）、命題 2（橋接分離）和 Bistar-Bridge 猜想都不在這裡。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
-- 仿射反例（論文的定理 4）和相變閾值 β* 都不在這裡。
+- 相變閾值 β* 只是數值結果，不在這裡。
 - 定理 3 的上界不是最好的。數值上，半圈螺旋線的扇角上確界是 90°（`c/R → 0` 時趨近），沒有證明。
 
 ## 定理 1 的證明概要
@@ -77,6 +89,17 @@ status: verified
 3. **上界**：把鏈延長到 `φ = π`。第一段和 `D` 的夾角小於 90°，`D` 和終點方向的夾角恰好是 `arctan(cπ/(2R))`。
 4. **上扇**：由旋轉 `(x,y,z) ↦ (x,-y,-z)` 化為下扇。
 
+## 定理 4 的證明概要
+
+1. **挑例子**：選每個面的面積都是有理數、且有一條邊長平方是兩個平方數之和的整數多胞體。這樣兩種剪法的平面座標全部是有理數，所有檢查都是精確算術。
+2. **唯一性**：一個三角形的位置，加上鄰居在共用邊的哪一側，就決定鄰居的位置。所以任兩種攤平方式只差一個平面運動，檢查一種就夠。
+3. **重疊**：寫出一個點在兩個三角形裡的重心座標，全部嚴格為正。
+4. **橋接展開圖**：每一對三角形都給一條分離直線，它和兩個三角形最多只碰在共用的頂點或邊。
+
+## 表面的證明概要
+
+[`frontier_eq_fans`](CyclicUnfolding/Boundary.lean)：表面上的點有支撐平面（Hahn–Banach 定理）。平面碰到的頂點不超過三個；碰到三個就是面；碰到兩個時，五點的仿射相依關係排除「兩個都不是端點、又不相鄰」的情形，其餘情形都落在某個三角形裡。
+
 | 檔案 | 內容 |
 |---|---|
 | `Angle.lean` | 角度相加、反餘切上界（一般工具） |
@@ -85,6 +108,7 @@ status: verified
 | `Fan.lean` | 上下兩扇的扇角定理 |
 | `ConvexChain.lean` | 凸鏈收縮引理 |
 | `Facets.lean` | 面的刻畫（三維的 Gale 偶性條件），適用任何方向一致的點列 |
+| `Boundary.lean` | 表面就是兩扇三角形的聯集 |
 | `Net.lean` | 平面三角形、扇形引理、`IsSimpleNet` 的定義 |
 | `Unfold.lean` | 共用的展開定理 `unfolding_of_alternating` |
 | `Main.lean` | 定理 1 |
@@ -93,6 +117,9 @@ status: verified
 | `ECT.lean` | 定理 2 |
 | `Families.lean` | 定理 2 推論的五個曲線族 |
 | `Helix.lean` | 定理 3 |
+| `Layout.lean` | 可能重疊的攤平方式、全等意義下的唯一性 |
+| `Overlap.lean` | 「剪法失敗」和橋接展開圖的定義與工具 |
+| `Affine.lean` | 定理 4 的兩個例子 |
 
 ## 重現
 
@@ -129,11 +156,17 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
 
 它跑約 2.7 萬組隨機螺旋線，檢查面的列表、扇角上界和重疊，沒有失敗。對照組：跨度改成 1.8π 後，500 組全部超過上界。
 
+定理 4 的檢查直接讀 `Affine.lean` 裡的數字，用精確分數和另一種方法（多邊形裁切）重做一次：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_theorem4.py
+```
+
 ## 論文與 Lean 的對照
 
 | 論文 | Lean |
 |---|---|
-| Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar` |
+| Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar`、`frontier_eq_fans` |
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
 | 式 (1)（同平面角度相加） | `angle_add_eq_of_between` |
 | 式 (2)（反餘切加法） | `acot_add_acot_le` |
@@ -152,3 +185,6 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
 | Theorem 3 的 Step 2（方向和 `D`） | `angle_helix`、`sinc_lt` |
 | Theorem 3 的 Step 3（上界） | `helix_chain_lt`、`helix_lower_fan`、`angle_helix_neg`、`helix_upper_fan`、`helix_bound_lt_pi` |
 | Theorem 3 | `half_turn_helix_unfolding` |
+| Theorem 4 的唯一性 | `IsUnfolding.unique`、`IsSimpleNet.isUnfolding` |
+| Theorem 4 的平面座標 | `curveP₄`、`curveQ₄`、`bridgeP₄`、`bridgeQ₄`，以及 `₅` 的版本 |
+| Theorem 4 | `affine_breakdown_four`、`affine_breakdown_five` |

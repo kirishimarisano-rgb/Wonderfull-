@@ -18,10 +18,17 @@ open CyclicUnfolding
 #print axioms half_turn_helix_unfolding
 #print axioms helix_lower_fan
 #print axioms helix_upper_fan
+-- Theorem 4
+#print axioms affine_breakdown_four
+#print axioms affine_breakdown_five
+#print axioms IsUnfolding.unique
+#print axioms IsSimpleNet.isUnfolding
+-- the surface of the polytope
+#print axioms frontier_eq_fans
 -- the hypotheses can be satisfied
 example : ∃ P Q : ℕ → ℂ, IsSimpleNet 5 (fun i => γ (i : ℝ)) P Q :=
   (moment_curve_unfolding (n := 5) (t := fun i => (i : ℝ)) (by norm_num)
-    (fun _ _ _ _ h => Nat.cast_lt.2 h)).2
+    (fun _ _ _ _ h => Nat.cast_lt.2 h)).2.2
 example : Unfolds 5 fun i => !₂[1 * ((i : ℝ) + 1), -2 * Real.cosh ((i : ℝ) + 1),
     3 * Real.sinh ((i : ℝ) + 1)] :=
   hyperbolic_unfolding (x := fun i => (i : ℝ) + 1) one_ne_zero (by norm_num) three_ne_zero
@@ -30,4 +37,4 @@ example : Unfolds 5 fun i => !₂[1 * ((i : ℝ) + 1), -2 * Real.cosh ((i : ℝ)
 example : ∃ P Q : ℕ → ℂ, IsSimpleNet 3 (fun i => !₂[1 * Real.cos (i : ℝ), 1 * Real.sin (i : ℝ),
     2 * (i : ℝ)]) P Q :=
   (half_turn_helix_unfolding (θ := fun i => (i : ℝ)) one_pos two_pos le_rfl
-    (fun _ _ _ _ h => Nat.cast_lt.2 h) (by simpa using le_of_lt Real.pi_gt_three)).2
+    (fun _ _ _ _ h => Nat.cast_lt.2 h) (by simpa using le_of_lt Real.pi_gt_three)).2.2

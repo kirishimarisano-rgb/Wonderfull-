@@ -142,10 +142,13 @@ theorem monotone_ect_unfolding {I : Set ℝ} {f f₁ f₂ f₃ g g₁ g₂ g₃ 
     (∀ i j k, i < j → j < k → k ≤ n →
       (IsFacet n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) i j k ↔
         (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+    frontier (convexHull ℝ ((fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) ''
+      Iic n)) = fans n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) ∧
     ∃ P Q : ℕ → ℂ, IsSimpleNet n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) P Q := by
   obtain ⟨⟨ε, hA⟩, hL, hU⟩ := H.unfolding ha hb hc hn hx hmono
-  obtain ⟨h1, P, Q, h2⟩ := unfolding_of_alternating hn hA hL hU
-  exact ⟨fun i j k hij hjk hk => (isFacet_isometry e).trans (h1 i j k hij hjk hk), P, Q,
+  obtain ⟨h1, h3, P, Q, h2⟩ := unfolding_of_alternating hn hA hL hU
+  exact ⟨fun i j k hij hjk hk => (isFacet_isometry e).trans (h1 i j k hij hjk hk),
+    frontier_eq_fans_isometry e h3, P, Q,
     isSimpleNet_isometry e h2⟩
 
 /-- **The unfolding theorem for monotone convex curves** (Theorem 2 of the paper).
@@ -156,6 +159,7 @@ Let `f` and `g` be `C³` on an interval `I` such that `f'` and `g'` do not chang
 Consider the polytope with the vertices `e (a x i, b f (x i), c g (x i))`.
 
 * Its facets are exactly the triangles `0, i, i + 1` and `i, i + 1, n`.
+* Its surface is the union of these triangles.
 * Cutting along the path `0, 1, …, n` unfolds these facets to a simple net. -/
 theorem ect_curve_unfolding {I : Set ℝ} (hI : I.OrdConnected) {f g : ℝ → ℝ}
     (hf : ContDiffOn ℝ 3 f I) (hg : ContDiffOn ℝ 3 g I)
@@ -170,6 +174,8 @@ theorem ect_curve_unfolding {I : Set ℝ} (hI : I.OrdConnected) {f g : ℝ → �
     (∀ i j k, i < j → j < k → k ≤ n →
       (IsFacet n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) i j k ↔
         (i = 0 ∧ k = j + 1) ∨ (k = n ∧ j = i + 1))) ∧
+    frontier (convexHull ℝ ((fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) ''
+      Iic n)) = fans n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) ∧
     ∃ P Q : ℕ → ℂ, IsSimpleNet n (fun i => e !₂[a * x i, b * f (x i), c * g (x i)]) P Q := by
   have h01 : x 0 < x 1 := hmono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) one_pos
   have hu : UniqueDiffOn ℝ I := by
