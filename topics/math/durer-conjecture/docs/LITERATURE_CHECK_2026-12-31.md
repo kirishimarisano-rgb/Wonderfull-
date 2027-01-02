@@ -59,6 +59,10 @@ Robert D. Barish 在 2026-11-27 公布一個 276 個頂點、548 個面的凸多
 - 「沿漢米爾頓路徑剪」的版本：看過 [Demaine 等人 2010](https://erikdemaine.org/papers/Zippers_CCCG2010/short.pdf)（「哪些凸多面體有雙漢米爾頓展開」列為 Open Problem 1）和 O'Rourke 的 [1105.5401](https://arxiv.org/abs/1105.5401)、[1010.2450](https://arxiv.org/abs/1010.2450)，都沒有一般四面體的結果。網路搜尋兩次也沒有找到，不算徹底。
 - arXiv 2612.42907（2026-12-26）找到 5 個頂點、5 個面而且無法展開的方錐。它**不是凸的**，所以和命題 1（凸角錐一定能展開）不衝突。
 
+2027-01-02 補查（五個頂點，定理 6）：
+- 「頂點不超過六個的凸多面體都有不重疊的邊展開」是已知的（DiBiase 1990）。
+- 「沿漢米爾頓路徑剪」的版本：網路搜尋兩次（三角雙錐、五個頂點、zipper unfolding），沒有找到。不算徹底的文獻查核。
+
 2027-01-01 新增：O'Rourke 2001（[臂引理的推廣](https://arxiv.org/abs/cs/0006035)，命題 1 的新證明用到；定理內容看過 arXiv 版，頁碼用 Crossref 核對）。
 
 新增：Barish 2026、Demaine 2026、Shiota–Kamata 2026、Demaine–O'Rourke 2025 和 2026、DiBiase 1990、Schevon 1987、Aronov–O'Rourke 1992、O'Rourke 2022 和 2023。

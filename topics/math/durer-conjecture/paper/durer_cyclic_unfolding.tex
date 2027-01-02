@@ -29,6 +29,7 @@ D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asserted that ever
 (3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches. The proof uses the same tools and has also been verified in Lean~4.
 (4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit affine cyclic counterexamples with integer vertices and rational planar layouts, verified in Lean~4, already for tetrahedra ($n=4$, the minimal size) and for $n=5$, and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
 (5) Every tetrahedron admits a strictly simple doubly Hamiltonian unfolding; in fact each of its three Hamiltonian cycles has an edge such that cutting the other three edges gives one. This is the case $n=4$ of the conjecture, and it has been verified in Lean~4.
+(6) The conjecture also holds for $n=5$: every Hamiltonian cycle of a polyhedron with five vertices and triangular faces has an edge such that cutting the other four edges gives a strictly simple doubly Hamiltonian unfolding. The proof looks at the angles of the hole that two overlapping halves enclose. The existence of this hole is proved by hand; the facts about the angles and the case analysis have been verified in Lean~4.
 The two general non-overlap results that we use, for cuts along all edges at one vertex and for two fans hinged at a common convex-hull edge, are proved here by elementary means and verified in Lean~4.
 \end{abstract}
 
@@ -176,7 +177,7 @@ so $A_1\le\operatorname{arccot}\frac32$. Next, $\cot^2A_2=\frac{16+9c^4}{25c^2}\
 \end{proof}
 
 \begin{remark}[Formal verification]\label{rem:lean}
-Theorems~1--5, including the bound in Theorem~3, the five curve families of Corollary~1, and Propositions~1 and~2 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. For Proposition~1 the formal hypothesis is that the segment from $v$ to every other vertex is an edge; the cyclic order, the triangulation, inequality~\eqref{eq:expand}, the arm lemma and the existence of the layout are proved, and the conclusion holds for every layout. For Proposition~2 the hypothesis is that all quadruples $v_i,v_j,v_k,v_l$ with $i<j<k<l$ that contain $v_1$ or $v_n$ have the same orientation. This holds for every affine image of a cyclic polytope and describes the bistar polyhedra: it says that $v_2,\dots,v_n$ are in cyclic order around $v_1$ and $v_1,\dots,v_{n-1}$ around $v_n$. For Theorem~5 the hypothesis is that the four vertices are affinely independent, in any order; the conclusion holds for every layout of the chosen cut, and says that the two triangles of each half meet exactly in their common edge, and that the convex hulls of the two halves meet exactly in the uncut edge. The formal proofs use only the three standard axioms of Lean. The Bistar-Bridge conjecture for $n\ge5$ and the numerical values in this paper have not been formalized.
+Theorems~1--5, including the bound in Theorem~3, the five curve families of Corollary~1, and Propositions~1 and~2 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. For Proposition~1 the formal hypothesis is that the segment from $v$ to every other vertex is an edge; the cyclic order, the triangulation, inequality~\eqref{eq:expand}, the arm lemma and the existence of the layout are proved, and the conclusion holds for every layout. For Proposition~2 the hypothesis is that all quadruples $v_i,v_j,v_k,v_l$ with $i<j<k<l$ that contain $v_1$ or $v_n$ have the same orientation. This holds for every affine image of a cyclic polytope and describes the bistar polyhedra: it says that $v_2,\dots,v_n$ are in cyclic order around $v_1$ and $v_1,\dots,v_{n-1}$ around $v_n$. For Theorem~5 the hypothesis is that the four vertices are affinely independent, in any order; the conclusion holds for every layout of the chosen cut, and says that the two triangles of each half meet exactly in their common edge, and that the convex hulls of the two halves meet exactly in the uncut edge. Theorem~\ref{thm:five} is verified only in part: \eqref{eq:f1}--\eqref{eq:f3} for the actual face angles of a polyhedron, the list of possible holes that follows from~\eqref{eq:hole}, inequality~\eqref{eq:corner}, and the conclusion that the three hinges cannot all have a hole. Lemma~\ref{lem:hole}, which turns an overlap into a hole with these angles, is proved only on paper. We also tested it numerically. The formal proofs use only the three standard axioms of Lean. The Bistar-Bridge conjecture for $n\ge6$ and the numerical values in this paper have not been formalized.
 \end{remark}
 
 \begin{remark}
@@ -381,7 +382,7 @@ All these cuts are Hamiltonian paths. For $n\ge5$ the faces form a chain, as a d
 Every 3D affine cyclic polytope (and more generally, every convex simplicial bistar polyhedron) admits a non-overlapping doubly Hamiltonian edge unfolding across at least one edge of its Hamiltonian cycle $C_n$.
 \end{conjecture}
 
-The conjecture is not affected by the counterexamples to D{\"u}rer's conjecture: bistar polyhedra always have a net by the Spanning Star Lemma, and only the doubly Hamiltonian form is open. We can prove the smallest case. That every tetrahedron has some net is known~\cite{dibiase1990}; the point here is the shape of the cut.
+The conjecture is not affected by the counterexamples to D{\"u}rer's conjecture: bistar polyhedra always have a net by the Spanning Star Lemma, and only the doubly Hamiltonian form is open. We can prove the two smallest cases, $n=4$ and $n=5$. That polyhedra with at most six vertices have some net is known~\cite{dibiase1990}; the point here is the shape of the cut.
 
 \begin{theorem}[Tetrahedra]\label{thm:tetra}
 Let $v_1v_2v_3v_4v_1$ be any of the three Hamiltonian cycles of a tetrahedron. Then there is an edge $e$ of this cycle such that cutting the other three edges of the cycle yields a strictly simple doubly Hamiltonian unfolding. In particular, Conjecture~1 holds for $n=4$, and at least three of the twelve Hamiltonian paths of a tetrahedron yield nets.
@@ -399,7 +400,143 @@ In $S_U$ the right side of~\eqref{eq:quad} is positive, so $[123]>0$ or $[134]>0
 In each of the four combinations some edge $e$ is free in both halves: $v_2v_3$, $v_3v_4$, $v_1v_2$ or $v_4v_1$. Hinge the halves across $e$. They lie on different sides of the line through $e$ and meet it only in $e$. Within each half the two triangles lie on different sides of their common edge. So any two triangles meet exactly in the edge or vertex that they share in the net. The edge $e$ lies in one face of each half, so the four faces form a chain. Finally, every Hamiltonian path of a tetrahedron is contained in exactly one Hamiltonian cycle, so the three cycles give three different paths.
 \end{proof}
 
-The choice of $e$ matters, since by Theorem~4 the cut $T_{\mathrm{curve}}$ can fail. The argument does not extend to $n\ge5$: there the two fans may have no common convex-hull edge. This happened for about $0.7\%$ of the random bistar polyhedra above, although a bridge cut still worked in all of them.
+The choice of $e$ matters, since by Theorem~4 the cut $T_{\mathrm{curve}}$ can fail. The argument does not extend to $n\ge5$: there the two fans may have no common convex-hull edge. This happened for about $0.7\%$ of the random bistar polyhedra above, although a bridge cut still worked in all of them. For five vertices we use a different argument: if the two halves overlap, their boundaries enclose a hole, and the angles of this hole tell us enough about the polyhedron to exclude that the other hinges fail as well.
+
+\begin{theorem}[Five vertices]\label{thm:five}
+Let $P$ be a convex polyhedron with five vertices and only triangular faces. Then every Hamiltonian cycle of $P$ has an edge $e$ such that cutting the other four edges of the cycle yields a strictly simple doubly Hamiltonian unfolding. If the cycle is written as $v_1v_2v_3v_4v_5v_1$ such that $v_2$ and $v_4$ are the two vertices that are not adjacent, then $e$ can be chosen among $v_5v_1$, $v_1v_2$, $v_4v_5$. In particular, Conjecture~1 holds for $n=5$, and at least six of the $36$ Hamiltonian paths of $P$ yield nets.
+\end{theorem}
+
+\begin{lemma}[Holes]\label{lem:hole}
+Let $A$ and $B$ be plane regions bounded by simple polygons that have a common edge $e$ and lie on different sides of it, and suppose that at each end of $e$ the interior angles of $A$ and $B$ add up to less than $2\pi$. If $A\cap B\ne e$, then at one end $w$ of $e$ there is a simple polygon $H$, the hole, whose boundary consists of an arc $\alpha\subset\partial A$ and an arc $\beta\subset\partial B$ from $w$ to a point $p\notin e$, neither of which runs along $e$. The interior angle of $H$ at $w$ is $2\pi$ minus the angles of $A$ and $B$ at $w$, and at every vertex of $A$ between $w$ and $p$ on $\alpha$, and of $B$ on $\beta$, it is $2\pi$ minus the angle of $A$ or $B$ there.
+\end{lemma}
+\begin{proof}
+Let $w$ and $o$ be the ends of $e$, and let $\gamma_A$ and $\gamma_B$ be the paths from $w$ to $o$ that remain of $\partial A$ and $\partial B$ without $e$. By the angle condition $\gamma_A$ meets $B$ near $w$ and $o$ only in these two points. If $\gamma_A\cap B=\{w,o\}$, then the connected set $B\setminus e$ does not meet $\partial A$, and near an interior point of $e$ it lies outside $A$; hence $A\cap B=e$.
+
+Otherwise let $p$ be the first point of $B$ after $w$ on $\gamma_A$, and $p'$ the first one when starting from $o$. They are different from $w$ and $o$ and lie on $\partial B$, but not on $e$, which $\gamma_A$ meets only in $w$ and $o$. So $p,p'\in\gamma_B$. Let $\alpha\subset\gamma_A$ and $\beta\subset\gamma_B$ be the arcs from $w$ to $p$, and $\alpha',\beta'$ those from $o$ to $p'$. Without their ends, $\alpha$ and $\alpha'$ are disjoint and do not meet $B$. On the sphere $\mathbb{R}^2\cup\{\infty\}$ the closed curve $\alpha\cup\beta$ bounds two regions. One of them contains the interior of $B$; let $D$ be the other one. Then $D\cap B=\emptyset$, and $\alpha'$ without its ends lies either in $D$ or outside. As $o$ is not in the closure of $D$, it lies outside. Define $D'$ in the same way by $\alpha'\cup\beta'$. We have seen that $D$ does not meet the boundary of $D'$, so $D\subset D'$ or $D\cap D'=\emptyset$. The point $w$ is in the closure of $D$ but not in that of $D'$, so $D\cap D'=\emptyset$. Therefore one of the two regions does not contain $\infty$. By symmetry let it be $D$, and let $H$ be its closure.
+
+Near $w$, the region outside $B$ is divided by $\alpha$ into a sector next to $e$, which belongs to $A$, and a sector next to $\beta$. The latter belongs to $D$. So $D$ lies outside $A$ along $\alpha$ and outside $B$ along $\beta$, which gives the angles.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+\emph{Setup.} $P$ is a triangular bipyramid: two poles are joined to the three vertices of an equator, and the equator vertices to each other. The poles are not adjacent on a Hamiltonian cycle, so the cycle can be written with the poles $v_2$ and $v_4$, and there are six such cycles. The cycle leaves the halves $S_L$ with the faces $v_1v_2v_3,v_1v_3v_4,v_1v_4v_5$ and $S_U$ with the faces $v_5v_1v_2,v_5v_2v_3,v_5v_3v_4$. Let $\lambda_i$ and $\mu_i$ be the sums of the face angles of $S_L$ and $S_U$ at $v_i$, and $\kappa_i=2\pi-\lambda_i-\mu_i$. Since $P$ is convex, $\kappa_i>0$. In particular $\lambda_1,\mu_5<2\pi$, so both halves unfold to simple pentagons, whose triangles meet only in their common edges and in the apex. Hence
+\begin{gather}
+\textstyle\sum\lambda_i=\sum\mu_i=3\pi,\qquad \sum\kappa_i=4\pi,\qquad \kappa_i>0,\label{eq:f1}\\
+\lambda_2,\lambda_5,\mu_1,\mu_4<\pi,\qquad \lambda_2+\lambda_3,\ \lambda_4+\lambda_5,\ \mu_1+\mu_2,\ \mu_3+\mu_4<2\pi,\label{eq:f2}\\
+2(\mu_2+\mu_3)<4\pi+\kappa_1+\kappa_4.\label{eq:f3}
+\end{gather}
+For~\eqref{eq:f2}, the corners in question belong to one triangle, or to two triangles for a sum. For~\eqref{eq:f3}, the triangle inequality for angles at $v_2$ and $v_3$ gives $\angle v_1v_2v_5\le\lambda_2+\angle v_3v_2v_5$ and $\angle v_5v_3v_4\le\lambda_3+\angle v_2v_3v_5$. The angles of the triangle $v_2v_3v_5$ at $v_2$ and $v_3$ add up to less than $\pi$, so $\mu_2+\mu_3<\lambda_2+\lambda_3+2\pi$. This implies~\eqref{eq:f3}, because $4\pi+\kappa_1+\kappa_4=2\pi+\lambda_2+\lambda_3+\lambda_5+\mu_2+\mu_3+\mu_5$ by~\eqref{eq:f1}. The whole setup is symmetric under exchanging $v_i$ with $v_{6-i}$ and $S_L$ with $S_U$.
+
+\emph{Types of holes.} Hinge the halves across an edge $wo$ of the cycle, and suppose that $S_L\cap S_U\ne wo$. By Lemma~\ref{lem:hole} there is a hole $H$, say at $w$. Let $w,x,y,z,o$ be the vertices of the cycle in this order. The two arcs of $H$ pass the first $a$ and the first $b$ of the vertices $x,y,z$ on the two halves, where $3\ge a\ge b\ge0$. Let $X_i$ be the angles of the half with the $a$ vertices, and $Y_i$ those of the other one. Then $H$ has $a+b+2\ge3$ corners, and its interior angles add up to $(a+b)\pi$. With the angle $\varepsilon>0$ at $p$ this says
+\begin{equation}\label{eq:hole}
+\kappa_w+\varepsilon+\sum_{\text{passed on both halves}}\kappa_i=\sum_{\text{passed only on one half}}(X_i-\pi).
+\end{equation}
+So $a>b$. The pair $(3,0)$ gives $X_x+X_y+X_z>3\pi$, and $(3,1)$ gives $X_y+X_z>2\pi+\kappa_w+\kappa_x$, which means $Y_w+Y_x>3\pi+X_o$; both are impossible. The pair $(3,2)$ gives $X_z>\pi+\kappa_w+\kappa_x+\kappa_y$, so $\kappa_w+\kappa_x+\kappa_y+\kappa_z<\pi$ and $\kappa_o>3\pi$, which is also impossible. If $(a,b)=(1,0)$, then $H$ is a triangle $wxp$ with $p$ on the edge $wx$ of the other half, so $|wp|\le|wx|$, and the angle $2\pi-X_x$ at $x$ is at most $\varepsilon$. Hence only the following holes are possible (Figure~\ref{fig:holes}):
+\begin{align*}
+&\text{type A, }(a,b)=(1,0): && 2X_x\ge3\pi+\kappa_w;\\
+&\text{type B, }(a,b)=(2,0): && X_x+X_y>2\pi+\kappa_w;\\
+&\text{type C, }(a,b)=(2,1): && X_y>\pi+\kappa_w+\kappa_x.
+\end{align*}
+In type C we have $\kappa_w+\kappa_x+\kappa_y<\pi$, so $\kappa_z,\kappa_o>\pi$. We write A$_\lambda$ or A$_\mu$, and so on, for $X=\lambda$ or $X=\mu$. The pairs $(x,y)$ are
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+hinge & \multicolumn{2}{c}{$v_5v_1$} & \multicolumn{2}{c}{$v_1v_2$} & \multicolumn{2}{c}{$v_4v_5$}\\
+hole at & $v_1$ & $v_5$ & $v_1$ & $v_2$ & $v_5$ & $v_4$\\
+\midrule
+$(x,y)$ & $(v_2,v_3)$ & $(v_4,v_3)$ & $(v_5,v_4)$ & $(v_3,v_4)$ & $(v_1,v_2)$ & $(v_3,v_2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Two triangular holes.} Suppose that the hinge $v_1v_2$ has a hole of type A$_\mu$ at $v_2$ and the hinge $v_4v_5$ one of type A$_\mu$ at $v_4$. Then
+\begin{equation}\label{eq:corner}
+\kappa_2+\kappa_4\le\mu_3-\pi.
+\end{equation}
+Indeed, the images of $v_2,v_3,v_4$ in $S_U$ span a triangle with the angle $2\pi-\mu_3$ at $v_3$, because $\mu_3>\pi$. The first hole has the corners $v_2,v_3$ and a point of the edge $v_3v_4$, the second one $v_4,v_3$ and a point of $v_3v_2$. So $\kappa_2$ and $\kappa_4$ are at most the angles of this triangle at $v_2$ and $v_4$.
+
+Now suppose that none of the three hinges gives $S_L\cap S_U=e$. By symmetry we may assume that the hole for $v_5v_1$ is at $v_1$. Its type is not A$_\lambda$ or B$_\lambda$ by~\eqref{eq:f2}, and C$_\lambda$ would mean $\lambda_1+\lambda_2+\lambda_3>5\pi-\mu_1-\mu_2>3\pi$. So it is A$_\mu$, B$_\mu$ or C$_\mu$. We show that in each case one of the other two hinges has no hole of any type. Types that contradict~\eqref{eq:f2} directly are not mentioned.
+
+\emph{Case C$_\mu$:} $\mu_3>\pi+\kappa_1+\kappa_2$. Then $\kappa_4,\kappa_5>\pi$ and $\kappa_4+\kappa_5>3\pi$. For the hinge $v_4v_5$, types A and C would need an angle above $2\pi$, and type B two angles of the same half with a sum above $3\pi$.
+
+\emph{Case B$_\mu$:} $\mu_2+\mu_3>2\pi+\kappa_1$. By~\eqref{eq:f1},
+\begin{equation}\label{eq:caseB}
+\lambda_1>\pi+\mu_4+\mu_5,\qquad\text{so}\quad \kappa_1<\pi,\quad \mu_1+\mu_4+\mu_5<\pi,\quad \lambda_2+\lambda_3+\lambda_4+\lambda_5<2\pi-\mu_4-\mu_5.
+\end{equation}
+Consider the hinge $v_1v_2$. At $v_1$, A$_\mu$ and B$_\mu$ contradict~\eqref{eq:caseB}, and C$_\lambda$ would mean $\lambda_1+\lambda_4+\lambda_5>5\pi-\mu_1-\mu_5>3\pi$. At $v_2$, B$_\lambda$ contradicts~\eqref{eq:caseB}, and type C would give $\kappa_1>\pi$. If it is A$_\lambda$, then $\lambda_3>\frac32\pi$, and the assumption of this case, written as $\lambda_1>4\pi-(\mu_1+\mu_2)-\mu_3$, gives $\lambda_1>2\pi-\mu_3>\lambda_3$, so $\lambda_1+\lambda_3>3\pi$. Hence the type is A$_\mu$ at $v_2$: $2\mu_3\ge3\pi+\kappa_2$, which means
+\begin{equation}\label{eq:caseB2}
+\lambda_2\ge5\pi-\mu_2-2\mu_3=(2\pi-\mu_3)+\mu_1+\mu_4+\mu_5>\mu_5.
+\end{equation}
+Consider the hinge $v_4v_5$. At $v_5$, A$_\lambda$ would mean $2\lambda_1+\lambda_5+\mu_5\ge5\pi$, but $\lambda_1<2\pi$ and $\lambda_1+\lambda_5<3\pi-\lambda_2<3\pi-\mu_5$; B$_\lambda$ would mean $\lambda_1+\lambda_2+\lambda_5>4\pi-\mu_5>3\pi$; and C$_\mu$ would give $\kappa_3>\pi$, but $\mu_3>\frac32\pi$. At $v_4$, A$_\lambda$ would mean $\lambda_3+\mu_3>3\pi$, type C would give $\kappa_1>\pi$, and B$_\mu$, $\mu_2+\mu_3>2\pi+\kappa_4$, would contradict~\eqref{eq:f3} together with the assumption of this case. For A$_\mu$ at $v_4$, \eqref{eq:corner} says $\lambda_2+\lambda_4\ge5\pi-(\mu_2+\mu_3+\mu_4)>2\pi$, but $\lambda_1>\pi$.
+
+\emph{Case A$_\mu$:} $2\mu_2\ge3\pi+\kappa_1$. Then $\mu_2>\frac32\pi$, so $\kappa_1<\pi$, $\lambda_2<\frac\pi2$, $\mu_1<\frac\pi2$, $\mu_1+\mu_3+\mu_4+\mu_5<\frac32\pi$, and
+\begin{equation}\label{eq:caseA}
+\lambda_1\ge5\pi-\mu_1-2\mu_2.
+\end{equation}
+Consider the hinge $v_1v_2$. At $v_1$, A$_\mu$ and B$_\mu$ contradict $\mu_4+\mu_5<\frac32\pi$, and C$_\lambda$ would mean $\lambda_1+\lambda_4+\lambda_5>5\pi-\mu_1-\mu_5>3\pi$. At $v_2$, A$_\mu$ would need $\mu_3>\frac32\pi$, and type C would give $\kappa_1>\pi$. If it is B$_\lambda$, then $\lambda_2+\lambda_3+\lambda_4>4\pi-\mu_2$, and with~\eqref{eq:caseA} $3\pi>9\pi-(\mu_1+\mu_2)-2\mu_2>3\pi$. Hence the type is A$_\lambda$ at $v_2$, so $\lambda_3>\frac32\pi$, and $\mu_3<\frac\pi2$ and $\lambda_1+\lambda_2+\lambda_4+\lambda_5<\frac32\pi$. Consider the hinge $v_4v_5$. At $v_5$, A$_\lambda$ and B$_\lambda$ contradict the last inequality, and C$_\mu$ would give $\kappa_3>\pi$, so $\lambda_3<\pi$. At $v_4$, A$_\mu$ contradicts $\mu_3<\frac\pi2$, and type C would give $\kappa_1>\pi$. A$_\lambda$ would mean $\lambda_3\ge\frac52\pi-\frac12(\lambda_4+\mu_4)$, and with~\eqref{eq:caseA}
+\[
+3\pi>\lambda_1+\lambda_3+\lambda_4>\tfrac{15}2\pi-(\mu_1+\mu_2)-\mu_2-\tfrac12\mu_4>\tfrac{15}2\pi-2\pi-2\pi-\tfrac12\pi=3\pi .
+\]
+Finally, B$_\mu$ would mean $\mu_2+\mu_3+\mu_4>4\pi-\lambda_4$, so $\lambda_4>\pi+\mu_1+\mu_5$ and $\lambda_1<\frac\pi2-\mu_1$, and \eqref{eq:caseA} would give $\mu_2>\frac94\pi$.
+
+So for one of the three hinges $S_L\cap S_U$ is just the hinge edge $e$. Then any two of the six triangles meet exactly in the edge or vertex that they share in the net. As noted before Conjecture~1, the faces form a chain for these three hinges. Every cut is a Hamiltonian path that lies in only one Hamiltonian cycle, so the six cycles give six different paths.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.9,line join=round,font=\footnotesize]
+\fill[black!35] (0.357,0.899)--(4.152,0.502)--(2.013,1.636)--cycle;
+\fill[blue,opacity=.13] (0.357,0.899)--(3.842,2.450)--(0.396,2.256)--(0.000,0.000)--(4.600,0.330)--cycle;
+\fill[red,opacity=.13] (0.357,0.899)--(4.152,0.502)--(1.102,2.119)--(2.078,4.191)--(4.600,0.330)--cycle;
+\draw[blue] (0.357,0.899)--(3.842,2.450)--(0.396,2.256)--(0.000,0.000)--(4.600,0.330)--cycle (0.396,2.256)--(0.357,0.899)--(0.000,0.000);
+\draw[red] (0.357,0.899)--(4.152,0.502)--(1.102,2.119)--(2.078,4.191)--(4.600,0.330)--cycle (4.152,0.502)--(4.600,0.330)--(1.102,2.119);
+\draw[very thick] (4.600,0.330)--(0.357,0.899);
+\node[black] at (0.117,0.959) {$v_1$};
+\node[blue] at (4.076,2.507) {$v_2$};
+\node[red] at (4.102,0.702) {$v_2$};
+\node[blue] at (0.237,2.436) {$v_3$};
+\node[red] at (0.874,2.043) {$v_3$};
+\node[blue] at (-0.178,-0.161) {$v_4$};
+\node[red] at (2.062,4.431) {$v_4$};
+\node[black] at (4.838,0.298) {$v_5$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=.9,line join=round,font=\footnotesize]
+\fill[black!35] (0.441,0.410)--(1.565,2.881)--(2.817,2.061)--(4.237,1.854)--cycle;
+\fill[blue,opacity=.13] (4.600,1.953)--(0.000,3.905)--(2.817,2.061)--(4.237,1.854)--(0.441,0.410)--cycle;
+\fill[red,opacity=.13] (4.600,1.953)--(0.000,0.000)--(0.999,3.216)--(2.123,4.107)--(0.441,0.410)--cycle;
+\draw[blue] (4.600,1.953)--(0.000,3.905)--(2.817,2.061)--(4.237,1.854)--(0.441,0.410)--cycle (2.817,2.061)--(4.600,1.953)--(4.237,1.854);
+\draw[red] (4.600,1.953)--(0.000,0.000)--(0.999,3.216)--(2.123,4.107)--(0.441,0.410)--cycle (0.000,0.000)--(0.441,0.410)--(0.999,3.216);
+\draw[very thick] (0.441,0.410)--(4.600,1.953);
+\node[black] at (4.825,2.036) {$v_1$};
+\node[blue] at (-0.212,4.018) {$v_2$};
+\node[red] at (-0.161,-0.178) {$v_2$};
+\node[blue] at (2.732,1.837) {$v_3$};
+\node[red] at (0.779,3.336) {$v_3$};
+\node[blue] at (4.187,2.054) {$v_4$};
+\node[red] at (2.271,4.296) {$v_4$};
+\node[black] at (0.191,0.430) {$v_5$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=.9,line join=round,font=\footnotesize]
+\fill[black!35] (2.363,1.833)--(2.138,2.400)--(1.048,3.344)--(2.685,2.878)--(2.407,2.442)--cycle;
+\fill[blue,opacity=.13] (2.668,0.000)--(3.182,3.658)--(2.407,2.442)--(2.363,1.833)--(0.000,4.176)--cycle;
+\fill[red,opacity=.13] (4.600,2.332)--(1.048,3.344)--(2.138,2.400)--(2.363,1.833)--(0.000,4.176)--cycle;
+\draw[blue] (2.668,0.000)--(3.182,3.658)--(2.407,2.442)--(2.363,1.833)--(0.000,4.176)--cycle (2.407,2.442)--(2.668,0.000)--(2.363,1.833);
+\draw[red] (4.600,2.332)--(1.048,3.344)--(2.138,2.400)--(2.363,1.833)--(0.000,4.176)--cycle (1.048,3.344)--(0.000,4.176)--(2.138,2.400);
+\draw[very thick] (2.363,1.833)--(0.000,4.176);
+\node[blue] at (2.719,-0.235) {$v_1$};
+\node[red] at (4.827,2.255) {$v_1$};
+\node[blue] at (3.266,3.883) {$v_2$};
+\node[red] at (1.098,3.584) {$v_2$};
+\node[blue] at (2.647,2.502) {$v_3$};
+\node[red] at (1.868,2.420) {$v_3$};
+\node[black] at (2.163,1.673) {$v_4$};
+\node[black] at (-0.170,4.345) {$v_5$};
+\end{tikzpicture}
+\caption{The three types of holes (gray), with $S_L$ in blue, $S_U$ in red, and the hinge thick; from left to right type A, B and C. The polyhedra have the following vertices $v_1,\dots,v_5$. Type A, hole at $v_1$: $(-28,3,3)$, $(20,-1,-1)$, $(-22,-13,1)$, $(-30,14,8)$, $(26,0,-1)$. Type B, hole at $v_5$: $(23,-1,-1)$, $(-30,-5,-2)$, $(5,-2,5)$, $(19,-1,-1)$, $(-24,-4,-4)$. Type C, hole at $v_4$: $(-28,4,-1)$, $(15,0,1)$, $(-1,-5,3)$, $(-8,-4,2)$, $(30,4,-1)$.}\label{fig:holes}
+\end{figure}
+
+The choice of the hinge matters here as well. In a test with about $92{,}000$ random pairs of such a polyhedron, often thin or nearly flat, and a Hamiltonian cycle, each of the three hinges alone led to an overlap in $10$ to $14\%$ of the cases, but never all three. All of the about $32{,}000$ overlapping layouts had a hole as in Lemma~\ref{lem:hole}, of one of the three types.
+
+Lemma~\ref{lem:hole} and~\eqref{eq:hole} hold for the two fans of any bistar polyhedron, but for larger $n$ there are more types of holes. The only other convex polyhedra with five vertices are the quadrilateral pyramids, which are not simplicial and not covered by Conjecture~1.
 
 \bibliographystyle{plain}
 \bibliography{references}

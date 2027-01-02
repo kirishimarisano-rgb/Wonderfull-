@@ -26,3 +26,5 @@ public import CyclicUnfolding.StarNet
 public import CyclicUnfolding.Star
 public import CyclicUnfolding.Bridge
 public import CyclicUnfolding.Tetra
+public import CyclicUnfolding.VertexSum
+public import CyclicUnfolding.Holes
