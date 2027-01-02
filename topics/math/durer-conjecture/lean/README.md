@@ -1,16 +1,16 @@
 ---
-title: 論文五個定理與兩個命題的 Lean 4 形式化驗證
+title: 論文定理 1 到 6 與兩個命題的 Lean 4 形式化驗證（定理 6 是部分驗證）
 date: 2027-01-02
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 論文五個定理與兩個命題的 Lean 4 驗證
+# 論文定理與命題的 Lean 4 驗證
 
-（編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例，定理 5 是四面體。）
+（編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例，定理 5 是四面體，定理 6 是五個頂點。）
 
-**結論：定理 1 到 5、命題 1 和命題 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+**結論：定理 1 到 5、命題 1 和命題 2 都成立，已由 Lean 完整驗證。定理 6 只驗證了一部分：角度和分類有驗證，「重疊就有洞」沒有。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
 論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 5 和 Proposition 1、2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)、[命題 1](../paper/archive/proposition1_original_proof.tex)），沒有被 Lean 檢查過。
 
@@ -90,9 +90,19 @@ status: verified
 
 頂點順序任意，所以四面體的三個漢米爾頓環都適用。「四個面排成一條鏈」只在論文用一句話說明，沒有寫成 Lean 敘述。
 
+### 定理 6（五個頂點，Bistar-Bridge 猜想的 n = 5）：部分驗證
+
+設 `v 0, …, v 4` 是三角雙錐的頂點，`v 1`、`v 3` 是不相鄰的兩個（`Bistar 4`）。論文證明：沿環 `v 0, …, v 4` 剪開時，邊 `v 0 v 4`、`v 0 v 1`、`v 3 v 4` 至少有一條可以留著不剪，使得攤平後不重疊。證明分兩步：
+
+1. **重疊就有洞**（論文的引理 5）：兩半沿一條邊接起來如果重疊，它們的邊界會圍出一個多邊形的洞，洞的每個內角都由兩半的角度決定。**這一步沒有寫成 Lean，只有紙上證明。**
+2. **三條邊不可能同時都有洞**：這一步由 Lean 驗證，主定理是 [`Bistar.no_three_holes`](CyclicUnfolding/Holes.lean)。
+
+[`IsHole`](CyclicUnfolding/Holes.lean) 就是第 1 步的結論：經過的頂點數、洞的內角和，以及洞是三角形時的兩個長度條件。`Bistar.no_three_holes` 對空間中真正的五個點成立，沒有其他假設。過程中也證明了三稜或四稜凸角錐的面角和小於 360°（[`VertexSum.lean`](CyclicUnfolding/VertexSum.lean)）。
+
 ## 沒有涵蓋的部分
 
-- Bistar-Bridge 猜想在 `n ≥ 5` 還沒有人證明，命題 2 只說「凸包條件成立時會成功」。
+- 定理 6 的「重疊就有洞」（論文的引理 5）只有紙上證明。所以「五個頂點一定有這種展開」這句話還沒有被 Lean 完整驗證。
+- Bistar-Bridge 猜想在 `n ≥ 6` 還沒有證明，命題 2 只說「凸包條件成立時會成功」。
 - 命題 1、2 的「不重疊」是指內部不相交，攤平後的邊界可能互相碰到。定理 1 到 5 比較強，連邊界都不碰。
 - 「面恰好是那兩扇三角形」反過來推出 `Bistar` 條件，只在論文用一句話說明，沒有在 Lean 證明。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
@@ -157,6 +167,13 @@ status: verified
 
 這個論證不能直接推廣：5 個頂點起，兩扇可能沒有共同的凸包邊。
 
+## 定理 6 第 2 步的證明概要
+
+1. 設 `L i`、`U i` 是下半、上半在 `v i` 的角度。兩邊的總和都是 540°，每個頂點 `L i + U i < 360°`，再加上幾個來自三角形內角和、角度三角不等式的關係（`HalfAngles`）。
+2. 洞的內角和公式排除大部分的可能，只剩三型：三角形（A）、同一半經過兩個頂點的四邊形（B）、兩半共經過三個頂點的五邊形（C）。
+3. 假設三條邊都有洞。由對稱性，可以設第一個洞在 `v 0`。三種情況各自對其餘兩條邊的所有型別用線性不等式排除。
+4. 只有一種組合需要多一個事實：兩個三角形的洞共用 `v 2` 的角時，它們都落在同一個平面三角形裡。Lean 用正弦定理的形式證明這件事（`corner`）。
+
 ## 表面的證明概要
 
 [`frontier_eq_fans`](CyclicUnfolding/Boundary.lean)：表面上的點有支撐平面（Hahn–Banach 定理）。平面碰到的頂點不超過三個；碰到三個就是面；碰到兩個時，五點的仿射相依關係排除「兩個都不是端點、又不相鄰」的情形，其餘情形都落在某個三角形裡。
@@ -189,6 +206,8 @@ status: verified
 | `Star.lean` | 頂點的環狀順序、命題 1 |
 | `Bridge.lean` | 命題 2 |
 | `Tetra.lean` | 定理 5 |
+| `VertexSum.lean` | 三稜、四稜凸角錐的面角和小於 360° |
+| `Holes.lean` | 定理 6 的角度與分類部分 |
 
 ## 重現
 
@@ -240,6 +259,16 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_tetrahedra.py
 - 四面體：約 8.6 萬組（四面體和環），每組都找得到共同的邊，沿它接起來都不重疊。對照組：改用其他邊，15.0 萬次裡有 1.5 萬次重疊。
 - 定理沒有涵蓋的 5 到 9 個頂點：約 3.7 萬個隨機雙星多面體裡有 272 個（0.7%）沒有共同的凸包邊，但「面排成鏈」的三種接法裡都至少有一種不重疊。
 
+定理 6 的一支（約 45 秒）：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_five_vertices.py
+```
+
+- 約 9.2 萬組（三角雙錐和環），三條邊的接法從來沒有同時失敗。對照組：固定只用其中一條邊，約 10% 到 14% 會重疊。
+- 沒有寫成 Lean 的那一步：約 3.2 萬個重疊的攤平方式，沿兩半的邊界實際走一遍，每一個都找得到洞，符合 `IsHole`，而且只有 A、B、C 三型。
+- `HalfAngles` 的關係全部成立。對照組：把環上兩個頂點對調，就有一半以上不成立。
+
 兩個命題也有一支（約 45 秒）：
 
 ```bash
@@ -262,6 +291,11 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_propositions.py
 | Theorem 5 的式 (4) | `cr_quad` |
 | Theorem 5 的共同邊 | `IsLowerFan.free`、`IsUpperFan.free`、`exists_free` |
 | Theorem 5 | `IsZipper.isSimpleTetraNet`、`tetrahedron_zipper` |
+| Theorem 6 的式 (5)–(7) | `angle_sum3_lt`、`angle_sum4_lt`、`triangle_angles`、`Bistar.halfAngles` |
+| Theorem 6 的洞的類型（式 (8) 之後） | `IsHole`、`IsHole.types` |
+| Theorem 6 的式 (9) | `corner`、`TypeA.corner` |
+| Theorem 6 的分類討論 | `HalfAngles.aux`、`HalfAngles.no_three_holes`、`Bistar.no_three_holes` |
+| Lemma 5（重疊就有洞） | 沒有 Lean 版本 |
 | Proposition 2 | `IsLowerFan.disjoint`、`IsUpperFan.disjoint`、`exists_hinge`、`bridge_separation` |
 | Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar`、`frontier_eq_fans` |
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |

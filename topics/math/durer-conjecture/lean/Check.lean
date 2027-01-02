@@ -37,6 +37,11 @@ open CyclicUnfolding
 -- the Bistar-Bridge conjecture for tetrahedra
 #print axioms tetrahedron_zipper
 #print axioms IsZipper.isSimpleTetraNet
+-- the Bistar-Bridge conjecture for five vertices: angles and arithmetic
+#print axioms Bistar.halfAngles
+#print axioms IsHole.types
+#print axioms TypeA.corner
+#print axioms Bistar.no_three_holes
 -- the surface of the polytope
 #print axioms frontier_eq_fans
 -- the hypotheses can be satisfied
