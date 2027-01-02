@@ -34,6 +34,9 @@ open CyclicUnfolding
 #print axioms exists_upperFan
 #print axioms Bistar.frontier_eq_fans
 #print axioms Alternating.bistar
+-- the Bistar-Bridge conjecture for tetrahedra
+#print axioms tetrahedron_zipper
+#print axioms IsZipper.isSimpleTetraNet
 -- the surface of the polytope
 #print axioms frontier_eq_fans
 -- the hypotheses can be satisfied

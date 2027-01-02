@@ -28,6 +28,7 @@ D{\"u}rer's conjecture (1525; formalized by Shephard in 1975) asserted that ever
 (2) The same cut $T_{\mathrm{curve}}$ succeeds for \emph{every} $C^3$ monotone-octant Extended Complete Chebyshev (ECT) curve under arbitrary diagonal scaling, yielding infinite families of exponential, power, hyperbolic, and log-quadratic unfoldings. The proof uses only Rolle's theorem and the triangle inequality for angles, and has also been verified in Lean~4.
 (3) Every half-turn circular helix ($\theta_n-\theta_1\le\pi$) admits a strictly simple $T_{\mathrm{curve}}$ unfolding for all radii and pitches. The proof uses the same tools and has also been verified in Lean~4.
 (4) The validity of $T_{\mathrm{curve}}$ is genuinely metric rather than combinatorial: we exhibit affine cyclic counterexamples with integer vertices and rational planar layouts, verified in Lean~4, already for tetrahedra ($n=4$, the minimal size) and for $n=5$, and formulate the \emph{Bistar-Bridge Zipper Conjecture} supported by $2{,}996/2{,}996$ extreme affine trials.
+(5) Every tetrahedron admits a strictly simple doubly Hamiltonian unfolding; in fact each of its three Hamiltonian cycles has an edge such that cutting the other three edges gives one. This is the case $n=4$ of the conjecture, and it has been verified in Lean~4.
 The two general non-overlap results that we use, for cuts along all edges at one vertex and for two fans hinged at a common convex-hull edge, are proved here by elementary means and verified in Lean~4.
 \end{abstract}
 
@@ -175,7 +176,7 @@ so $A_1\le\operatorname{arccot}\frac32$. Next, $\cot^2A_2=\frac{16+9c^4}{25c^2}\
 \end{proof}
 
 \begin{remark}[Formal verification]\label{rem:lean}
-Theorems~1--4, including the bound in Theorem~3, the five curve families of Corollary~1, and Propositions~1 and~2 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. For Proposition~1 the formal hypothesis is that the segment from $v$ to every other vertex is an edge; the cyclic order, the triangulation, inequality~\eqref{eq:expand}, the arm lemma and the existence of the layout are proved, and the conclusion holds for every layout. For Proposition~2 the hypothesis is that all quadruples $v_i,v_j,v_k,v_l$ with $i<j<k<l$ that contain $v_1$ or $v_n$ have the same orientation. This holds for every affine image of a cyclic polytope and describes the bistar polyhedra: it says that $v_2,\dots,v_n$ are in cyclic order around $v_1$ and $v_1,\dots,v_{n-1}$ around $v_n$. The formal proofs use only the three standard axioms of Lean. The Bistar-Bridge conjecture and the numerical values in this paper have not been formalized.
+Theorems~1--5, including the bound in Theorem~3, the five curve families of Corollary~1, and Propositions~1 and~2 have been verified in Lean~4~\cite{lean4} with the library Mathlib~\cite{mathlib2020}, following the proofs in this paper; the sources are in the directory \texttt{lean/} of the accompanying repository. The formal statements cover the list of facets from Lemma~1, the fact that these facets make up the whole boundary of the polytope, and the existence of a planar layout in which every triangle is congruent to its facet, the two fans share the edge $v_1v_n$, and any two triangles meet exactly in the edge or the vertex that they share in the net. For Theorem~4 they say that every layout for the cut $T_{\mathrm{curve}}$ has two triangles with a common interior point, and that the bridge cut has a layout as above. For Proposition~1 the formal hypothesis is that the segment from $v$ to every other vertex is an edge; the cyclic order, the triangulation, inequality~\eqref{eq:expand}, the arm lemma and the existence of the layout are proved, and the conclusion holds for every layout. For Proposition~2 the hypothesis is that all quadruples $v_i,v_j,v_k,v_l$ with $i<j<k<l$ that contain $v_1$ or $v_n$ have the same orientation. This holds for every affine image of a cyclic polytope and describes the bistar polyhedra: it says that $v_2,\dots,v_n$ are in cyclic order around $v_1$ and $v_1,\dots,v_{n-1}$ around $v_n$. For Theorem~5 the hypothesis is that the four vertices are affinely independent, in any order; the conclusion holds for every layout of the chosen cut, and says that the two triangles of each half meet exactly in their common edge, and that the convex hulls of the two halves meet exactly in the uncut edge. The formal proofs use only the three standard axioms of Lean. The Bistar-Bridge conjecture for $n\ge5$ and the numerical values in this paper have not been formalized.
 \end{remark}
 
 \begin{remark}
@@ -372,13 +373,33 @@ A supporting line of the convex hull of the unfolded $S_L$ at the midpoint of $e
 
 The fans may have angles above $\pi$, and the two fans may touch along the line through $e$.
 
-Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in all $2{,}996$ cases. The same holds for $20{,}000$ random tetrahedra ($n=4$). This leads us to conjecture:
+Across $2{,}996$ extreme affine cyclic polytopes ($n\in[5,20]$), $T_{\mathrm{curve}}$ failed $29$ times, whereas \emph{at least one} of the $n$ Bistar-Bridge cuts succeeded in all $2{,}996$ cases.
+
+All these cuts are Hamiltonian paths. For $n\ge5$ the faces form a chain, as a doubly Hamiltonian unfolding requires, only if the uncut edge is $v_nv_1$, $v_1v_2$ or $v_{n-1}v_n$: the uncut edge has to lie in an end triangle of each fan, and the end triangles are $L_2,L_{n-1}$ and $U_1,U_{n-2}$. In a separate test with about $37{,}000$ random bistar polyhedra with $5$ to $9$ vertices, one of these three cuts always succeeded. This leads us to conjecture:
 
 \begin{conjecture}[Bistar-Bridge Zipper Conjecture]
 Every 3D affine cyclic polytope (and more generally, every convex simplicial bistar polyhedron) admits a non-overlapping doubly Hamiltonian edge unfolding across at least one edge of its Hamiltonian cycle $C_n$.
 \end{conjecture}
 
-The conjecture is not affected by the counterexamples to D{\"u}rer's conjecture: bistar polyhedra always have a net by the Spanning Star Lemma, and only the doubly Hamiltonian form is open.
+The conjecture is not affected by the counterexamples to D{\"u}rer's conjecture: bistar polyhedra always have a net by the Spanning Star Lemma, and only the doubly Hamiltonian form is open. We can prove the smallest case. That every tetrahedron has some net is known~\cite{dibiase1990}; the point here is the shape of the cut.
+
+\begin{theorem}[Tetrahedra]\label{thm:tetra}
+Let $v_1v_2v_3v_4v_1$ be any of the three Hamiltonian cycles of a tetrahedron. Then there is an edge $e$ of this cycle such that cutting the other three edges of the cycle yields a strictly simple doubly Hamiltonian unfolding. In particular, Conjecture~1 holds for $n=4$, and at least three of the twelve Hamiltonian paths of a tetrahedron yield nets.
+\end{theorem}
+\begin{proof}
+Cutting the whole cycle leaves two halves: $S_L$ with the faces $v_1v_2v_3$ and $v_1v_3v_4$, and $S_U$ with the faces $v_4v_1v_2$ and $v_4v_2v_3$. Each of them unfolds to a plane quadrilateral with the vertices $v_1,v_2,v_3,v_4$ in this order, which need not be convex. Write $[ijk]$ for the signed area of the triangle formed by the images of $v_i,v_j,v_k$, where the sign is chosen such that the two faces of the half have positive area. In both quadrilaterals
+\begin{equation}\label{eq:quad}
+[123]+[134]=[234]+[124].
+\end{equation}
+
+In $S_L$ the left side is positive, so $[234]>0$ or $[124]>0$. If $[234]>0$, then $[123],[234]>0$ show that $v_1$ and $v_4$ lie strictly on the same side of the line $v_2v_3$, and $[134],[234]>0$ show that $v_1$ and $v_2$ lie strictly on the same side of the line $v_3v_4$. We say that the edges $v_2v_3$ and $v_3v_4$ are \emph{free}. If $[124]>0$, the edges $v_4v_1$ and $v_1v_2$ are free in the same way.
+
+In $S_U$ the right side of~\eqref{eq:quad} is positive, so $[123]>0$ or $[134]>0$. In the first case $v_1v_2$ and $v_2v_3$ are free, and in the second case $v_3v_4$ and $v_4v_1$.
+
+In each of the four combinations some edge $e$ is free in both halves: $v_2v_3$, $v_3v_4$, $v_1v_2$ or $v_4v_1$. Hinge the halves across $e$. They lie on different sides of the line through $e$ and meet it only in $e$. Within each half the two triangles lie on different sides of their common edge. So any two triangles meet exactly in the edge or vertex that they share in the net. The edge $e$ lies in one face of each half, so the four faces form a chain. Finally, every Hamiltonian path of a tetrahedron is contained in exactly one Hamiltonian cycle, so the three cycles give three different paths.
+\end{proof}
+
+The choice of $e$ matters, since by Theorem~4 the cut $T_{\mathrm{curve}}$ can fail. The argument does not extend to $n\ge5$: there the two fans may have no common convex-hull edge. This happened for about $0.7\%$ of the random bistar polyhedra above, although a bridge cut still worked in all of them.
 
 \bibliographystyle{plain}
 \bibliography{references}

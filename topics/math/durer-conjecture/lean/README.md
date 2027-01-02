@@ -1,18 +1,18 @@
 ---
-title: 論文四個定理與兩個命題的 Lean 4 形式化驗證
-date: 2027-01-01
+title: 論文五個定理與兩個命題的 Lean 4 形式化驗證
+date: 2027-01-02
 source: claude
 topic: math/durer-conjecture
 status: verified
 ---
 
-# 論文四個定理與兩個命題的 Lean 4 驗證
+# 論文五個定理與兩個命題的 Lean 4 驗證
 
-（編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例。）
+（編號照論文：定理 3 是半圈螺旋線，定理 4 是仿射反例，定理 5 是四面體。）
 
-**結論：定理 1 到 4、命題 1 和命題 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
+**結論：定理 1 到 5、命題 1 和命題 2 都成立，已由 Lean 完整驗證。** 沒有 `sorry`，通過 `leanchecker` 的核心重查，只用到 Lean 的三條標準公理（`propext`、`Classical.choice`、`Quot.sound`）。
 
-論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 4 和 Proposition 1、2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)、[命題 1](../paper/archive/proposition1_original_proof.tex)），沒有被 Lean 檢查過。
+論文（[`paper/durer_cyclic_unfolding.tex`](../paper/durer_cyclic_unfolding.tex)）的 Theorem 1 到 5 和 Proposition 1、2 用的就是這裡的證明，不需要區間算術、積分或 Crofton 定理。定理 2 也不需要引用 Pólya 定理。論文原本的舊證明在 [`paper/archive/`](../paper/archive/)（[定理 1](../paper/archive/theorem1_original_proof.tex)、[定理 2](../paper/archive/theorem2_original_proof.tex)、[定理 3](../paper/archive/theorem3_original_proof.tex)、[命題 1](../paper/archive/proposition1_original_proof.tex)），沒有被 Lean 檢查過。
 
 ## 驗證了什麼
 
@@ -81,10 +81,19 @@ status: verified
 
 `exists_lowerFan` 和 `exists_upperFan` 證明兩扇各自的攤平方式存在。扇角可以超過 180°。
 
+### 定理 5（四面體，Bistar-Bridge 猜想的 n = 4）
+
+設 `v 0, v 1, v 2, v 3` 是四面體的頂點（只假設仿射獨立，順序任意）。主定理 [`tetrahedron_zipper`](CyclicUnfolding/Tetra.lean) 證明：沿環 `v 0, v 1, v 2, v 3, v 0` 剪開時，一定有一條邊 `k` 可以留著不剪，使得
+
+- 攤平的方式存在；
+- **每一種**攤平方式都是簡單多邊形（`IsSimpleTetraNet`）：每一半的兩個三角形恰好交於共同邊，兩半的凸包恰好交於留著的那條邊。
+
+頂點順序任意，所以四面體的三個漢米爾頓環都適用。「四個面排成一條鏈」只在論文用一句話說明，沒有寫成 Lean 敘述。
+
 ## 沒有涵蓋的部分
 
-- Bistar-Bridge 猜想（一定有某條邊能橋接成功）還沒有人證明，命題 2 只說「凸包條件成立時會成功」。
-- 命題 1、2 的「不重疊」是指內部不相交，攤平後的邊界可能互相碰到。定理 1 到 4 的 `IsSimpleNet` 比較強，連邊界都不碰。
+- Bistar-Bridge 猜想在 `n ≥ 5` 還沒有人證明，命題 2 只說「凸包條件成立時會成功」。
+- 命題 1、2 的「不重疊」是指內部不相交，攤平後的邊界可能互相碰到。定理 1 到 5 比較強，連邊界都不碰。
 - 「面恰好是那兩扇三角形」反過來推出 `Bistar` 條件，只在論文用一句話說明，沒有在 Lean 證明。
 - 扇角上確界約 146.33° 只是數值結果，沒有證明。
 - 相變閾值 β* 只是數值結果，不在這裡。
@@ -137,6 +146,17 @@ status: verified
 1. **一扇自己不重疊**：下扇是「剪開 `v n` 的所有邊」那個展開圖的一部分，上扇是 `v 0` 的。所以直接用命題 1 的距離不等式。
 2. **兩扇互不重疊**：`e` 在凸包邊界上，所以整扇都在 `e` 所在直線的同一側。兩扇分在兩側，內部就不相交。
 
+## 定理 5 的證明概要
+
+1. 剪開整個環後，兩半各自攤平成四邊形 0123，可能是凹的。下半由對角線 02 分成兩個三角形，上半由對角線 13 分成兩個。
+2. 用 [ijk] 表示有向面積。四邊形兩種切法的總面積相同：[012] + [023] = [123] + [013]。
+3. 下半的左邊為正，所以 [123] 或 [013] 為正。前者讓邊 12、23 的另外兩個頂點都嚴格在同一側，後者讓邊 30、01 如此。
+4. 上半同理，得到「01、12」或「23、30」。
+5. 四種組合都有一條共同的邊。沿它接起來，兩半就在直線的兩側，只碰到這條邊。
+6. 每一半的攤平方式只差一個剛體運動，所以這條邊的選擇不依賴攤平方式。
+
+這個論證不能直接推廣：5 個頂點起，兩扇可能沒有共同的凸包邊。
+
 ## 表面的證明概要
 
 [`frontier_eq_fans`](CyclicUnfolding/Boundary.lean)：表面上的點有支撐平面（Hahn–Banach 定理）。平面碰到的頂點不超過三個；碰到三個就是面；碰到兩個時，五點的仿射相依關係排除「兩個都不是端點、又不相鄰」的情形，其餘情形都落在某個三角形裡。
@@ -168,6 +188,7 @@ status: verified
 | `StarNet.lean` | 任兩點的距離不變短、不重疊、攤平方式存在 |
 | `Star.lean` | 頂點的環狀順序、命題 1 |
 | `Bridge.lean` | 命題 2 |
+| `Tetra.lean` | 定理 5 |
 
 ## 重現
 
@@ -210,6 +231,15 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_theorem3.py
 python3 topics/math/durer-conjecture/tests/sanity_lean_theorem4.py
 ```
 
+定理 5 的一支（約 45 秒）：
+
+```bash
+python3 topics/math/durer-conjecture/tests/sanity_lean_tetrahedra.py
+```
+
+- 四面體：約 8.6 萬組（四面體和環），每組都找得到共同的邊，沿它接起來都不重疊。對照組：改用其他邊，15.0 萬次裡有 1.5 萬次重疊。
+- 定理沒有涵蓋的 5 到 9 個頂點：約 3.7 萬個隨機雙星多面體裡有 272 個（0.7%）沒有共同的凸包邊，但「面排成鏈」的三種接法裡都至少有一種不重疊。
+
 兩個命題也有一支（約 45 秒）：
 
 ```bash
@@ -229,6 +259,9 @@ python3 topics/math/durer-conjecture/tests/sanity_lean_propositions.py
 | Proposition 1 的化為頂點 | `norm_bary_le` |
 | Proposition 1 的截面和臂引理 | `Inv.start`、`Inv.step`、`Inv.finish`、`Triang.expand_vertex`、`Triang.expand_flap`、`Triang.expand_root` |
 | Proposition 1 | `cone_star`、`spanning_star` |
+| Theorem 5 的式 (4) | `cr_quad` |
+| Theorem 5 的共同邊 | `IsLowerFan.free`、`IsUpperFan.free`、`exists_free` |
+| Theorem 5 | `IsZipper.isSimpleTetraNet`、`tetrahedron_zipper` |
 | Proposition 2 | `IsLowerFan.disjoint`、`IsUpperFan.disjoint`、`exists_hinge`、`bridge_separation` |
 | Lemma 1（面的列表） | `isFacet_iff`、`not_coplanar_of_vol`、`not_coplanar`、`frontier_eq_fans` |
 | Lemma 2（兩扇分開） | `fan_inter`、`isSimpleNet` |
