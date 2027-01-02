@@ -25,3 +25,4 @@ public import CyclicUnfolding.StarFaces
 public import CyclicUnfolding.StarNet
 public import CyclicUnfolding.Star
 public import CyclicUnfolding.Bridge
+public import CyclicUnfolding.Tetra

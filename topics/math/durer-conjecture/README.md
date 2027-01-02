@@ -15,7 +15,7 @@ files_uploaded: true
 >
 > **這個猜想已在 2026-11-27 被 Barish 推翻**（276 個頂點的反例，Lean 4 形式化）。本專案的定理談的是特定多面體族，不受影響。出處見 [`docs/LITERATURE_CHECK_2026-12-31.md`](docs/LITERATURE_CHECK_2026-12-31.md)。
 
-## 主要成果（論文的四個定理和兩個命題都有 Lean 驗證；其餘 AI 複查過，尚未人工審查）
+## 主要成果（論文的五個定理和兩個命題都有 Lean 驗證；其餘 AI 複查過，尚未人工審查）
 論文的貢獻是「雙漢米爾頓展開」（沿一條路徑剪開，面也排成一條鏈）。這些多面體有無重疊展開這件事本身是已知結果的推論。
 
 2026-12-31 複查時更正了 9 處錯誤，見 [`docs/ERRATA_2026-12-31.md`](docs/ERRATA_2026-12-31.md)。
@@ -25,6 +25,7 @@ files_uploaded: true
 - **定理 3**（論文的定理 4）：同一種剪法在仿射變換下會失敗，整數反例 n=4（最小）和 n=5。**已由 Lean 4 完整驗證**（2027-01-01，換成新的精確例子，原因見 [`docs/ERRATA_2027-01-01.md`](docs/ERRATA_2027-01-01.md)）
 - **半圈螺旋線**（論文的定理 3）：**已由 Lean 4 完整驗證**，包含扇角上界 π/2 + arctan(cπ/2R)（2026-12-31，見 [`lean/`](lean/README.md)），另有 1,000 個例子的檢驗
 - **命題 1（星狀引理）和命題 2（橋接分離）**：**已由 Lean 4 完整驗證**（2027-01-01，見 [`lean/`](lean/README.md)）。命題 1 是已知結果，換成不靠 Aronov–O'Rourke 定理的直接證明；命題 2 原本沒寫證明，現在補上
+- **定理 5（四面體）**：**已由 Lean 4 完整驗證**（2027-01-02）。四面體的每個漢米爾頓環都有一條邊，留著它、剪開其餘三條，就得到不重疊的雙漢米爾頓展開。這是 Bistar-Bridge 猜想的 n=4
 - **凸角錐、V=4、V=5**：必有無重疊展開（附證明，都是文獻已知結果）
 - 已整理出一般性證明的四大障礙（[`docs/PROOF_ATTEMPT.md`](docs/PROOF_ATTEMPT.md)）
 - 有可直接編譯的 LaTeX 論文手稿
@@ -47,7 +48,7 @@ files_uploaded: true
 | `src/verify_all_paper_claims.mjs`, `certify_cyclic_theorem.mjs`, `certify_ect_and_affine.mjs`, `certify_affine_counterexample.mjs` | [`src/`](src/) | 定理認證與獨立驗證器 |
 | `src/experiments.mjs`, `proof_attack.mjs`, `discovery_hunt.mjs`, `hunt_isolated.mjs`, `hunt_discoveries_v2.mjs` | [`src/`](src/) | 實驗與探索腳本 |
 | `tests/verify_engine.mjs` | [`tests/`](tests/) | 引擎單元測試；`verify_proofs.mjs`（2026-12-31 新增）檢查證明和程式一致 |
-| （2026-12-31 新增） | [`lean/`](lean/README.md) | 論文四個定理與兩個命題的 Lean 4 形式化驗證；`tests/sanity_lean_*.py` 另外檢查 Lean 的定義 |
+| （2026-12-31 新增） | [`lean/`](lean/README.md) | 論文五個定理與兩個命題的 Lean 4 形式化驗證；`tests/sanity_lean_*.py` 另外檢查 Lean 的定義 |
 | `results/*.json`（7 個） | [`results/`](results/) | 認證與實驗數據 |
 | `results/*.svg`（10 個） | [`results/`](results/) | 展開圖 |
 
@@ -77,7 +78,9 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 - 論文的命題 1 證明也換成 Lean 驗證過的新證明（2027-01-01，截面弧＋臂引理）。原本的證明移到 [`paper/archive/`](paper/archive/proposition1_original_proof.tex)，沒有發現錯誤，但沒有被 Lean 檢查。
 - 論文的公式編號在 2027-01-01 變過：新增式 (1)（距離不變短），原本的式 (1)、(2) 現在是式 (2)、(3)。
 - 「推論」命題 1 的直接證明可能早就有人寫過，沒有找到，但只查了一次。用到的臂引理推廣和「截面弧攤平不自交」是 O'Rourke 2001 年的結果。
-- Lean 沒有涵蓋：Bistar-Bridge 猜想，和所有數值結果（146.33°、β*、隨機試驗）。
+- 猜想說的是「面排成一條鏈」的展開。2027-01-02 發現：`n≥5` 時只有跨 `v_nv_1`、`v_1v_2`、`v_{n-1}v_n` 三條邊的接法符合，但原本的 2,996 次試驗把 n 條邊都算進去，所以只支持比較弱的版本。另外對 5 到 9 個頂點的約 3.7 萬個隨機多面體只試這三條邊，也都成功。論文已經寫清楚。
+- 「推論」四面體一定有不重疊展開是已知的（DiBiase 1990）；「沿漢米爾頓路徑剪」的版本沒有找到前人的證明，但查得不徹底。
+- Lean 沒有涵蓋：Bistar-Bridge 猜想的 `n≥5`，和所有數值結果（146.33°、β*、隨機試驗）。
 - 其餘「定理」經過一次 AI 複查，還沒有人工審查。文獻查過一次，沒找到定理 1 到 3 的更早證明，但不能保證沒有。
 - 定理編號不一致：本 README 和 `ECT_AND_AFFINE_THEOREMS.md` 的定理 3 是仿射反例，論文裡是定理 4（論文的定理 3 是半圈螺旋線）。
 - 仿射反例只否定「沿曲線剪開」這一種剪法，和 Barish 推翻 Dürer 猜想的反例無關。
@@ -98,4 +101,5 @@ node src/proof_attack.mjs                  # 角錐、雙錐等壓力測試 → 
 - [x] 用 Lean 4 驗證論文的定理 4（仿射反例），並證明兩扇三角形就是整個表面（2027-01-01）
 - [x] 把定理 4 的新例子寫進論文（2027-01-01）
 - [x] 用 Lean 4 驗證命題 1 和命題 2，並寫進論文（2027-01-01）
+- [x] 證明 Bistar-Bridge 猜想的四面體情形（定理 5），用 Lean 4 驗證並寫進論文（2027-01-02）
 - [ ] 請人審查
